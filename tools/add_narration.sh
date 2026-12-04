@@ -4,8 +4,8 @@
 #   직접 녹음: ./tools/add_narration.sh my_voice.m4a
 set -euo pipefail
 V=simulation/video
-IN=$V/HB-EDU_v4_cell_demo.mp4
-OUT=$V/HB-EDU_v4_cell_demo_voice.mp4
+IN=$V/HB-EDU_v3_process_demo.mp4
+OUT=$V/HB-EDU_v3_process_demo_voice.mp4
 if [ $# -ge 1 ]; then
   ffmpeg -y -i "$IN" -i "$1" -map 0:v -map 1:a -c:v copy -c:a aac -shortest "$OUT"; exit 0
 fi

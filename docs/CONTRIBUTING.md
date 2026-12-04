@@ -22,7 +22,7 @@
 
 ## 3. 산출물 관리
 - 코드 외 대용량·바이너리(STEP, STL, PDF, MP4, 펌웨어 바이너리)는 **Git LFS**(`.gitattributes`)로 저장.
-- 생성 가능한 파일은 생성 스크립트를 같이 커밋 (`hbedu_v2_cad.py` → STEP/STL, `python -m hbedu run` → `run_logs/`).
+- 생성 가능한 파일은 생성 스크립트를 같이 커밋 (`hbedu_v3_cad.py` → STEP/STL, `python -m hbedu run` → `run_logs/`).
 - 도면 번호(HB2-xxx)와 CAD 파트 이름은 1:1로 유지.
 - 릴리스 태그: `v<주차>-<마일스톤>` (예: `v8-cad-freeze`, `v16-final-demo`).
 
