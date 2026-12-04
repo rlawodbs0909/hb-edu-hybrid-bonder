@@ -1,7 +1,54 @@
 {
  "result": {
+  "coupon_contact_angle_deg": 3.5990342873732764,
   "status": "FAULT",
-  "code": "E04"
+  "code": "E04",
+  "site": 2,
+  "tool": "B",
+  "dies": [
+   {
+    "site": 1,
+    "status": "BONDED",
+    "F": 2.0056313522547518,
+    "qtime_s": 565.6,
+    "void_pct": 0.39204452380655214,
+    "overlay_um": 0.1461143561691913
+   },
+   {
+    "site": 2,
+    "status": "WAIT",
+    "F": 14.248198462677122,
+    "qtime_s": 598.0
+   },
+   {
+    "site": 3,
+    "status": "WAIT"
+   },
+   {
+    "site": 4,
+    "status": "WAIT"
+   },
+   {
+    "site": 5,
+    "status": "WAIT"
+   },
+   {
+    "site": 6,
+    "status": "WAIT"
+   },
+   {
+    "site": 7,
+    "status": "WAIT"
+   },
+   {
+    "site": 8,
+    "status": "WAIT"
+   },
+   {
+    "site": 9,
+    "status": "WAIT"
+   }
+  ]
  },
  "events": [
   {
@@ -17,15 +64,18 @@
    "kind": "info",
    "msg": "recipe",
    "data": {
-    "name": "default_cu_sio2_d2w",
-    "particle_max": 0,
-    "plasma_power_W": 150.0,
-    "plasma_passes": 3,
-    "plasma_gap_mm": 4.0,
-    "rinse_s": 20.0,
-    "dry_s": 20.0,
+    "name": "default_cu_sio2_d2w_v4",
+    "preclean_s": 180.0,
+    "pump_s": 180.0,
+    "plasma_power_W": 100.0,
+    "plasma_s": 60.0,
+    "vent_s": 60.0,
+    "hydrate_s": 120.0,
+    "spin_dry_s": 60.0,
     "contact_angle_max_deg": 10.0,
-    "qtime_limit_s": 120.0,
+    "qtime_limit_s": 3600.0,
+    "reactivate_max": 1,
+    "particle_max": 0,
     "align_tol_um": 0.5,
     "align_max_iter": 5,
     "ewma_alpha": 0.3,
@@ -35,115 +85,204 @@
     "bow_um": 15.0,
     "void_max_pct": 1.0,
     "overlay_max_um": 0.5,
+    "dies_per_carrier": 9,
     "anneal_T_C": 300.0,
     "anneal_ramp_C_per_min": 5.0,
-    "anneal_hold_min": 45.0,
-    "dies_per_wafer": 1
+    "anneal_hold_min": 120.0,
+    "oven_batch": 5
    }
   },
   {
    "t": 0.0,
-   "state": "LOT_QUAL",
+   "state": "PRECLEAN",
    "kind": "info",
-   "msg": "→ LOT_QUAL",
+   "msg": "→ PRECLEAN [A]",
    "data": {}
   },
   {
-   "t": 81.3,
-   "state": "LOT_QUAL",
+   "t": 180.0,
+   "state": "PLASMA",
    "kind": "info",
-   "msg": "witness coupon in out-box, waiting for the bench goniometer entry",
+   "msg": "→ PLASMA [A]",
    "data": {}
   },
   {
-   "t": 126.3,
-   "state": "LOT_QUAL",
+   "t": 480.0,
+   "state": "PLASMA",
    "kind": "info",
-   "msg": "lot contact angle 3.6 deg (witness coupon)",
+   "msg": "carrier Q-time start (end of plasma)",
+   "data": {}
+  },
+  {
+   "t": 480.0,
+   "state": "HYDRATE",
+   "kind": "info",
+   "msg": "→ HYDRATE [A]",
+   "data": {}
+  },
+  {
+   "t": 660.0,
+   "state": "COUPON_CA",
+   "kind": "info",
+   "msg": "→ COUPON_CA [A]",
+   "data": {}
+  },
+  {
+   "t": 780.0,
+   "state": "COUPON_CA",
+   "kind": "info",
+   "msg": "monitor coupon contact angle 3.6 deg",
    "data": {
     "deg": 3.5990342873732764
    }
   },
   {
-   "t": 126.3,
+   "t": 780.0,
+   "state": "TRANSFER",
+   "kind": "info",
+   "msg": "→ TRANSFER [A→B] carrier → B",
+   "data": {}
+  },
+  {
+   "t": 900.0,
+   "state": "LOAD",
+   "kind": "info",
+   "msg": "→ LOAD [B]",
+   "data": {}
+  },
+  {
+   "t": 960.0,
    "state": "PICK",
    "kind": "info",
-   "msg": "→ PICK",
+   "msg": "→ PICK [B] die 1",
    "data": {}
   },
   {
-   "t": 130.47,
-   "state": "PARTICLE",
+   "t": 964.58,
+   "state": "DIE_INSPECT",
    "kind": "info",
-   "msg": "→ PARTICLE",
+   "msg": "→ DIE_INSPECT [B] die 1",
    "data": {}
   },
   {
-   "t": 134.94,
-   "state": "PARTICLE",
+   "t": 969.13,
+   "state": "DIE_INSPECT",
    "kind": "info",
-   "msg": "particles >=1um: 0",
+   "msg": "die 1: particles >=1um on the face: 0",
    "data": {
     "n": 0
    }
   },
   {
-   "t": 134.94,
-   "state": "PLASMA",
-   "kind": "info",
-   "msg": "→ PLASMA",
-   "data": {}
-  },
-  {
-   "t": 166.67,
-   "state": "PLASMA",
-   "kind": "info",
-   "msg": "Q-time start",
-   "data": {}
-  },
-  {
-   "t": 166.67,
-   "state": "HYDRATE",
-   "kind": "info",
-   "msg": "→ HYDRATE",
-   "data": {}
-  },
-  {
-   "t": 208.52,
+   "t": 969.13,
    "state": "ALIGN",
    "kind": "info",
-   "msg": "→ ALIGN",
+   "msg": "→ ALIGN [B] die 1",
    "data": {}
   },
   {
-   "t": 216.02,
+   "t": 976.61,
    "state": "ALIGN",
    "kind": "info",
-   "msg": "align iter=3 residual=0.088 um",
+   "msg": "die 1: align iter=3 residual=0.088 um",
    "data": {
     "iter": 3,
     "residual_um": 0.08782402454896189
    }
   },
   {
-   "t": 216.02,
+   "t": 976.61,
    "state": "BOND",
    "kind": "info",
-   "msg": "→ BOND",
+   "msg": "→ BOND [B] die 1",
    "data": {}
   },
   {
-   "t": 225.02,
+   "t": 985.61,
    "state": "BOND",
    "kind": "info",
-   "msg": "bond peak force 14.248 N, Q-time 58.4 s",
+   "msg": "die 1: bond peak force 2.006 N, carrier Q-time 566 s",
    "data": {
-    "F": 14.248198462677122,
-    "qtime_s": 58.354762712256786
+    "F": 2.0056313522547518,
+    "qtime_s": 565.6109576302102
    }
   },
   {
-   "t": 225.02,
+   "t": 985.61,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "→ IR_INSPECT [B] die 1",
+   "data": {}
+  },
+  {
+   "t": 992.43,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "die 1: IR void 0.39 %, overlay 0.146 um",
+   "data": {
+    "void": 0.39204452380655214,
+    "overlay": 0.1461143561691913
+   }
+  },
+  {
+   "t": 992.43,
+   "state": "PICK",
+   "kind": "info",
+   "msg": "→ PICK [B] die 2",
+   "data": {}
+  },
+  {
+   "t": 997.01,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "→ DIE_INSPECT [B] die 2",
+   "data": {}
+  },
+  {
+   "t": 1001.56,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "die 2: particles >=1um on the face: 0",
+   "data": {
+    "n": 0
+   }
+  },
+  {
+   "t": 1001.56,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "→ ALIGN [B] die 2",
+   "data": {}
+  },
+  {
+   "t": 1009.04,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "die 2: align iter=3 residual=0.070 um",
+   "data": {
+    "iter": 3,
+    "residual_um": 0.06993849959912034
+   }
+  },
+  {
+   "t": 1009.04,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "→ BOND [B] die 2",
+   "data": {}
+  },
+  {
+   "t": 1018.04,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "die 2: bond peak force 14.248 N, carrier Q-time 598 s",
+   "data": {
+    "F": 14.248198462677122,
+    "qtime_s": 598.0412320028612
+   }
+  },
+  {
+   "t": 1018.04,
    "state": "BOND",
    "kind": "fault",
    "msg": "E04 접촉 하중 초과: VCM 전류 0, Z축 2 mm 후퇴, 다이 진공 유지",
@@ -152,7 +291,7 @@
    }
   },
   {
-   "t": 225.22,
+   "t": 1018.24,
    "state": "FAULT",
    "kind": "info",
    "msg": "→ FAULT",

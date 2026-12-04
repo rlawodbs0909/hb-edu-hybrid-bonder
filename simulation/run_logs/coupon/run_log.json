@@ -1,0 +1,151 @@
+{
+ "result": {
+  "coupon_contact_angle_deg": 14.2,
+  "status": "HOLD",
+  "code": "E09",
+  "resume_at": "PLASMA",
+  "tool": "A",
+  "dies": [
+   {
+    "site": 1,
+    "status": "WAIT"
+   },
+   {
+    "site": 2,
+    "status": "WAIT"
+   },
+   {
+    "site": 3,
+    "status": "WAIT"
+   },
+   {
+    "site": 4,
+    "status": "WAIT"
+   },
+   {
+    "site": 5,
+    "status": "WAIT"
+   },
+   {
+    "site": 6,
+    "status": "WAIT"
+   },
+   {
+    "site": 7,
+    "status": "WAIT"
+   },
+   {
+    "site": 8,
+    "status": "WAIT"
+   },
+   {
+    "site": 9,
+    "status": "WAIT"
+   }
+  ]
+ },
+ "events": [
+  {
+   "t": 0.0,
+   "state": "INIT",
+   "kind": "info",
+   "msg": "→ INIT",
+   "data": {}
+  },
+  {
+   "t": 0.0,
+   "state": "INIT",
+   "kind": "info",
+   "msg": "recipe",
+   "data": {
+    "name": "default_cu_sio2_d2w_v4",
+    "preclean_s": 180.0,
+    "pump_s": 180.0,
+    "plasma_power_W": 100.0,
+    "plasma_s": 60.0,
+    "vent_s": 60.0,
+    "hydrate_s": 120.0,
+    "spin_dry_s": 60.0,
+    "contact_angle_max_deg": 10.0,
+    "qtime_limit_s": 3600.0,
+    "reactivate_max": 1,
+    "particle_max": 0,
+    "align_tol_um": 0.5,
+    "align_max_iter": 5,
+    "ewma_alpha": 0.3,
+    "bond_force_N": 2.0,
+    "force_ramp_s": 0.3,
+    "bond_hold_s": 1.0,
+    "bow_um": 15.0,
+    "void_max_pct": 1.0,
+    "overlay_max_um": 0.5,
+    "dies_per_carrier": 9,
+    "anneal_T_C": 300.0,
+    "anneal_ramp_C_per_min": 5.0,
+    "anneal_hold_min": 120.0,
+    "oven_batch": 5
+   }
+  },
+  {
+   "t": 0.0,
+   "state": "PRECLEAN",
+   "kind": "info",
+   "msg": "→ PRECLEAN [A]",
+   "data": {}
+  },
+  {
+   "t": 180.0,
+   "state": "PLASMA",
+   "kind": "info",
+   "msg": "→ PLASMA [A]",
+   "data": {}
+  },
+  {
+   "t": 480.0,
+   "state": "PLASMA",
+   "kind": "info",
+   "msg": "carrier Q-time start (end of plasma)",
+   "data": {}
+  },
+  {
+   "t": 480.0,
+   "state": "HYDRATE",
+   "kind": "info",
+   "msg": "→ HYDRATE [A]",
+   "data": {}
+  },
+  {
+   "t": 660.0,
+   "state": "COUPON_CA",
+   "kind": "info",
+   "msg": "→ COUPON_CA [A]",
+   "data": {}
+  },
+  {
+   "t": 780.0,
+   "state": "COUPON_CA",
+   "kind": "warn",
+   "msg": "monitor coupon contact angle 14.2 deg",
+   "data": {
+    "deg": 14.2
+   }
+  },
+  {
+   "t": 780.0,
+   "state": "COUPON_CA",
+   "kind": "warn",
+   "msg": "E09 모니터 쿠폰 접촉각 불합격: 캐리어를 A에 보류, 본더로 내보내지 않음",
+   "data": {
+    "deg": 14.2,
+    "max": 10.0
+   }
+  },
+  {
+   "t": 780.2,
+   "state": "FAULT",
+   "kind": "info",
+   "msg": "→ FAULT",
+   "data": {}
+  }
+ ]
+}

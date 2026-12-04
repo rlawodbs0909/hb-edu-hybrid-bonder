@@ -1,8 +1,0 @@
-[     0.0s] INIT           info  → INIT
-[     0.0s] INIT           info  recipe
-[     0.0s] LOT_QUAL       info  → LOT_QUAL
-[    81.3s] LOT_QUAL       info  witness coupon in out-box, waiting for the bench goniometer entry
-[   126.3s] LOT_QUAL       warn  lot contact angle 14.2 deg (witness coupon)
-[   126.3s] LOT_QUAL       warn  E09 로트 표면 검증 불합격: 위트니스 쿠폰 접촉각이 기준 초과 → 다이 투입 차단, 로트 보류
-[   126.5s] FAULT          info  → FAULT
-RESULT {"status": "HOLD", "code": "E09", "resume_at": "LOT_QUAL"}

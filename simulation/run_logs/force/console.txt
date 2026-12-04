@@ -1,18 +1,29 @@
-[     0.0s] INIT           info  → INIT
-[     0.0s] INIT           info  recipe
-[     0.0s] LOT_QUAL       info  → LOT_QUAL
-[    81.3s] LOT_QUAL       info  witness coupon in out-box, waiting for the bench goniometer entry
-[   126.3s] LOT_QUAL       info  lot contact angle 3.6 deg (witness coupon)
-[   126.3s] PICK           info  → PICK
-[   130.5s] PARTICLE       info  → PARTICLE
-[   134.9s] PARTICLE       info  particles >=1um: 0
-[   134.9s] PLASMA         info  → PLASMA
-[   166.7s] PLASMA         info  Q-time start
-[   166.7s] HYDRATE        info  → HYDRATE
-[   208.5s] ALIGN          info  → ALIGN
-[   216.0s] ALIGN          info  align iter=3 residual=0.088 um
-[   216.0s] BOND           info  → BOND
-[   225.0s] BOND           info  bond peak force 14.248 N, Q-time 58.4 s
-[   225.0s] BOND           fault E04 접촉 하중 초과: VCM 전류 0, Z축 2 mm 후퇴, 다이 진공 유지
-[   225.2s] FAULT          info  → FAULT
-RESULT {"status": "FAULT", "code": "E04"}
+[     0.0s] INIT         info  → INIT
+[     0.0s] INIT         info  recipe
+[     0.0s] PRECLEAN     info  → PRECLEAN [A]
+[   180.0s] PLASMA       info  → PLASMA [A]
+[   480.0s] PLASMA       info  carrier Q-time start (end of plasma)
+[   480.0s] HYDRATE      info  → HYDRATE [A]
+[   660.0s] COUPON_CA    info  → COUPON_CA [A]
+[   780.0s] COUPON_CA    info  monitor coupon contact angle 3.6 deg
+[   780.0s] TRANSFER     info  → TRANSFER [A→B] carrier → B
+[   900.0s] LOAD         info  → LOAD [B]
+[   960.0s] PICK         info  → PICK [B] die 1
+[   964.6s] DIE_INSPECT  info  → DIE_INSPECT [B] die 1
+[   969.1s] DIE_INSPECT  info  die 1: particles >=1um on the face: 0
+[   969.1s] ALIGN        info  → ALIGN [B] die 1
+[   976.6s] ALIGN        info  die 1: align iter=3 residual=0.088 um
+[   976.6s] BOND         info  → BOND [B] die 1
+[   985.6s] BOND         info  die 1: bond peak force 2.006 N, carrier Q-time 566 s
+[   985.6s] IR_INSPECT   info  → IR_INSPECT [B] die 1
+[   992.4s] IR_INSPECT   info  die 1: IR void 0.39 %, overlay 0.146 um
+[   992.4s] PICK         info  → PICK [B] die 2
+[   997.0s] DIE_INSPECT  info  → DIE_INSPECT [B] die 2
+[  1001.6s] DIE_INSPECT  info  die 2: particles >=1um on the face: 0
+[  1001.6s] ALIGN        info  → ALIGN [B] die 2
+[  1009.0s] ALIGN        info  die 2: align iter=3 residual=0.070 um
+[  1009.0s] BOND         info  → BOND [B] die 2
+[  1018.0s] BOND         info  die 2: bond peak force 14.248 N, carrier Q-time 598 s
+[  1018.0s] BOND         fault E04 접촉 하중 초과: VCM 전류 0, Z축 2 mm 후퇴, 다이 진공 유지
+[  1018.2s] FAULT        info  → FAULT
+RESULT {"coupon_contact_angle_deg": 3.5990342873732764, "status": "FAULT", "code": "E04", "site": 2, "tool": "B", "dies": [{"site": 1, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 565.6, "void_pct": 0.39204452380655214, "overlay_um": 0.1461143561691913}, {"site": 2, "status": "WAIT", "F": 14.248198462677122, "qtime_s": 598.0}, {"site": 3, "status": "WAIT"}, {"site": 4, "status": "WAIT"}, {"site": 5, "status": "WAIT"}, {"site": 6, "status": "WAIT"}, {"site": 7, "status": "WAIT"}, {"site": 8, "status": "WAIT"}, {"site": 9, "status": "WAIT"}]}
