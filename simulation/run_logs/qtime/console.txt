@@ -1,31 +1,30 @@
 [     0.0s] INIT           info  → INIT
 [     0.0s] INIT           info  recipe
-[     0.0s] PICK           info  → PICK
-[     4.4s] PARTICLE       info  → PARTICLE
-[     8.8s] PARTICLE       info  particles >=1um: 0
-[     8.8s] PLASMA         info  → PLASMA
-[    40.3s] PLASMA         info  Q-time start
-[    40.3s] HYDRATE        info  → HYDRATE
-[    81.9s] CONTACT_ANGLE  info  → CONTACT_ANGLE
-[    87.5s] CONTACT_ANGLE  info  contact angle 3.6 deg (monitor die)
-[    87.5s] ALIGN          info  → ALIGN
-[   215.2s] ALIGN          info  align iter=3 residual=0.088 um
-[   215.2s] BOND           info  → BOND
-[   215.2s] BOND           warn  E02 Q-time 초과: 접합 전 활성 표면 수명 초과, ALIGN 중단
-[   215.2s] REWORK         info  → REWORK
-[   215.2s] REWORK         warn  rework 1/1 → PLASMA
-[   215.2s] PLASMA         info  → PLASMA
-[   246.8s] PLASMA         info  Q-time start
-[   246.8s] HYDRATE        info  → HYDRATE
-[   288.3s] CONTACT_ANGLE  info  → CONTACT_ANGLE
-[   294.0s] CONTACT_ANGLE  info  contact angle 4.2 deg (monitor die)
-[   294.0s] ALIGN          info  → ALIGN
-[   300.4s] ALIGN          info  align iter=2 residual=0.078 um
-[   300.4s] BOND           info  → BOND
-[   309.4s] BOND           info  bond peak force 2.006 N, Q-time 62.6 s
-[   309.4s] INSPECT        info  → INSPECT
-[   315.0s] INSPECT        info  IR void 0.29 %, overlay 0.239 um
-[   315.0s] ANNEAL         info  → ANNEAL
-[ 11890.0s] ANNEAL         info  anneal max 300.2 C
-[ 11890.0s] DONE           info  → DONE
-RESULT {"void_pct": 0.2947352679463767, "overlay_um": 0.23916981398424408, "status": "PASS"}
+[     0.0s] LOT_QUAL       info  → LOT_QUAL
+[    81.3s] LOT_QUAL       info  witness coupon in out-box, waiting for the bench goniometer entry
+[   126.3s] LOT_QUAL       info  lot contact angle 3.6 deg (witness coupon)
+[   126.3s] PICK           info  → PICK
+[   130.5s] PARTICLE       info  → PARTICLE
+[   134.9s] PARTICLE       info  particles >=1um: 0
+[   134.9s] PLASMA         info  → PLASMA
+[   166.7s] PLASMA         info  Q-time start
+[   166.7s] HYDRATE        info  → HYDRATE
+[   208.5s] ALIGN          info  → ALIGN
+[   336.0s] ALIGN          info  align iter=3 residual=0.088 um
+[   336.0s] BOND           info  → BOND
+[   336.0s] BOND           warn  E02 Q-time 초과: 접합 전 활성 표면 수명 초과, ALIGN 중단
+[   336.0s] REWORK         info  → REWORK
+[   336.0s] REWORK         warn  rework 1/1 → PLASMA
+[   336.0s] PLASMA         info  → PLASMA
+[   367.7s] PLASMA         info  Q-time start
+[   367.7s] HYDRATE        info  → HYDRATE
+[   409.5s] ALIGN          info  → ALIGN
+[   415.8s] ALIGN          info  align iter=2 residual=0.048 um
+[   415.8s] BOND           info  → BOND
+[   424.8s] BOND           info  bond peak force 2.006 N, Q-time 57.2 s
+[   424.8s] INSPECT        info  → INSPECT
+[   430.4s] INSPECT        info  IR void 0.36 %, overlay 0.168 um
+[   430.4s] ANNEAL         info  → ANNEAL
+[ 12005.4s] ANNEAL         info  anneal max 300.2 C
+[ 12005.4s] DONE           info  → DONE
+RESULT {"lot_contact_angle_deg": 3.5990342873732764, "void_pct": 0.3609706399321808, "overlay_um": 0.16760968454183206, "status": "PASS"}

@@ -1,21 +1,22 @@
 [     0.0s] INIT           info  → INIT
 [     0.0s] INIT           info  recipe
-[     0.0s] PICK           info  → PICK
-[     4.4s] PARTICLE       info  → PARTICLE
-[     8.8s] PARTICLE       info  particles >=1um: 0
-[     8.8s] PLASMA         info  → PLASMA
-[    40.3s] PLASMA         info  Q-time start
-[    40.3s] HYDRATE        info  → HYDRATE
-[    81.9s] CONTACT_ANGLE  info  → CONTACT_ANGLE
-[    87.5s] CONTACT_ANGLE  info  contact angle 3.6 deg (monitor die)
-[    87.5s] ALIGN          info  → ALIGN
-[    95.2s] ALIGN          info  align iter=3 residual=0.088 um
-[    95.2s] BOND           info  → BOND
-[   104.2s] BOND           info  bond peak force 2.006 N, Q-time 63.8 s
-[   104.2s] INSPECT        info  → INSPECT
-[   109.8s] INSPECT        info  IR void 0.39 %, overlay 0.146 um
-[   109.8s] ANNEAL         info  → ANNEAL
-[ 11684.8s] ANNEAL         info  anneal max 320.2 C
-[ 11684.8s] ANNEAL         fault E06 어닐 과열: 히터 SSR·메인 접촉기 차단, N₂ 퍼지 유지
-[ 11685.0s] FAULT          info  → FAULT
+[     0.0s] LOT_QUAL       info  → LOT_QUAL
+[    81.3s] LOT_QUAL       info  witness coupon in out-box, waiting for the bench goniometer entry
+[   126.3s] LOT_QUAL       info  lot contact angle 3.6 deg (witness coupon)
+[   126.3s] PICK           info  → PICK
+[   130.5s] PARTICLE       info  → PARTICLE
+[   134.9s] PARTICLE       info  particles >=1um: 0
+[   134.9s] PLASMA         info  → PLASMA
+[   166.7s] PLASMA         info  Q-time start
+[   166.7s] HYDRATE        info  → HYDRATE
+[   208.5s] ALIGN          info  → ALIGN
+[   216.0s] ALIGN          info  align iter=3 residual=0.088 um
+[   216.0s] BOND           info  → BOND
+[   225.0s] BOND           info  bond peak force 2.006 N, Q-time 58.4 s
+[   225.0s] INSPECT        info  → INSPECT
+[   230.7s] INSPECT        info  IR void 0.39 %, overlay 0.146 um
+[   230.7s] ANNEAL         info  → ANNEAL
+[ 11805.6s] ANNEAL         info  anneal max 320.2 C
+[ 11805.6s] ANNEAL         fault E06 어닐 과열: 히터 SSR·메인 접촉기 차단, N₂ 퍼지 유지
+[ 11805.9s] FAULT          info  → FAULT
 RESULT {"status": "FAULT", "code": "E06"}

@@ -1,5 +1,6 @@
 {
  "result": {
+  "lot_contact_angle_deg": 3.5990342873732764,
   "void_pct": 0.39204452380655214,
   "overlay_um": 0.1461143561691913,
   "status": "PASS"
@@ -44,20 +45,43 @@
   },
   {
    "t": 0.0,
+   "state": "LOT_QUAL",
+   "kind": "info",
+   "msg": "→ LOT_QUAL",
+   "data": {}
+  },
+  {
+   "t": 81.3,
+   "state": "LOT_QUAL",
+   "kind": "info",
+   "msg": "witness coupon in out-box, waiting for the bench goniometer entry",
+   "data": {}
+  },
+  {
+   "t": 126.3,
+   "state": "LOT_QUAL",
+   "kind": "info",
+   "msg": "lot contact angle 3.6 deg (witness coupon)",
+   "data": {
+    "deg": 3.5990342873732764
+   }
+  },
+  {
+   "t": 126.3,
    "state": "PICK",
    "kind": "info",
    "msg": "→ PICK",
    "data": {}
   },
   {
-   "t": 4.41,
+   "t": 130.47,
    "state": "PARTICLE",
    "kind": "info",
    "msg": "→ PARTICLE",
    "data": {}
   },
   {
-   "t": 8.81,
+   "t": 134.94,
    "state": "PARTICLE",
    "kind": "info",
    "msg": "particles >=1um: 0",
@@ -66,51 +90,35 @@
    }
   },
   {
-   "t": 8.81,
+   "t": 134.94,
    "state": "PLASMA",
    "kind": "info",
    "msg": "→ PLASMA",
    "data": {}
   },
   {
-   "t": 40.33,
+   "t": 166.67,
    "state": "PLASMA",
    "kind": "info",
    "msg": "Q-time start",
    "data": {}
   },
   {
-   "t": 40.33,
+   "t": 166.67,
    "state": "HYDRATE",
    "kind": "info",
    "msg": "→ HYDRATE",
    "data": {}
   },
   {
-   "t": 81.86,
-   "state": "CONTACT_ANGLE",
-   "kind": "info",
-   "msg": "→ CONTACT_ANGLE",
-   "data": {}
-  },
-  {
-   "t": 87.55,
-   "state": "CONTACT_ANGLE",
-   "kind": "info",
-   "msg": "contact angle 3.6 deg (monitor die)",
-   "data": {
-    "deg": 3.5990342873732764
-   }
-  },
-  {
-   "t": 87.55,
+   "t": 208.52,
    "state": "ALIGN",
    "kind": "info",
    "msg": "→ ALIGN",
    "data": {}
   },
   {
-   "t": 95.15,
+   "t": 216.02,
    "state": "ALIGN",
    "kind": "info",
    "msg": "align iter=3 residual=0.088 um",
@@ -120,31 +128,31 @@
    }
   },
   {
-   "t": 95.15,
+   "t": 216.02,
    "state": "BOND",
    "kind": "info",
    "msg": "→ BOND",
    "data": {}
   },
   {
-   "t": 104.15,
+   "t": 225.02,
    "state": "BOND",
    "kind": "info",
-   "msg": "bond peak force 2.006 N, Q-time 63.8 s",
+   "msg": "bond peak force 2.006 N, Q-time 58.4 s",
    "data": {
     "F": 2.0056313522547518,
-    "qtime_s": 63.81625572529047
+    "qtime_s": 58.354762712256786
    }
   },
   {
-   "t": 104.15,
+   "t": 225.02,
    "state": "INSPECT",
    "kind": "info",
    "msg": "→ INSPECT",
    "data": {}
   },
   {
-   "t": 109.77,
+   "t": 230.65,
    "state": "INSPECT",
    "kind": "info",
    "msg": "IR void 0.39 %, overlay 0.146 um",
@@ -154,14 +162,14 @@
    }
   },
   {
-   "t": 109.77,
+   "t": 230.65,
    "state": "ANNEAL",
    "kind": "info",
    "msg": "→ ANNEAL",
    "data": {}
   },
   {
-   "t": 11684.77,
+   "t": 11805.65,
    "state": "ANNEAL",
    "kind": "info",
    "msg": "anneal max 300.2 C",
@@ -170,7 +178,7 @@
    }
   },
   {
-   "t": 11684.77,
+   "t": 11805.65,
    "state": "DONE",
    "kind": "info",
    "msg": "→ DONE",

@@ -1,17 +1,18 @@
 [     0.0s] INIT           info  → INIT
 [     0.0s] INIT           info  recipe
-[     0.0s] PICK           info  → PICK
-[     4.4s] PARTICLE       info  → PARTICLE
-[     8.8s] PARTICLE       info  particles >=1um: 0
-[     8.8s] PLASMA         info  → PLASMA
-[    40.3s] PLASMA         info  Q-time start
-[    40.3s] HYDRATE        info  → HYDRATE
-[    81.9s] CONTACT_ANGLE  info  → CONTACT_ANGLE
-[    87.5s] CONTACT_ANGLE  info  contact angle 3.6 deg (monitor die)
-[    87.5s] ALIGN          info  → ALIGN
-[    95.2s] ALIGN          info  align iter=3 residual=0.088 um
-[    95.2s] BOND           info  → BOND
-[   104.2s] BOND           info  bond peak force 14.248 N, Q-time 63.8 s
-[   104.2s] BOND           fault E04 접촉 하중 초과: VCM 전류 0, Z축 2 mm 후퇴, 다이 진공 유지
-[   104.3s] FAULT          info  → FAULT
+[     0.0s] LOT_QUAL       info  → LOT_QUAL
+[    81.3s] LOT_QUAL       info  witness coupon in out-box, waiting for the bench goniometer entry
+[   126.3s] LOT_QUAL       info  lot contact angle 3.6 deg (witness coupon)
+[   126.3s] PICK           info  → PICK
+[   130.5s] PARTICLE       info  → PARTICLE
+[   134.9s] PARTICLE       info  particles >=1um: 0
+[   134.9s] PLASMA         info  → PLASMA
+[   166.7s] PLASMA         info  Q-time start
+[   166.7s] HYDRATE        info  → HYDRATE
+[   208.5s] ALIGN          info  → ALIGN
+[   216.0s] ALIGN          info  align iter=3 residual=0.088 um
+[   216.0s] BOND           info  → BOND
+[   225.0s] BOND           info  bond peak force 14.248 N, Q-time 58.4 s
+[   225.0s] BOND           fault E04 접촉 하중 초과: VCM 전류 0, Z축 2 mm 후퇴, 다이 진공 유지
+[   225.2s] FAULT          info  → FAULT
 RESULT {"status": "FAULT", "code": "E04"}

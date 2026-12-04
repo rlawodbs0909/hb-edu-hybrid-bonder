@@ -43,20 +43,43 @@
   },
   {
    "t": 0.0,
+   "state": "LOT_QUAL",
+   "kind": "info",
+   "msg": "→ LOT_QUAL",
+   "data": {}
+  },
+  {
+   "t": 81.3,
+   "state": "LOT_QUAL",
+   "kind": "info",
+   "msg": "witness coupon in out-box, waiting for the bench goniometer entry",
+   "data": {}
+  },
+  {
+   "t": 126.3,
+   "state": "LOT_QUAL",
+   "kind": "info",
+   "msg": "lot contact angle 3.6 deg (witness coupon)",
+   "data": {
+    "deg": 3.5990342873732764
+   }
+  },
+  {
+   "t": 126.3,
    "state": "PICK",
    "kind": "info",
    "msg": "→ PICK",
    "data": {}
   },
   {
-   "t": 4.41,
+   "t": 130.47,
    "state": "PARTICLE",
    "kind": "info",
    "msg": "→ PARTICLE",
    "data": {}
   },
   {
-   "t": 8.81,
+   "t": 134.94,
    "state": "PARTICLE",
    "kind": "info",
    "msg": "particles >=1um: 0",
@@ -65,51 +88,35 @@
    }
   },
   {
-   "t": 8.81,
+   "t": 134.94,
    "state": "PLASMA",
    "kind": "info",
    "msg": "→ PLASMA",
    "data": {}
   },
   {
-   "t": 40.33,
+   "t": 166.67,
    "state": "PLASMA",
    "kind": "info",
    "msg": "Q-time start",
    "data": {}
   },
   {
-   "t": 40.33,
+   "t": 166.67,
    "state": "HYDRATE",
    "kind": "info",
    "msg": "→ HYDRATE",
    "data": {}
   },
   {
-   "t": 81.86,
-   "state": "CONTACT_ANGLE",
-   "kind": "info",
-   "msg": "→ CONTACT_ANGLE",
-   "data": {}
-  },
-  {
-   "t": 87.55,
-   "state": "CONTACT_ANGLE",
-   "kind": "info",
-   "msg": "contact angle 3.6 deg (monitor die)",
-   "data": {
-    "deg": 3.5990342873732764
-   }
-  },
-  {
-   "t": 87.55,
+   "t": 208.52,
    "state": "ALIGN",
    "kind": "info",
    "msg": "→ ALIGN",
    "data": {}
   },
   {
-   "t": 95.15,
+   "t": 216.02,
    "state": "ALIGN",
    "kind": "info",
    "msg": "align iter=3 residual=0.088 um",
@@ -119,14 +126,31 @@
    }
   },
   {
-   "t": 95.15,
-   "state": "ALIGN",
+   "t": 216.02,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "→ BOND",
+   "data": {}
+  },
+  {
+   "t": 225.02,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "bond peak force 2.006 N, Q-time 58.4 s",
+   "data": {
+    "F": 2.0056313522547518,
+    "qtime_s": 58.354762712256786
+   }
+  },
+  {
+   "t": 225.02,
+   "state": "BOND",
    "kind": "fault",
    "msg": "E07 비상정지: 안전 릴레이가 모든 구동 전원 차단(하드와이어)",
    "data": {}
   },
   {
-   "t": 95.35,
+   "t": 225.22,
    "state": "FAULT",
    "kind": "info",
    "msg": "→ FAULT",
