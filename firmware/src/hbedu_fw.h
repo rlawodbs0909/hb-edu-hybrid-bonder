@@ -1,4 +1,4 @@
-/* HB-EDU v4 real-time controller (Cortex-M7, STM32H7 class). One board type serves the bonder (force loop,
+/* HB-EDU v3 real-time controller (Cortex-M7, STM32H7 class). One board type serves the bonder (force loop,
  * safety) and the batch oven (thermal loop, safety); THERMAL_CFG_DEFAULT is the tool C oven plant.
  *
  *   TIM1  1 kHz  : force_loop_step()   load cell (ADS1256) -> PI + gravity FF -> DAC -> OPA548 -> VCM

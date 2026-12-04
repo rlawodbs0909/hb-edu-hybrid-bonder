@@ -1,9 +1,11 @@
-"""Command line entry: run the digital twin of the v4 cell for one lot (one carrier of 9 dies) and write a log + plots.
+"""Command line entry: run the digital twin of the v3 cell for one lot (one carrier of 9 dies) and write a log + plots.
 
-    python -m hbedu run                         # normal lot: tool A -> B -> C
-    python -m hbedu run --fault particle         # inject one or more faults (comma separated)
-    python -m hbedu run --recipe recipes/default.json --out out/
-    python -m hbedu faults                        # print the fault table
+    python -m hbedu run                                   # normal lot: LP -> A -> robot -> B -> robot -> C
+    python -m hbedu run --fault particle                  # inject hardware faults (comma separated)
+    python -m hbedu run --set plasma_power_W=40,bond_force_N=7   # change recipe variables (process windows apply)
+    python -m hbedu check --set anneal_T_C=360            # hardware limits, process windows and expected events
+    python -m hbedu params                                # every variable: limit, window, what happens outside
+    python -m hbedu faults                                # print the fault table
 """
 from __future__ import annotations
 
@@ -12,7 +14,8 @@ import json
 import sys
 from pathlib import Path
 
-from .config import Recipe
+from . import process
+from .config import PARAMS, Recipe
 from .sequencer import FAULT_TABLE, Sequencer
 from .twin import FAULTS, DigitalTwin
 
@@ -61,13 +64,38 @@ def main(argv=None):
     r.add_argument("--fault", default="", help="comma separated: " + ",".join(FAULTS))
     r.add_argument("--out", default="out")
     r.add_argument("--seed", type=int, default=5)
+    r.add_argument("--set", default="", help="recipe overrides, e.g. bond_force_N=7,anneal_T_C=360")
+    c = sub.add_parser("check")
+    c.add_argument("--recipe", default=None)
+    c.add_argument("--set", default="")
     sub.add_parser("faults")
+    sub.add_parser("params")
     a = ap.parse_args(argv)
     if a.cmd == "faults":
         for f in FAULT_TABLE.values():
             print(f"{f.code}  [{f.tool}] {f.title:<14} [{f.severity}]  {f.reaction}  /  {f.recovery}")
         return 0
+    if a.cmd == "params":
+        for p in PARAMS:
+            print(f"[{p.tool}] {p.key:<22} {p.ko:<12} limit {p.hw_min}..{p.hw_max}  window {p.lo}..{p.hi} {p.unit}")
+            print(f"      below: {p.low[1] or '-'} {p.low[2]}\n      above: {p.high[1] or '-'} {p.high[2]}")
+        return 0
     recipe = Recipe.load(a.recipe) if a.recipe else Recipe()
+    if a.set:
+        kv = dict(x.split("=") for x in a.set.split(",") if x.strip())
+        recipe = recipe.copy(**{k.strip(): float(v) for k, v in kv.items()})
+    try:
+        recipe.validate()
+    except ValueError as e:
+        print("REFUSED (hardware limit):", e)
+        return 3
+    if a.cmd == "check":
+        dv = recipe.check()
+        print("process windows:", "all inside" if not dv else "")
+        for d in dv:
+            print(f"  {d.key}={d.value} {d.side:<4} -> {d.code or '-':<4} [{d.severity}] {d.effect}")
+        print("expected:", json.dumps(process.predict(recipe), ensure_ascii=False))
+        return 0
     inject = {s.strip() for s in a.fault.split(",") if s.strip()}
     twin = DigitalTwin(recipe, inject, seed=a.seed)
     seq = Sequencer(twin, recipe, on_event=lambda e: print(f"[{e.t:8.1f}s] {e.state:<12} {e.kind:<5} {e.msg}"))
