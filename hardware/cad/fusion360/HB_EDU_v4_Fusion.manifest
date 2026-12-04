@@ -3,7 +3,7 @@
     "type": "script",
     "author": "HB-EDU",
     "description": {
-        "": "Builds the HB-EDU v3 zoned layout (process bay, precision bay, lot-qualification bench)"
+        "": "Builds the HB-EDU v4 training cell (die-prep station, flip-chip bonder, batch oven)"
     },
     "supportedOS": "windows|mac",
     "editEnabled": true

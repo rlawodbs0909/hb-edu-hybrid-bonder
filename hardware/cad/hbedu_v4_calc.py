@@ -1,5 +1,5 @@
 import numpy as np, json, math
-import hbedu_v3_cad as V
+import hbedu_v4_cad as V
 rng = np.random.default_rng(7)
 R = {}
 
@@ -14,14 +14,15 @@ def vol(k, p):
 mass = {}
 for a, n, k, p, m, g in V.PARTS:
     v = vol(k, p)
-    if n == 'Gantry_Beam': v -= 6 * 105 * 70 * 40          # back-face pockets (drawing HB3-402)
-    if n.startswith('Gantry_Pillar'): v -= 40 * 225 * 10    # side pocket (HB2-401, shortened 15 mm)
+    if n == 'Gantry_Beam': v -= 4 * 105 * 40 * 25          # back-face pockets (drawing HB4-402)
+    if n.startswith('Gantry_Pillar'): v -= 40 * 240 * 10    # side pocket (HB2-401)
+    if a.startswith(('08_', '09_', '10_')) or n.startswith('Lab_Bench'): continue   # prep station, oven, pods: other tools
     mass[g] = mass.get(g, 0) + v * RHO[m] / 1e6           # kg
 alw = 1.10   # guide blocks, fasteners, cables
 m_head = (mass['head'] + mass['die']) * alw
 m_car = mass['carriage'] * alw + m_head
 m_gan = mass['gantry'] * alw + m_car
-m_beam = 840 * 80 * 90 * 2.7e-6 - 6 * 105 * 70 * 40 * 2.7e-6
+m_beam = 580 * 50 * 60 * 2.7e-6 - 4 * 105 * 40 * 25 * 2.7e-6
 R['mass'] = dict(head=m_head, carriage_plus_head=m_car, gantry_total=m_gan, beam=m_beam)
 
 # ---------------------------------------------------------------- 2. motor sizing (trapezoid 1/3-1/3-1/3)
@@ -32,8 +33,8 @@ def axis(m, d_mm, t_s, n_motor, duty=0.3):
     Frms = math.sqrt(duty * ((2 / 3) * Fa ** 2 + (1 / 3) * Fc ** 2) + (1 - duty) * 0.0 ** 2)
     return dict(mass=m, dist_mm=d_mm, time_s=t_s, acc=a, vmax=v, F_peak_per_motor=Fa / n_motor, F_rms_per_motor=Frms / n_motor,
                 rec_cont=1.5 * Frms / n_motor, rec_peak=1.5 * Fa / n_motor)
-R['Y'] = axis(m_gan, 222, 1.0, 2)
-R['X'] = axis(m_car, 416, 1.5, 1)
+R['Y'] = axis(m_gan, 190, 1.0, 2)     # stage row (y 60) <-> die supply row (y -130)
+R['X'] = axis(m_car, 170, 1.0, 1)     # hand-over (x -30) <-> reject bin (x 140)
 # Z: stepper + ball screw (lead 2 mm, eta 0.9)
 mz = m_head; az = 1.0; lead = 0.002; eta = 0.9
 Fz = mz * (g + az); Tz = Fz * lead / (2 * math.pi * eta)
@@ -47,13 +48,13 @@ R['VCM'] = dict(moving_mass=m_vcm_moving, gravity_N=m_vcm_moving * g, I_bond2N=(
                 P_peak_W=((20 + m_vcm_moving * g) / Kf) ** 2 * Rcoil)
 
 # ---------------------------------------------------------------- 3. structure: beam + pillars
-E = 69e9; L = 0.800
+E = 69e9; L = 0.540
 def I_rect(b, h): return b * h ** 3 / 12
-# section 80 x 90 with back pocket (y depth 40 from back, z 10..80); bending under vertical load -> about horizontal axis
-Iv = (I_rect(0.080, 0.090) - I_rect(0.040, 0.070))
+# section 50 x 60 with back pocket (y depth 25 from back, z 10..50); bending under vertical load -> about horizontal axis
+Iv = (I_rect(0.050, 0.060) - I_rect(0.025, 0.040))
 # horizontal bending (Y accel): composite about vertical axis, numerically
-ys = np.linspace(0, 0.08, 801); zs = np.linspace(0, 0.09, 901); Y, Z = np.meshgrid(ys, zs)
-solid = ~((Y > 0.040) & (Z > 0.010) & (Z < 0.080)); dA = (ys[1] - ys[0]) * (zs[1] - zs[0])
+ys = np.linspace(0, 0.05, 501); zs = np.linspace(0, 0.06, 601); Y, Z = np.meshgrid(ys, zs)
+solid = ~((Y > 0.025) & (Z > 0.010) & (Z < 0.050)); dA = (ys[1] - ys[0]) * (zs[1] - zs[0])
 yc = (Y[solid]).mean(); Ih = ((Y[solid] - yc) ** 2).sum() * dA
 w_beam = m_beam * g / L
 F_v = m_car * g
@@ -63,9 +64,9 @@ F_h = m_car * R['Y']['acc']
 d_dyn = F_h * L ** 3 / (48 * E * Ih) + 5 * (m_beam * R['Y']['acc'] / L) * L ** 4 / (384 * E * Ih)
 k_v = 48 * E * Iv / L ** 3; f_beam_v = math.sqrt(k_v / (m_car + 0.49 * m_beam)) / (2 * math.pi)
 k_h = 48 * E * Ih / L ** 3; f_beam_h = math.sqrt(k_h / (m_car + 0.49 * m_beam)) / (2 * math.pi)
-# pillar sway (Y direction): cantilever 0.273 m, section 40 (x) x 60 (y) minus side pocket -> bending about x-axis uses y-depth 60
+# pillar sway (Y direction): cantilever 0.288 m, section 40 (x) x 60 (y) minus side pocket -> bending about x-axis uses y-depth 60
 Ip = I_rect(0.040, 0.060) - I_rect(0.010, 0.040)
-k_p = 3 * E * Ip / 0.273 ** 3
+k_p = 3 * E * Ip / 0.288 ** 3
 m_top = m_beam + m_car
 f_sway = math.sqrt(2 * k_p / m_top) / (2 * math.pi)
 zeta = 0.02
@@ -75,20 +76,22 @@ R['struct'] = dict(Iv_mm4=Iv * 1e12, Ih_mm4=Ih * 1e12, sag_um=d_static * 1e6, sl
                    abbe_um=slope_end * 0.200 * 1e6, dyn_um=d_dyn * 1e6, f_beam_v=f_beam_v, f_beam_h=f_beam_h,
                    f_sway=f_sway, sway_um=x_sway * 1e6, t_settle_s=t_settle)
 
-# ---------------------------------------------------------------- 4. thermal: anneal chamber + drift
+# ---------------------------------------------------------------- 4. thermal: N2 batch anneal oven (tool C), 5 wafers per batch
 Ta = 23.0; Th = 300.0
-A_wall = 0.11 * 0.11 + 4 * 0.11 * 0.04; k_ins = 0.05; t_ins = 0.015
-Q_wall = k_ins * A_wall * (Th - Ta) / t_ins
-A_win = 0.092 * 0.092; Q_win = 20.0 * A_win * (150 - Ta)
-Q_loss = Q_wall + Q_win
-C_th = 0.5 * 900 + 0.1 * 800 + 0.003 * 700   # heater block (Al 0.5 kg) + ceramic plate + stack
+A_oven = 6 * 0.30 ** 2 * 0.7; k_ins = 0.04; t_ins = 0.05         # 300 mm inner chamber, mineral wool 50 mm (door 30 %)
+Q_wall = k_ins * A_oven * (Th - Ta) / t_ins
+Q_door = 0.3 * 6 * 0.30 ** 2 * 0.15 * (Th - Ta) / 0.03 * 0.1     # door seal / window leak, lumped
+Q_n2 = 5 / 60000 * 1.16 * 1040 * (Th - Ta)                          # N2 purge 5 L/min heated to 300 C
+Q_loss = Q_wall + Q_door + Q_n2
+C_th = 8.0 * 500 + 1.2 * 900 + 5 * 0.0092                          # stainless liner 8 kg + Al cassette 1.2 kg + 5 wafers
 ramp = 5 / 60.0
 P_need = C_th * ramp + Q_loss
 R_th = (Th - Ta) / Q_loss
+HEATER = 1000.0
 alpha_al = 23.6e-6
-R['thermal'] = dict(Q_wall=Q_wall, Q_win=Q_win, Q_loss=Q_loss, C=C_th, P_ramp=P_need, heater_W=200, R_KperW=R_th,
-                    tau_min=R_th * C_th / 60, drift_um_per_K_100mm=alpha_al * 0.1 * 1e6,
-                    dT_for_05um_at_20mm=0.5e-6 / (alpha_al * 0.020))
+R['thermal'] = dict(Q_wall=Q_wall, Q_door=Q_door, Q_n2=Q_n2, Q_loss=Q_loss, C=C_th, P_ramp=P_need, heater_W=HEATER,
+                    R_KperW=R_th, tau_min=R_th * C_th / 60, drift_um_per_K_100mm=alpha_al * 0.1 * 1e6,
+                    note='anneal heat is no longer inside the bonder: the stage sees only room temperature')
 
 # ---------------------------------------------------------------- 5. alignment error budget (Monte Carlo)
 N = 200000
@@ -149,32 +152,50 @@ R['force'] = dict(contact_t=ct, overshoot_pct=float((Fr[Fr[:, 0] > ct, 1].max() 
 R['force_series'] = [dict(t=round(tt - ct, 2), F=round(f, 3)) for tt, f in logF if ct - 0.2 <= tt <= ct + 1.5][::4]
 
 # ---------------------------------------------------------------- 7. anneal temperature loop (10 ms sampling)
-dt2 = 0.01; t_tot = 100 * 60; Ns = int(t_tot / dt2)
+dt2 = 0.05; HOLD_S = 120 * 60; t_tot = (Th - Ta) / ramp + HOLD_S + 40 * 60; Ns = int(t_tot / dt2)
 T = Ta; Tm = Ta; tau_tc = 2.0; integ = 0.0
-Kp2, Ki2 = 25.0, 0.04
+Kp2, Ki2 = 190.0, 0.3
 logT = []; maxover = 0
 for i in range(Ns):
     t = i * dt2
     if t < (Th - Ta) / ramp: Tref = Ta + ramp * t; dTref = ramp
-    elif t < (Th - Ta) / ramp + 3600 * 0.75: Tref = Th; dTref = 0
-    else: Tref = max(Ta, Th - (t - (Th - Ta) / ramp - 3600 * 0.75) * ramp * 0.6); dTref = -ramp * 0.6 if Tref > Ta else 0
+    elif t < (Th - Ta) / ramp + HOLD_S: Tref = Th; dTref = 0
+    else: Tref = max(Ta, Th - (t - (Th - Ta) / ramp - HOLD_S) * ramp * 0.6); dTref = -ramp * 0.6 if Tref > Ta else 0
     Tm += (T - Tm) * dt2 / tau_tc
     meas = Tm + rng.normal(0, 0.2)
     e = Tref - meas
     Pff = C_th * dTref + (Tref - Ta) / R_th
     P = Pff + Kp2 * e + Ki2 * integ
-    if 0 < P < 200: integ += e * dt2
-    P = min(max(P, 0.0), 200.0)
+    if 0 < P < HEATER: integ += e * dt2
+    P = min(max(P, 0.0), HEATER)
     T += (P - (T - Ta) / R_th) / C_th * dt2
     if Tref == Th: maxover = max(maxover, T - Th)
-    if i % 6000 == 0: logT.append(dict(min=round(t / 60, 1), T=round(T, 1), ref=round(Tref, 1)))
-R['temp'] = dict(overshoot_C=maxover, ramp_min=(Th - Ta) / ramp / 60)
+    if i % 1200 == 0: logT.append(dict(min=round(t / 60, 1), T=round(T, 1), ref=round(Tref, 1)))
+R['temp'] = dict(overshoot_C=maxover, ramp_min=(Th - Ta) / ramp / 60, hold_min=HOLD_S / 60)
 R['temp_series'] = logT
 
-# ---------------------------------------------------------------- 8. cycle time
-cyc = [('다이 픽업', 5), ('다크필드 검사', 10), ('플라즈마 스캔 3회', 30), ('DI 린스', 20), ('N2 건조', 20), ('스테이션 간 이송(5회)', 15),
-       ('듀얼 비전 정렬', 20), ('접합(접근·본드 웨이브·유지)', 15), ('IR 검사', 10), ('스택 이송·챔버 장입', 15)]
-R['cycle'] = dict(items=cyc, total_s=sum(s for _, s in cyc), qtime_s=sum(s for n, s in cyc[3:8]))
+# ---------------------------------------------------------------- 8. cycle time and Q-time (one carrier = 9 dies = one target wafer)
+prep = [('A 사전 세정 (SRD DI 린스·스핀 건조)', 180), ('A 진공 배기', 180), ('A 플라즈마 활성화 (N2/O2, RF)', 60),
+        ('A 벤트', 60), ('A 수화 (SRD DI 린스·스핀 건조)', 180), ('A 모니터 쿠폰 접촉각', 120)]
+die = [('인덱서 이동 + 베르누이 플립', 2), ('수취 위치 이동·뒷면 진공', 2.5), ('다이 면 다크필드 검사', 4.5),
+       ('스테이지로 이송·정렬 높이', 2), ('듀얼 비전 정렬 (평균 3회 반복)', 5.5), ('접합 (접근·본드 웨이브·유지)', 9),
+       ('IR 오버레이 검사·복귀', 7)]                 # matches the digital twin (software/hbedu/twin.py): about 32 s
+transfer_s = 120; load_s = 60; unload_s = 60
+die_s = sum(s for _, s in die); n_die = 9
+bond_carrier_s = load_s + n_die * die_s + unload_s
+# Q-time runs from the end of plasma activation to the bond of the LAST die of that carrier.
+# The coupon reading is a release gate, so it is in series: vent + hydrate + coupon + transfer + load + dies.
+q_pre = 60 + 180 + 120 + transfer_s + load_s
+q_first = q_pre + die_s
+q_last = q_pre + n_die * die_s
+oven = [('장입·N2 퍼지', 20 * 60), ('승온 5 °C/min', int((Th - Ta) / ramp)), ('300 °C 유지', HOLD_S), ('N2 냉각 (80 °C까지)', 60 * 60)]
+oven_s = sum(s for _, s in oven)
+R['cycle'] = dict(prep_items=prep, prep_s=sum(s for _, s in prep), die_items=die, die_s=die_s, n_die=n_die,
+                  bond_carrier_s=bond_carrier_s, transfer_s=transfer_s, q_first_s=q_first, q_last_s=q_last, q_limit_s=3600,
+                  oven_items=oven, oven_batch_s=oven_s, oven_wafers=5,
+                  per_wafer_s=dict(prep=sum(s for _, s in prep), bond=bond_carrier_s, oven=oven_s / 5),
+                  bottleneck='oven' if oven_s / 5 > max(bond_carrier_s, sum(s for _, s in prep)) else 'bonder',
+                  in_bonder_anneal_s=oven_s)   # what one wafer would cost the bonder if it annealed inside (v2/v3)
 json.dump(R, open('calc_results.json', 'w'), ensure_ascii=False, indent=1, default=float)
 for k, v in R.items():
     if k.endswith('series') or k == 'ewma': print(k, len(v), v[:3]); continue

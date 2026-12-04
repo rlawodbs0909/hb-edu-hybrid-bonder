@@ -1,67 +1,94 @@
-"""Sweep the head/gantry/probe/lid through the animation keyframes and report AABB overlaps with fixed parts."""
+"""Sweep every moving group of the bonder through its motion keyframes and report bounding-box overlaps with the
+fixed parts. Poses come from the CAD module itself (V.poses, V.SWEEP, V.DUR), so the web model, the videos and
+this check all use one set of keyframes. The flipper rotates about FLIP_PIVOT; its parts' boxes are rotated."""
 import importlib, sys, numpy as np
 
-def run(modname='hbedu_v3_cad', verbose=True):
-    """Keyframes, step names and durations come from the CAD module itself (KEYS, DUR, STEP_NAMES)."""
+MOVING = ('gantry', 'carriage', 'head', 'probe', 'flipper')
+PAYLOAD = ('die', 'wafer', 'coupon')          # the work pieces themselves are not obstacles
+
+
+def corners(kind, p):
+    if kind == 'box':
+        h = p['size'] / 2
+        return np.array([p['center'] + p['R'] @ np.array([a * h[0], b * h[1], c * h[2]])
+                         for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)])
+    a = p['axis']; r = p.get('r', p.get('ro')); b0 = p['base']; b1 = b0 + a * p['h']
+    ext = r * np.sqrt(np.clip(1 - a ** 2, 0, 1))
+    lo, hi = np.minimum(b0, b1) - ext, np.maximum(b0, b1) + ext
+    return np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+
+
+def surface_points(kind, p, step=1.5):
+    """Points on the surface of a part (used for the rotating flipper, where a rotated bounding box is too coarse)."""
+    if kind == 'box':
+        h = p['size'] / 2; pts = []
+        for ax in range(3):
+            b, c = [i for i in range(3) if i != ax]
+            ub = np.linspace(-h[b], h[b], max(2, int(2 * h[b] / step) + 1))
+            uc = np.linspace(-h[c], h[c], max(2, int(2 * h[c] / step) + 1))
+            for sgn in (-1, 1):
+                for x in ub:
+                    for y in uc:
+                        v = np.zeros(3); v[ax] = sgn * h[ax]; v[b] = x; v[c] = y
+                        pts.append(p['center'] + p['R'] @ v)
+        return np.array(pts)
+    a = p['axis']; r = p.get('r', p.get('ro'))
+    t = np.array([1.0, 0, 0]) if abs(a[0]) < 0.9 else np.array([0, 1.0, 0])
+    x = t - a * (t @ a); x /= np.linalg.norm(x); y = np.cross(a, x)
+    pts = []
+    for hh in np.linspace(0, p['h'], max(2, int(p['h'] / step) + 1)):
+        for u in np.linspace(0, 2 * np.pi, 48, endpoint=False):
+            pts.append(p['base'] + a * hh + r * (np.cos(u) * x + np.sin(u) * y))
+    for rr in np.linspace(0, r, max(2, int(r / step) + 1)):
+        for u in np.linspace(0, 2 * np.pi, 48, endpoint=False):
+            for hh in (0, p['h']):
+                pts.append(p['base'] + a * hh + rr * (np.cos(u) * x + np.sin(u) * y))
+    return np.array(pts)
+
+
+def run(modname='hbedu_v4_cad', verbose=True, dt=0.05, tol=0.5):
     V = importlib.import_module(modname)
-    ease = lambda x: (lambda y: y * y * (3 - 2 * y))(min(1, max(0, x)))
-    seg = lambda t, a, b: ease((t - a) / (b - a))
-    def tip(name, t):
-        k = V.KEYS[name]
-        if t <= k[0][0]: return np.array(k[0][1:], float)
-        for i in range(1, len(k)):
-            if t <= k[i][0]:
-                e = ease((t - k[i - 1][0]) / (k[i][0] - k[i - 1][0]))
-                return np.array(k[i - 1][1:]) * (1 - e) + np.array(k[i][1:]) * e
-        return np.array(k[-1][1:], float)
-    def aabb(kind, p):
-        if kind == 'box':
-            h = p['size'] / 2
-            pts = np.array([p['center'] + p['R'] @ np.array([a * h[0], b * h[1], c * h[2]]) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)])
-            return pts.min(0), pts.max(0)
-        a = p['axis']; r = p.get('r', p.get('ro')); b0 = p['base']; b1 = b0 + a * p['h']
-        ext = r * np.sqrt(np.clip(1 - a ** 2, 0, 1))
-        return np.minimum(b0, b1) - ext, np.maximum(b0, b1) + ext
     fixed, moving = [], []
     for a, n, k, p, m, g in V.PARTS:
-        if g in ('die', 'coupon', 'wafer', 'witness'): continue
-        lo, hi = aabb(k, p)
-        (moving if g in ('gantry', 'carriage', 'head', 'probe', 'lid', 'gripper') else fixed).append((n, g, lo, hi))
-    ok_pairs = {('Gantry_Carriage_L', 'Y_Linear_Guide_L'), ('Gantry_Carriage_R', 'Y_Linear_Guide_R')}
-    # fingers sit on r = 52 (inner edge 50) around a chuck / hot plate of r = 47: radial clearance 3 mm,
-    # which box-vs-box bounds cannot see, so those pairs are checked analytically here
-    for i in (1, 2, 3):
-        for n2 in ('Vacuum_Chuck_Ceramic', 'Anneal_Hot_Plate'):
-            ok_pairs.add((f'Gripper_Finger_{i}', n2))
-    assert 52 - 2 > 47
+        if g in PAYLOAD:
+            continue
+        c = surface_points(k, p) if g == 'flipper' else corners(k, p)
+        (moving if g in MOVING else fixed).append((n, g, c))
+    fixed = [(n, g, c.min(0), c.max(0)) for n, g, c in fixed]
+    ok_pairs = {('Gantry_Carriage_L', 'Y_Linear_Guide_L'), ('Gantry_Carriage_R', 'Y_Linear_Guide_R'),
+                ('Flipper_Hub', 'Flipper_Shaft')}
     hits = {}
-    TOL = 0.5
-    for name in ['QUAL'] + list(V.STEP_NAMES):
-        for t in np.arange(0, V.DUR[name] + 1e-9, 0.05):
-            tp = tip(name, t)
-            pk = seg(t, 3.0, 3.8) if name == 'ALIGN' else (1 - seg(t, 0, 0.8) if name == 'BOND' else 0)
-            dp = (V.PRX * (1 - pk) + (-58) * pk) - V.PRX
-            lk = min(seg(t, 4.2, 5.0), 1 - seg(t, 7.0, 7.8)) if name == 'ANNEAL' else 0
-            gz = (V.GR_STROKE_STAGE * (seg(t, 1.2, 2.2) - seg(t, 2.6, 3.4))
-                  + V.GR_STROKE_OVEN * (seg(t, 5.2, 6.0) - seg(t, 6.3, 7.0))) if name == 'ANNEAL' else 0.0
-            off = dict(gantry=np.array([0, tp[1] - V.HOME[1], 0]), carriage=np.array([tp[0], tp[1] - V.HOME[1], 0]),
-                       head=np.array([tp[0], tp[1] - V.HOME[1], tp[2] - V.HOME[2]]), probe=np.array([dp, 0, 0]),
-                       lid=np.array([0, V.LID_TRAVEL * lk, 0]),
-                       gripper=np.array([tp[0], tp[1] - V.HOME[1], -gz]))
-            movs = [(n, g, lo + off[g], hi + off[g]) for n, g, lo, hi in moving]
-            others = fixed + [m for m in movs if m[1] in ('probe', 'lid')]
+    for step in V.SWEEP:
+        for t in np.arange(0, V.DUR[step] + 1e-9, dt):
+            pose = V.poses(step, t)
+            movs = []
+            for n, g, c in moving:
+                if g == 'flipper':
+                    c2 = (pose['flipper'] @ (c - V.FLIP_PIVOT).T).T + V.FLIP_PIVOT
+                else:
+                    c2 = c + pose[g]
+                movs.append((n, g, c2.min(0), c2.max(0)))
+            others = fixed + [m for m in movs if m[1] in ('probe', 'flipper')]
+            flip_pts = {n: (pose['flipper'] @ (c - V.FLIP_PIVOT).T).T + V.FLIP_PIVOT for n, g, c in moving if g == 'flipper'}
             for n1, g1, lo1, hi1 in movs:
-                if g1 in ('probe', 'lid'): continue
                 for n2, g2, lo2, hi2 in others:
-                    if (n1, n2) in ok_pairs: continue
-                    if np.all(np.minimum(hi1, hi2) - np.maximum(lo1, lo2) > TOL):
-                        hits.setdefault((n1, n2), (name, round(float(t), 2)))
+                    if n1 == n2 or g1 == g2 or (n1, n2) in ok_pairs or (n2, n1) in ok_pairs:
+                        continue
+                    if not np.all(np.minimum(hi1, hi2) - np.maximum(lo1, lo2) > tol):
+                        continue
+                    # a flipper part counts only if one of its surface points lies inside the other box (minus tol)
+                    fp = flip_pts.get(n1, flip_pts.get(n2))
+                    if fp is not None:
+                        lo, hi = (lo2, hi2) if n1 in flip_pts else (lo1, hi1)
+                        if not np.any(np.all((fp > lo + tol) & (fp < hi - tol), axis=1)):
+                            continue
+                    hits.setdefault(tuple(sorted((n1, n2))), (step, round(float(t), 2)))
     if verbose:
         for (a, b), (s, t) in sorted(hits.items(), key=lambda kv: str(kv[1])):
-            print(f'  {s:<8} t={t:>5}s : {a}  x  {b}')
+            print(f'  {s:<11} t={t:>5}s : {a}  x  {b}')
         print(f'  {len(hits)} collision pair(s)')
     return hits
 
 
 if __name__ == '__main__':
-    run(sys.argv[1] if len(sys.argv) > 1 else 'hbedu_v3_cad')
+    run(sys.argv[1] if len(sys.argv) > 1 else 'hbedu_v4_cad')
