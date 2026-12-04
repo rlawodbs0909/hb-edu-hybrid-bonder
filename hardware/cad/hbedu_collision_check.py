@@ -46,7 +46,7 @@ def surface_points(kind, p, step=1.5):
     return np.array(pts)
 
 
-def run(modname='hbedu_v4_cad', verbose=True, dt=0.05, tol=0.5):
+def run(modname='hbedu_v3_cad', verbose=True, dt=0.05, tol=0.5):
     V = importlib.import_module(modname)
     fixed, moving = [], []
     for a, n, k, p, m, g in V.PARTS:
@@ -91,4 +91,4 @@ def run(modname='hbedu_v4_cad', verbose=True, dt=0.05, tol=0.5):
 
 
 if __name__ == '__main__':
-    run(sys.argv[1] if len(sys.argv) > 1 else 'hbedu_v4_cad')
+    run(sys.argv[1] if len(sys.argv) > 1 else 'hbedu_v3_cad')

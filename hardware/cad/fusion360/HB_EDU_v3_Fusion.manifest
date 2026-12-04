@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion360",
+	"type": "script",
+	"author": "HB-EDU team",
+	"description": {
+		"": "HB-EDU v3 automated hybrid bonding training cell (383 bodies, 11 components)"
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

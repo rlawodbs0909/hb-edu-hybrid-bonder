@@ -1,9 +1,9 @@
-"""Regenerate the Fusion 360 script from the CAD source (hbedu_v4_cad.PARTS). Run: python3 gen_fusion.py
-The PARTS, ARTIFACT_COLORS and MODULE_COLORS blocks of fusion360/HB_EDU_v4_Fusion.py are replaced in place."""
+"""Regenerate the Fusion 360 script from the CAD source (hbedu_v3_cad.PARTS). Run: python3 gen_fusion.py
+The PARTS, ARTIFACT_COLORS and MODULE_COLORS blocks of fusion360/HB_EDU_v3_Fusion.py are replaced in place."""
 import json, re
-import hbedu_v4_cad as V
+import hbedu_v3_cad as V
 
-PATH = 'fusion360/HB_EDU_v4_Fusion.py'
+PATH = 'fusion360/HB_EDU_v3_Fusion.py'
 src = open(PATH, encoding='utf-8').read()
 f = lambda v: [round(float(x), 4) for x in v]
 rows, colors, modules = [], {}, []
