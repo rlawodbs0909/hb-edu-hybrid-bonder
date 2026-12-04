@@ -1,0 +1,1002 @@
+{
+ "result": {
+  "coupon_contact_angle_deg": 4.019133633049536,
+  "status": "PARTIAL",
+  "bonded": 7,
+  "rejected": 2,
+  "anneal_Tmax": 300.1711944412345,
+  "dies": [
+   {
+    "site": 1,
+    "status": "REJECT_E08",
+    "F": 0.8056423065667229,
+    "qtime_s": 454.9,
+    "void_pct": 1.921,
+    "overlay_um": 0.48,
+    "crack": false
+   },
+   {
+    "site": 2,
+    "status": "REJECT_E08",
+    "F": 0.8056423065667229,
+    "qtime_s": 491.3,
+    "void_pct": 1.928,
+    "overlay_um": 0.24,
+    "crack": false
+   },
+   {
+    "site": 3,
+    "status": "BONDED",
+    "F": 2.0056313522547518,
+    "qtime_s": 530.1,
+    "void_pct": 0.382,
+    "overlay_um": 0.26,
+    "crack": false
+   },
+   {
+    "site": 4,
+    "status": "BONDED",
+    "F": 2.0056313522547518,
+    "qtime_s": 569.0,
+    "void_pct": 0.348,
+    "overlay_um": 0.28,
+    "crack": false
+   },
+   {
+    "site": 5,
+    "status": "BONDED",
+    "F": 2.0056313522547518,
+    "qtime_s": 607.8,
+    "void_pct": 0.387,
+    "overlay_um": 0.22,
+    "crack": false
+   },
+   {
+    "site": 6,
+    "status": "BONDED",
+    "F": 2.0056313522547518,
+    "qtime_s": 644.2,
+    "void_pct": 0.331,
+    "overlay_um": 0.24,
+    "crack": false
+   },
+   {
+    "site": 7,
+    "status": "BONDED",
+    "F": 2.0056313522547518,
+    "qtime_s": 680.7,
+    "void_pct": 0.328,
+    "overlay_um": 0.26,
+    "crack": false
+   },
+   {
+    "site": 8,
+    "status": "BONDED",
+    "F": 2.0056313522547518,
+    "qtime_s": 717.1,
+    "void_pct": 0.32,
+    "overlay_um": 0.28,
+    "crack": false
+   },
+   {
+    "site": 9,
+    "status": "BONDED",
+    "F": 2.0056313522547518,
+    "qtime_s": 755.9,
+    "void_pct": 0.313,
+    "overlay_um": 0.22,
+    "crack": false
+   }
+  ],
+  "corrections": [
+   {
+    "code": "E19",
+    "old": {
+     "bond_force_N": 0.8
+    },
+    "new": {
+     "bond_force_N": 2.0
+    },
+    "why": "연속 IR 불합격의 원인 변수",
+    "t": 976.6
+   }
+  ],
+  "recipe_used": {
+   "name": "default_cu_sio2_d2w_v3",
+   "preclean_s": 180.0,
+   "spin_dry_rpm": 2000.0,
+   "spin_dry_s": 60.0,
+   "pump_s": 120.0,
+   "plasma_power_W": 100.0,
+   "plasma_s": 60.0,
+   "plasma_Pa": 20.0,
+   "vent_s": 60.0,
+   "hydrate_s": 120.0,
+   "contact_angle_max_deg": 10.0,
+   "qtime_limit_s": 3600.0,
+   "reactivate_max": 1,
+   "robot_speed_pct": 50.0,
+   "bonder_wait_min": 0.0,
+   "particle_max": 0,
+   "align_tol_um": 0.3,
+   "align_max_iter": 5,
+   "ewma_alpha": 0.3,
+   "bond_force_N": 2.0,
+   "force_ramp_s": 0.3,
+   "bond_hold_s": 5.0,
+   "bow_um": 15.0,
+   "void_max_pct": 1.0,
+   "overlay_max_um": 0.5,
+   "dies_per_carrier": 9,
+   "spc_consecutive": 2,
+   "anneal_T_C": 300.0,
+   "anneal_ramp_C_per_min": 5.0,
+   "anneal_hold_min": 120.0,
+   "oven_n2_lpm": 20.0,
+   "oven_batch": 5
+  }
+ },
+ "events": [
+  {
+   "t": 0.0,
+   "state": "INIT",
+   "kind": "info",
+   "msg": "→ INIT",
+   "data": {}
+  },
+  {
+   "t": 0.0,
+   "state": "INIT",
+   "kind": "info",
+   "msg": "recipe",
+   "data": {
+    "name": "default_cu_sio2_d2w_v3",
+    "preclean_s": 180.0,
+    "spin_dry_rpm": 2000.0,
+    "spin_dry_s": 60.0,
+    "pump_s": 120.0,
+    "plasma_power_W": 100.0,
+    "plasma_s": 60.0,
+    "plasma_Pa": 20.0,
+    "vent_s": 60.0,
+    "hydrate_s": 120.0,
+    "contact_angle_max_deg": 10.0,
+    "qtime_limit_s": 3600.0,
+    "reactivate_max": 1,
+    "robot_speed_pct": 50.0,
+    "bonder_wait_min": 0.0,
+    "particle_max": 0,
+    "align_tol_um": 0.3,
+    "align_max_iter": 5,
+    "ewma_alpha": 0.3,
+    "bond_force_N": 0.8,
+    "force_ramp_s": 0.3,
+    "bond_hold_s": 5.0,
+    "bow_um": 15.0,
+    "void_max_pct": 1.0,
+    "overlay_max_um": 0.5,
+    "dies_per_carrier": 9,
+    "spc_consecutive": 2,
+    "anneal_T_C": 300.0,
+    "anneal_ramp_C_per_min": 5.0,
+    "anneal_hold_min": 120.0,
+    "oven_n2_lpm": 20.0,
+    "oven_batch": 5
+   }
+  },
+  {
+   "t": 0.0,
+   "state": "INIT",
+   "kind": "warn",
+   "msg": "레시피 범위 밖: bond_force_N=0.8 (low) → E08 보이드",
+   "data": {
+    "key": "bond_force_N",
+    "code": "E08",
+    "severity": "error"
+   }
+  },
+  {
+   "t": 0.0,
+   "state": "PRECLEAN",
+   "kind": "info",
+   "msg": "→ PRECLEAN [A] robot: LP → SRD, lid closed",
+   "data": {}
+  },
+  {
+   "t": 283.96,
+   "state": "PLASMA",
+   "kind": "info",
+   "msg": "→ PLASMA [A] valve closed",
+   "data": {}
+  },
+  {
+   "t": 538.44,
+   "state": "PLASMA",
+   "kind": "info",
+   "msg": "carrier Q-time start (RF off)",
+   "data": {}
+  },
+  {
+   "t": 538.44,
+   "state": "HYDRATE",
+   "kind": "info",
+   "msg": "→ HYDRATE [A]",
+   "data": {}
+  },
+  {
+   "t": 762.93,
+   "state": "COUPON_CA",
+   "kind": "info",
+   "msg": "→ COUPON_CA [A]",
+   "data": {}
+  },
+  {
+   "t": 868.0,
+   "state": "COUPON_CA",
+   "kind": "info",
+   "msg": "monitor coupon contact angle 4.0 deg",
+   "data": {
+    "deg": 4.019133633049536
+   }
+  },
+  {
+   "t": 868.0,
+   "state": "TRANSFER",
+   "kind": "info",
+   "msg": "→ TRANSFER [R] robot: coupon stage → bonder indexer",
+   "data": {}
+  },
+  {
+   "t": 882.52,
+   "state": "LOAD",
+   "kind": "info",
+   "msg": "→ LOAD [B]",
+   "data": {}
+  },
+  {
+   "t": 902.52,
+   "state": "PICK",
+   "kind": "info",
+   "msg": "→ PICK [B] die 1",
+   "data": {}
+  },
+  {
+   "t": 907.1,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "→ DIE_INSPECT [B] die 1",
+   "data": {}
+  },
+  {
+   "t": 911.65,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "die 1: particles >=1um on the face: 0",
+   "data": {
+    "n": 0
+   }
+  },
+  {
+   "t": 911.65,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "→ ALIGN [B] die 1",
+   "data": {}
+  },
+  {
+   "t": 920.33,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "die 1: align iter=4 residual=0.027 um",
+   "data": {
+    "iter": 4,
+    "residual_um": 0.027227674875787925
+   }
+  },
+  {
+   "t": 920.33,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "→ BOND [B] die 1",
+   "data": {}
+  },
+  {
+   "t": 933.33,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "die 1: bond peak force 0.806 N, carrier Q-time 455 s",
+   "data": {
+    "F": 0.8056423065667229,
+    "qtime_s": 454.8856829049355
+   }
+  },
+  {
+   "t": 933.33,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "→ IR_INSPECT [B] die 1",
+   "data": {}
+  },
+  {
+   "t": 940.15,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "die 1: IR void 1.92 %, overlay 0.480 um",
+   "data": {
+    "void": 1.9210222619032757,
+    "overlay": 0.48043567570918333,
+    "crack": false
+   }
+  },
+  {
+   "t": 940.15,
+   "state": "IR_INSPECT",
+   "kind": "warn",
+   "msg": "E08 IR 검사 불합격: 보이드·오버레이·크랙을 기록하고 EWMA 보정값 갱신",
+   "data": {
+    "void": 1.9210222619032757,
+    "overlay": 0.48043567570918333,
+    "crack": false,
+    "site": 1
+   }
+  },
+  {
+   "t": 940.15,
+   "state": "PICK",
+   "kind": "info",
+   "msg": "→ PICK [B] die 2",
+   "data": {}
+  },
+  {
+   "t": 944.73,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "→ DIE_INSPECT [B] die 2",
+   "data": {}
+  },
+  {
+   "t": 949.28,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "die 2: particles >=1um on the face: 0",
+   "data": {
+    "n": 0
+   }
+  },
+  {
+   "t": 949.28,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "→ ALIGN [B] die 2",
+   "data": {}
+  },
+  {
+   "t": 956.76,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "die 2: align iter=3 residual=0.048 um",
+   "data": {
+    "iter": 3,
+    "residual_um": 0.04843546565842252
+   }
+  },
+  {
+   "t": 956.76,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "→ BOND [B] die 2",
+   "data": {}
+  },
+  {
+   "t": 969.76,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "die 2: bond peak force 0.806 N, carrier Q-time 491 s",
+   "data": {
+    "F": 0.8056423065667229,
+    "qtime_s": 491.31595727758634
+   }
+  },
+  {
+   "t": 969.76,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "→ IR_INSPECT [B] die 2",
+   "data": {}
+  },
+  {
+   "t": 976.58,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "die 2: IR void 1.93 %, overlay 0.240 um",
+   "data": {
+    "void": 1.9276323660268113,
+    "overlay": 0.24,
+    "crack": false
+   }
+  },
+  {
+   "t": 976.58,
+   "state": "IR_INSPECT",
+   "kind": "warn",
+   "msg": "E08 IR 검사 불합격: 보이드·오버레이·크랙을 기록하고 EWMA 보정값 갱신",
+   "data": {
+    "void": 1.9276323660268113,
+    "overlay": 0.24,
+    "site": 2
+   }
+  },
+  {
+   "t": 976.58,
+   "state": "IR_INSPECT",
+   "kind": "warn",
+   "msg": "E19 연속 IR 불합격 (SPC): 본딩 중지, 남은 다이 대기",
+   "data": {
+    "run": 2,
+    "site": 2
+   }
+  },
+  {
+   "t": 976.58,
+   "state": "IR_INSPECT",
+   "kind": "warn",
+   "msg": "E19 컨트롤러 보정: bond_force_N 0.8 → 2.0 (연속 IR 불합격의 원인 변수)",
+   "data": {}
+  },
+  {
+   "t": 976.58,
+   "state": "PICK",
+   "kind": "info",
+   "msg": "→ PICK [B] die 3",
+   "data": {}
+  },
+  {
+   "t": 981.16,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "→ DIE_INSPECT [B] die 3",
+   "data": {}
+  },
+  {
+   "t": 985.71,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "die 3: particles >=1um on the face: 0",
+   "data": {
+    "n": 0
+   }
+  },
+  {
+   "t": 985.71,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "→ ALIGN [B] die 3",
+   "data": {}
+  },
+  {
+   "t": 995.59,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "die 3: align iter=5 residual=0.082 um",
+   "data": {
+    "iter": 5,
+    "residual_um": 0.08220791377626618
+   }
+  },
+  {
+   "t": 995.59,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "→ BOND [B] die 3",
+   "data": {}
+  },
+  {
+   "t": 1008.59,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "die 3: bond peak force 2.006 N, carrier Q-time 530 s",
+   "data": {
+    "F": 2.0056313522547518,
+    "qtime_s": 530.1462316502373
+   }
+  },
+  {
+   "t": 1008.59,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "→ IR_INSPECT [B] die 3",
+   "data": {}
+  },
+  {
+   "t": 1015.41,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "die 3: IR void 0.38 %, overlay 0.260 um",
+   "data": {
+    "void": 0.38173915214792886,
+    "overlay": 0.26,
+    "crack": false
+   }
+  },
+  {
+   "t": 1015.41,
+   "state": "PICK",
+   "kind": "info",
+   "msg": "→ PICK [B] die 4",
+   "data": {}
+  },
+  {
+   "t": 1019.99,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "→ DIE_INSPECT [B] die 4",
+   "data": {}
+  },
+  {
+   "t": 1024.54,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "die 4: particles >=1um on the face: 0",
+   "data": {
+    "n": 0
+   }
+  },
+  {
+   "t": 1024.54,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "→ ALIGN [B] die 4",
+   "data": {}
+  },
+  {
+   "t": 1034.42,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "die 4: align iter=5 residual=0.073 um",
+   "data": {
+    "iter": 5,
+    "residual_um": 0.07265234608527507
+   }
+  },
+  {
+   "t": 1034.42,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "→ BOND [B] die 4",
+   "data": {}
+  },
+  {
+   "t": 1047.42,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "die 4: bond peak force 2.006 N, carrier Q-time 569 s",
+   "data": {
+    "F": 2.0056313522547518,
+    "qtime_s": 568.9765060228881
+   }
+  },
+  {
+   "t": 1047.42,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "→ IR_INSPECT [B] die 4",
+   "data": {}
+  },
+  {
+   "t": 1054.24,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "die 4: IR void 0.35 %, overlay 0.280 um",
+   "data": {
+    "void": 0.3479132602718044,
+    "overlay": 0.27999999999999997,
+    "crack": false
+   }
+  },
+  {
+   "t": 1054.24,
+   "state": "PICK",
+   "kind": "info",
+   "msg": "→ PICK [B] die 5",
+   "data": {}
+  },
+  {
+   "t": 1058.82,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "→ DIE_INSPECT [B] die 5",
+   "data": {}
+  },
+  {
+   "t": 1063.37,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "die 5: particles >=1um on the face: 0",
+   "data": {
+    "n": 0
+   }
+  },
+  {
+   "t": 1063.37,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "→ ALIGN [B] die 5",
+   "data": {}
+  },
+  {
+   "t": 1073.25,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "die 5: align iter=5 residual=0.124 um",
+   "data": {
+    "iter": 5,
+    "residual_um": 0.12404802733473258
+   }
+  },
+  {
+   "t": 1073.25,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "→ BOND [B] die 5",
+   "data": {}
+  },
+  {
+   "t": 1086.25,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "die 5: bond peak force 2.006 N, carrier Q-time 608 s",
+   "data": {
+    "F": 2.0056313522547518,
+    "qtime_s": 607.8067803955389
+   }
+  },
+  {
+   "t": 1086.25,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "→ IR_INSPECT [B] die 5",
+   "data": {}
+  },
+  {
+   "t": 1093.07,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "die 5: IR void 0.39 %, overlay 0.220 um",
+   "data": {
+    "void": 0.3866067421219792,
+    "overlay": 0.22,
+    "crack": false
+   }
+  },
+  {
+   "t": 1093.07,
+   "state": "PICK",
+   "kind": "info",
+   "msg": "→ PICK [B] die 6",
+   "data": {}
+  },
+  {
+   "t": 1097.65,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "→ DIE_INSPECT [B] die 6",
+   "data": {}
+  },
+  {
+   "t": 1102.2,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "die 6: particles >=1um on the face: 0",
+   "data": {
+    "n": 0
+   }
+  },
+  {
+   "t": 1102.2,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "→ ALIGN [B] die 6",
+   "data": {}
+  },
+  {
+   "t": 1109.68,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "die 6: align iter=3 residual=0.029 um",
+   "data": {
+    "iter": 3,
+    "residual_um": 0.02947061998584402
+   }
+  },
+  {
+   "t": 1109.68,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "→ BOND [B] die 6",
+   "data": {}
+  },
+  {
+   "t": 1122.68,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "die 6: bond peak force 2.006 N, carrier Q-time 644 s",
+   "data": {
+    "F": 2.0056313522547518,
+    "qtime_s": 644.2370547681896
+   }
+  },
+  {
+   "t": 1122.68,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "→ IR_INSPECT [B] die 6",
+   "data": {}
+  },
+  {
+   "t": 1129.5,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "die 6: IR void 0.33 %, overlay 0.240 um",
+   "data": {
+    "void": 0.3314644047030777,
+    "overlay": 0.24,
+    "crack": false
+   }
+  },
+  {
+   "t": 1129.5,
+   "state": "PICK",
+   "kind": "info",
+   "msg": "→ PICK [B] die 7",
+   "data": {}
+  },
+  {
+   "t": 1134.08,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "→ DIE_INSPECT [B] die 7",
+   "data": {}
+  },
+  {
+   "t": 1138.63,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "die 7: particles >=1um on the face: 0",
+   "data": {
+    "n": 0
+   }
+  },
+  {
+   "t": 1138.63,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "→ ALIGN [B] die 7",
+   "data": {}
+  },
+  {
+   "t": 1146.11,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "die 7: align iter=3 residual=0.031 um",
+   "data": {
+    "iter": 3,
+    "residual_um": 0.031227677426633207
+   }
+  },
+  {
+   "t": 1146.11,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "→ BOND [B] die 7",
+   "data": {}
+  },
+  {
+   "t": 1159.11,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "die 7: bond peak force 2.006 N, carrier Q-time 681 s",
+   "data": {
+    "F": 2.0056313522547518,
+    "qtime_s": 680.6673291408404
+   }
+  },
+  {
+   "t": 1159.11,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "→ IR_INSPECT [B] die 7",
+   "data": {}
+  },
+  {
+   "t": 1165.93,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "die 7: IR void 0.33 %, overlay 0.260 um",
+   "data": {
+    "void": 0.32766892351766447,
+    "overlay": 0.26,
+    "crack": false
+   }
+  },
+  {
+   "t": 1165.93,
+   "state": "PICK",
+   "kind": "info",
+   "msg": "→ PICK [B] die 8",
+   "data": {}
+  },
+  {
+   "t": 1170.51,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "→ DIE_INSPECT [B] die 8",
+   "data": {}
+  },
+  {
+   "t": 1175.06,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "die 8: particles >=1um on the face: 0",
+   "data": {
+    "n": 0
+   }
+  },
+  {
+   "t": 1175.06,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "→ ALIGN [B] die 8",
+   "data": {}
+  },
+  {
+   "t": 1182.54,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "die 8: align iter=3 residual=0.042 um",
+   "data": {
+    "iter": 3,
+    "residual_um": 0.041814325458579486
+   }
+  },
+  {
+   "t": 1182.54,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "→ BOND [B] die 8",
+   "data": {}
+  },
+  {
+   "t": 1195.54,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "die 8: bond peak force 2.006 N, carrier Q-time 717 s",
+   "data": {
+    "F": 2.0056313522547518,
+    "qtime_s": 717.0976035134911
+   }
+  },
+  {
+   "t": 1195.54,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "→ IR_INSPECT [B] die 8",
+   "data": {}
+  },
+  {
+   "t": 1202.36,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "die 8: IR void 0.32 %, overlay 0.280 um",
+   "data": {
+    "void": 0.3204818913278558,
+    "overlay": 0.27999999999999997,
+    "crack": false
+   }
+  },
+  {
+   "t": 1202.36,
+   "state": "PICK",
+   "kind": "info",
+   "msg": "→ PICK [B] die 9",
+   "data": {}
+  },
+  {
+   "t": 1206.94,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "→ DIE_INSPECT [B] die 9",
+   "data": {}
+  },
+  {
+   "t": 1211.49,
+   "state": "DIE_INSPECT",
+   "kind": "info",
+   "msg": "die 9: particles >=1um on the face: 0",
+   "data": {
+    "n": 0
+   }
+  },
+  {
+   "t": 1211.49,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "→ ALIGN [B] die 9",
+   "data": {}
+  },
+  {
+   "t": 1221.37,
+   "state": "ALIGN",
+   "kind": "info",
+   "msg": "die 9: align iter=5 residual=0.093 um",
+   "data": {
+    "iter": 5,
+    "residual_um": 0.09303645942834086
+   }
+  },
+  {
+   "t": 1221.37,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "→ BOND [B] die 9",
+   "data": {}
+  },
+  {
+   "t": 1234.37,
+   "state": "BOND",
+   "kind": "info",
+   "msg": "die 9: bond peak force 2.006 N, carrier Q-time 756 s",
+   "data": {
+    "F": 2.0056313522547518,
+    "qtime_s": 755.9278778861419
+   }
+  },
+  {
+   "t": 1234.37,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "→ IR_INSPECT [B] die 9",
+   "data": {}
+  },
+  {
+   "t": 1241.19,
+   "state": "IR_INSPECT",
+   "kind": "info",
+   "msg": "die 9: IR void 0.31 %, overlay 0.220 um",
+   "data": {
+    "void": 0.3128365063182747,
+    "overlay": 0.22,
+    "crack": false
+   }
+  },
+  {
+   "t": 1241.19,
+   "state": "UNLOAD",
+   "kind": "info",
+   "msg": "→ UNLOAD [R] robot: stage → oven slot 5",
+   "data": {}
+  },
+  {
+   "t": 1257.94,
+   "state": "ANNEAL",
+   "kind": "info",
+   "msg": "→ ANNEAL [C]",
+   "data": {}
+  },
+  {
+   "t": 18477.94,
+   "state": "ANNEAL",
+   "kind": "info",
+   "msg": "anneal max 300.2 C",
+   "data": {
+    "Tmax": 300.1711944412345
+   }
+  },
+  {
+   "t": 18477.94,
+   "state": "DONE",
+   "kind": "info",
+   "msg": "→ DONE",
+   "data": {}
+  }
+ ]
+}

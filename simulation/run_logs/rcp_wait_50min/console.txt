@@ -1,0 +1,108 @@
+[     0.0s] INIT         info  → INIT
+[     0.0s] INIT         info  recipe
+[     0.0s] INIT         warn  레시피 범위 밖: bonder_wait_min=50.0 (high) → E02 Q-time > 60 min → 캐리어를 A로 반송해 재활성화(재작업은 우선 배정)
+[     0.0s] PRECLEAN     info  → PRECLEAN [A] robot: LP → SRD, lid closed
+[   284.0s] PLASMA       info  → PLASMA [A] valve closed
+[   538.4s] PLASMA       info  carrier Q-time start (RF off)
+[   538.4s] HYDRATE      info  → HYDRATE [A]
+[   762.9s] COUPON_CA    info  → COUPON_CA [A]
+[   868.0s] COUPON_CA    info  monitor coupon contact angle 4.0 deg
+[   868.0s] TRANSFER     info  → TRANSFER [R] robot: coupon stage → bonder indexer
+[  3882.5s] LOAD         info  → LOAD [B]
+[  3902.5s] PICK         info  → PICK [B] die 1
+[  3907.1s] DIE_INSPECT  info  → DIE_INSPECT [B] die 1
+[  3911.7s] DIE_INSPECT  info  die 1: particles >=1um on the face: 0
+[  3911.7s] ALIGN        info  → ALIGN [B] die 1
+[  3920.3s] ALIGN        info  die 1: align iter=4 residual=0.027 um
+[  3920.3s] BOND         info  → BOND [B] die 1
+[  3933.3s] BOND         info  die 1: bond peak force 2.006 N, carrier Q-time 3455 s
+[  3933.3s] IR_INSPECT   info  → IR_INSPECT [B] die 1
+[  3940.2s] IR_INSPECT   info  die 1: IR void 0.32 %, overlay 0.480 um
+[  3940.2s] PICK         info  → PICK [B] die 2
+[  3944.7s] DIE_INSPECT  info  → DIE_INSPECT [B] die 2
+[  3949.3s] DIE_INSPECT  info  die 2: particles >=1um on the face: 0
+[  3949.3s] ALIGN        info  → ALIGN [B] die 2
+[  3956.8s] ALIGN        info  die 2: align iter=3 residual=0.048 um
+[  3956.8s] BOND         info  → BOND [B] die 2
+[  3969.8s] BOND         info  die 2: bond peak force 2.006 N, carrier Q-time 3491 s
+[  3969.8s] IR_INSPECT   info  → IR_INSPECT [B] die 2
+[  3976.6s] IR_INSPECT   info  die 2: IR void 0.33 %, overlay 0.240 um
+[  3976.6s] PICK         info  → PICK [B] die 3
+[  3981.2s] DIE_INSPECT  info  → DIE_INSPECT [B] die 3
+[  3985.7s] DIE_INSPECT  info  die 3: particles >=1um on the face: 0
+[  3985.7s] ALIGN        info  → ALIGN [B] die 3
+[  3995.6s] ALIGN        info  die 3: align iter=5 residual=0.082 um
+[  3995.6s] BOND         info  → BOND [B] die 3
+[  4008.6s] BOND         info  die 3: bond peak force 2.006 N, carrier Q-time 3530 s
+[  4008.6s] IR_INSPECT   info  → IR_INSPECT [B] die 3
+[  4015.4s] IR_INSPECT   info  die 3: IR void 0.38 %, overlay 0.260 um
+[  4015.4s] PICK         info  → PICK [B] die 4
+[  4020.0s] DIE_INSPECT  info  → DIE_INSPECT [B] die 4
+[  4024.5s] DIE_INSPECT  info  die 4: particles >=1um on the face: 0
+[  4024.5s] ALIGN        info  → ALIGN [B] die 4
+[  4034.4s] ALIGN        info  die 4: align iter=5 residual=0.073 um
+[  4034.4s] BOND         info  → BOND [B] die 4
+[  4047.4s] BOND         info  die 4: bond peak force 2.006 N, carrier Q-time 3569 s
+[  4047.4s] IR_INSPECT   info  → IR_INSPECT [B] die 4
+[  4054.2s] IR_INSPECT   info  die 4: IR void 0.35 %, overlay 0.280 um
+[  4054.2s] PICK         info  → PICK [B] die 5
+[  4058.8s] DIE_INSPECT  info  → DIE_INSPECT [B] die 5
+[  4063.4s] DIE_INSPECT  info  die 5: particles >=1um on the face: 0
+[  4063.4s] ALIGN        info  → ALIGN [B] die 5
+[  4073.2s] ALIGN        info  die 5: align iter=5 residual=0.124 um
+[  4073.2s] BOND         info  → BOND [B] die 5
+[  4086.2s] BOND         info  die 5: bond peak force 2.006 N, carrier Q-time 3608 s
+[  4086.2s] IR_INSPECT   info  → IR_INSPECT [B] die 5
+[  4093.1s] IR_INSPECT   info  die 5: IR void 0.39 %, overlay 0.220 um
+[  4093.1s] PICK         info  → PICK [B] die 6
+[  4093.1s] PICK         warn  E02 캐리어 Q-time 초과: 남은 다이 본딩 중단, 로봇이 캐리어를 A로 반송
+[  4093.1s] REWORK       info  → REWORK robot: carrier → A, re-activate (1/1)
+[  4093.1s] REWORK       warn  디스패처: 재작업 캐리어는 로봇 우선 배정 → 대기 0 min
+[  4108.2s] PLASMA       info  → PLASMA [A] valve closed
+[  4348.2s] PLASMA       info  carrier Q-time start (RF off)
+[  4348.2s] HYDRATE      info  → HYDRATE [A]
+[  4572.7s] COUPON_CA    info  → COUPON_CA [A]
+[  4677.7s] COUPON_CA    info  monitor coupon contact angle 4.1 deg
+[  4677.7s] TRANSFER     info  → TRANSFER [R] robot: → bonder
+[  4692.2s] LOAD         info  → LOAD [B]
+[  4712.2s] PICK         info  → PICK [B] die 6
+[  4716.8s] DIE_INSPECT  info  → DIE_INSPECT [B] die 6
+[  4721.4s] DIE_INSPECT  info  die 6: particles >=1um on the face: 0
+[  4721.4s] ALIGN        info  → ALIGN [B] die 6
+[  4728.9s] ALIGN        info  die 6: align iter=3 residual=0.053 um
+[  4728.9s] BOND         info  → BOND [B] die 6
+[  4741.9s] BOND         info  die 6: bond peak force 2.006 N, carrier Q-time 454 s
+[  4741.9s] IR_INSPECT   info  → IR_INSPECT [B] die 6
+[  4748.7s] IR_INSPECT   info  die 6: IR void 0.32 %, overlay 0.240 um
+[  4748.7s] PICK         info  → PICK [B] die 7
+[  4753.3s] DIE_INSPECT  info  → DIE_INSPECT [B] die 7
+[  4757.8s] DIE_INSPECT  info  die 7: particles >=1um on the face: 0
+[  4757.8s] ALIGN        info  → ALIGN [B] die 7
+[  4765.3s] ALIGN        info  die 7: align iter=3 residual=0.056 um
+[  4765.3s] BOND         info  → BOND [B] die 7
+[  4778.3s] BOND         info  die 7: bond peak force 2.006 N, carrier Q-time 490 s
+[  4778.3s] IR_INSPECT   info  → IR_INSPECT [B] die 7
+[  4785.1s] IR_INSPECT   info  die 7: IR void 0.30 %, overlay 0.260 um
+[  4785.1s] PICK         info  → PICK [B] die 8
+[  4789.7s] DIE_INSPECT  info  → DIE_INSPECT [B] die 8
+[  4794.2s] DIE_INSPECT  info  die 8: particles >=1um on the face: 0
+[  4794.2s] ALIGN        info  → ALIGN [B] die 8
+[  4800.5s] ALIGN        info  die 8: align iter=2 residual=0.055 um
+[  4800.5s] BOND         info  → BOND [B] die 8
+[  4813.5s] BOND         info  die 8: bond peak force 2.006 N, carrier Q-time 525 s
+[  4813.5s] IR_INSPECT   info  → IR_INSPECT [B] die 8
+[  4820.3s] IR_INSPECT   info  die 8: IR void 0.34 %, overlay 0.280 um
+[  4820.3s] PICK         info  → PICK [B] die 9
+[  4824.9s] DIE_INSPECT  info  → DIE_INSPECT [B] die 9
+[  4829.5s] DIE_INSPECT  info  die 9: particles >=1um on the face: 0
+[  4829.5s] ALIGN        info  → ALIGN [B] die 9
+[  4836.9s] ALIGN        info  die 9: align iter=3 residual=0.026 um
+[  4836.9s] BOND         info  → BOND [B] die 9
+[  4849.9s] BOND         info  die 9: bond peak force 2.006 N, carrier Q-time 562 s
+[  4849.9s] IR_INSPECT   info  → IR_INSPECT [B] die 9
+[  4856.8s] IR_INSPECT   info  die 9: IR void 0.35 %, overlay 0.220 um
+[  4856.8s] UNLOAD       info  → UNLOAD [R] robot: stage → oven slot 5
+[  4873.5s] ANNEAL       info  → ANNEAL [C]
+[ 22093.5s] ANNEAL       info  anneal max 300.2 C
+[ 22093.5s] DONE         info  → DONE
+RESULT {"coupon_contact_angle_deg": 4.126868917914999, "status": "PASS", "bonded": 9, "rejected": 0, "anneal_Tmax": 300.1711944412345, "dies": [{"site": 1, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 3454.9, "void_pct": 0.321, "overlay_um": 0.48, "crack": false}, {"site": 2, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 3491.3, "void_pct": 0.328, "overlay_um": 0.24, "crack": false}, {"site": 3, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 3530.1, "void_pct": 0.382, "overlay_um": 0.26, "crack": false}, {"site": 4, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 3569.0, "void_pct": 0.348, "overlay_um": 0.28, "crack": false}, {"site": 5, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 3607.8, "void_pct": 0.387, "overlay_um": 0.22, "crack": false}, {"site": 6, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 453.7, "void_pct": 0.324, "overlay_um": 0.24, "crack": false}, {"site": 7, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 490.1, "void_pct": 0.303, "overlay_um": 0.26, "crack": false}, {"site": 8, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 525.3, "void_pct": 0.341, "overlay_um": 0.28, "crack": false}, {"site": 9, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 561.8, "void_pct": 0.349, "overlay_um": 0.22, "crack": false}], "corrections": [], "recipe_used": {"name": "default_cu_sio2_d2w_v3", "preclean_s": 180.0, "spin_dry_rpm": 2000.0, "spin_dry_s": 60.0, "pump_s": 120.0, "plasma_power_W": 100.0, "plasma_s": 60.0, "plasma_Pa": 20.0, "vent_s": 60.0, "hydrate_s": 120.0, "contact_angle_max_deg": 10.0, "qtime_limit_s": 3600.0, "reactivate_max": 1, "robot_speed_pct": 50.0, "bonder_wait_min": 0.0, "particle_max": 0, "align_tol_um": 0.3, "align_max_iter": 5, "ewma_alpha": 0.3, "bond_force_N": 2.0, "force_ramp_s": 0.3, "bond_hold_s": 5.0, "bow_um": 15.0, "void_max_pct": 1.0, "overlay_max_um": 0.5, "dies_per_carrier": 9, "spc_consecutive": 2, "anneal_T_C": 300.0, "anneal_ramp_C_per_min": 5.0, "anneal_hold_min": 120.0, "oven_n2_lpm": 20.0, "oven_batch": 5}}
