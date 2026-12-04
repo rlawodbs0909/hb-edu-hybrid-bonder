@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+out/
+firmware/build/
+.DS_Store

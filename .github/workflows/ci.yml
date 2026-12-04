@@ -1,0 +1,19 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: software tests
+        working-directory: software
+        run: pip install -r requirements.txt && pytest -q
+      - name: firmware host tests
+        working-directory: firmware
+        run: make test
+      - name: CAD collision sweep
+        working-directory: hardware/cad
+        run: python hbedu_collision_check.py
