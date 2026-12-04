@@ -1,0 +1,10 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "author": "HB-EDU",
+    "description": {
+        "": "Builds the HB-EDU v2 layout (bond head carries the die through every station)"
+    },
+    "supportedOS": "windows|mac",
+    "editEnabled": true
+}
