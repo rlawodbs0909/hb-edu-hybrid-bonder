@@ -14,6 +14,6 @@ jobs:
       - name: firmware host tests
         working-directory: firmware
         run: make test
-      - name: CAD collision sweep
+      - name: CAD collision sweeps (bonder paths, robot paths)
         working-directory: hardware/cad
-        run: python hbedu_collision_check.py
+        run: pip install numpy && python hbedu_collision_check.py hbedu_v3_cad && python hbedu_robot_check.py hbedu_v3_cad

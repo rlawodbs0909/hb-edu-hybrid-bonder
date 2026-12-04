@@ -1,27 +1,57 @@
-﻿# HB-EDU 영상 내레이션 생성: 같은 폴더의 cue_XX.txt를 Windows 한국어 음성으로 cue_XX.wav로 저장합니다.
-$ErrorActionPreference = 'Stop'
+﻿# HB-EDU v3 내레이션: Windows 한국어 음성으로 WAV를 만듭니다 (같은 폴더의 wav 폴더에 저장)
+$ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$log = Join-Path $here 'voice_log.txt'
-"start $(Get-Date)" | Out-File $log -Encoding utf8
+$out = Join-Path $here "wav"; New-Item -ItemType Directory -Force -Path $out | Out-Null
+$log = Join-Path $out "voice_log.txt"; "start $(Get-Date)" | Out-File $log -Encoding utf8
 Add-Type -AssemblyName System.Speech
 $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
 $voices = $s.GetInstalledVoices() | ForEach-Object { $_.VoiceInfo }
-"voices: " + (($voices | ForEach-Object { "$($_.Name) [$($_.Culture)]" }) -join '; ') | Out-File $log -Append -Encoding utf8
-$ko = $voices | Where-Object { $_.Culture.Name -like 'ko*' } | Select-Object -First 1
-if (-not $ko) {
-  "NO_KOREAN_VOICE" | Out-File $log -Append -Encoding utf8
-  Write-Host "한국어 음성이 없습니다. 설정 > 시간 및 언어 > 음성에서 한국어 음성을 추가한 뒤 다시 실행해 주세요."
-  Read-Host "Enter를 누르면 닫힙니다"; exit 1
-}
-$s.SelectVoice($ko.Name); $s.Rate = 1
+"voices: " + (($voices | ForEach-Object { "$($_.Name) [$($_.Culture)]" }) -join "; ") | Out-File $log -Append -Encoding utf8
+$ko = $voices | Where-Object { $_.Culture.Name -like "ko*" } | Select-Object -First 1
+if (-not $ko) { "NO_KOREAN_VOICE" | Out-File $log -Append -Encoding utf8; Write-Host "한국어 음성이 없습니다."; Start-Sleep 5; exit 1 }
+$s.SelectVoice($ko.Name); $s.Rate = 1; $s.Volume = 100
 "using $($ko.Name)" | Out-File $log -Append -Encoding utf8
-Get-ChildItem $here -Filter 'cue_*.txt' | Sort-Object Name | ForEach-Object {
-  $text = Get-Content $_.FullName -Raw -Encoding UTF8
-  $wav = [IO.Path]::ChangeExtension($_.FullName, '.wav')
-  $s.SetOutputToWaveFile($wav); $s.Speak($text.Trim()); $s.SetOutputToNull()
-  "ok $($_.Name)" | Out-File $log -Append -Encoding utf8
-  Write-Host "생성: $([IO.Path]::GetFileName($wav))"
+$fmt = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(24000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
+$items = @(
+  @('cue_00', 'HB-EDU 버전 3입니다. 하이브리드 본딩 공정을 장비별로 나누고, 그 장비들을 한 줄로 붙여 로봇이 스스로 옮기게 만든 실습 셀입니다.'),
+  @('cue_01', '왼쪽부터 로드 포트, 다이 준비 모듈 A, 플립칩 본더 B, 일괄 오븐 C입니다. 모듈마다 공간은 따로이고, 앞쪽 질소 터널 안의 로봇만 슬릿 도어로 드나듭니다.'),
+  @('cue_02', '로봇이 로드 포트의 도어를 열고 블레이드를 넣어 캐리어를 꺼냅니다. 도어 열림 신호가 와야만 블레이드가 들어갑니다. 오른쪽 위 화면이 로봇의 인터록 확인 순서입니다.'),
+  @('cue_03', 'SRD에서는 리프트 핀이 캐리어를 받고, 투명 덮개가 닫혀 잠긴 뒤에야 척이 내려가 순수로 헹구고 돌려 말립니다.'),
+  @('cue_04', '다음은 플라즈마 챔버입니다. 로봇이 캐리어를 넣고 나오면 석영 창이 달린 슬릿 밸브가 닫힙니다.'),
+  @('cue_05', '밸브가 닫혀야 배기를 시작합니다. 20 파스칼에서 질소와 산소를 흘리고 RF 100 와트를 켜면 전극 사이에 보라색 방전이 생깁니다. RF가 꺼지는 순간 캐리어의 큐타임이 시작됩니다.'),
+  @('cue_06', '다시 SRD에서 덮개를 닫고 순수로 표면을 적셔 수산기를 만든 뒤 말립니다.'),
+  @('cue_07', '캐리어 앞쪽의 모니터 쿠폰에만 물방울을 올립니다. 뒤에서 LED를 비추고 옆 카메라가 물방울 윤곽을 찍어 접촉각을 계산합니다. 이번에는 일부러 불량 값을 넣었습니다.'),
+  @('cue_08', '14.2도로 기준 10도를 넘었습니다. 오류 E09, 캐리어는 측정대에 보류되고 로봇은 출하하지 않습니다. 점검 후 재활성화합니다.'),
+  @('cue_09', '다시 플라즈마와 수화를 거친 쿠폰은 4.1도로 합격했습니다. 이제 캐리어를 본더로 보냅니다.'),
+  @('cue_10', '로봇이 들어오기 전에 본더의 인덱서는 원점으로 가고, 플리퍼는 180도로 비켜 섭니다. 로봇이 캐리어를 인덱서 핀 위에 내려놓습니다.'),
+  @('cue_11', '베르누이 패드가 공기막으로 다이 면을 띄워 잡고 뒤집습니다. 헤드는 다이 뒷면만 진공으로 잡기 때문에 활성면에는 아무것도 닿지 않습니다.'),
+  @('cue_12', '아래를 보는 다크필드 카메라가 비스듬한 레이저로 다이 면의 먼지를 셉니다.'),
+  @('cue_13', '스테이지가 웨이퍼의 첫 자리를 헤드 아래로 옮기고, 듀얼 비전 프로브가 두 표식을 동시에 보며 0.5 마이크로미터 이하로 맞춥니다.'),
+  @('cue_14', '가운데부터 닿게 2 뉴턴으로 누르면 본딩 파면이 가운데서 바깥으로 퍼집니다.'),
+  @('cue_15', '1300 나노미터 적외선은 실리콘을 통과합니다. 빈틈과 표식 어긋남을 확인하면 다이 하나가 끝납니다.'),
+  @('cue_16', '두 번째 다이 면에 먼지가 있다고 해 봅시다. 본더에는 물 세정이 없으므로 이 다이만 불량함에 버리고 다음 다이로 넘어갑니다. 오류 E01입니다.'),
+  @('cue_17', '세 번째 다이는 적외선 검사에서 보이드가 기준을 넘었습니다. 이 다이만 불량으로 표시하고 보정값을 갱신합니다.'),
+  @('cue_18', '셀 컨트롤러 모니터입니다. 모듈 상태, 지금 단계와 신호, 캐리어 큐타임, 다이 지도, 알람이 실시간으로 나오고, 터치로 일시정지와 알람 조치를 할 수 있습니다.'),
+  @('cue_19', '다이를 다 붙이면 스테이지 핀이 웨이퍼를 높이 들어 올리고, 로봇이 다크필드 레이저 위로 지나가 웨이퍼를 꺼냅니다.'),
+  @('cue_20', '오븐 문을 열고 카세트 5번 슬롯에 꽂습니다. 문이 닫히면 웨이퍼 다섯 장을 질소 속에서 300도로 두 시간 열처리합니다. 옆 석영 창으로 히터가 달아오르는 것이 보입니다.'),
+  @('cue_21', '로트가 끝났습니다. 아홉 개 중 일곱 개를 붙였고, 불량 두 개는 원인과 함께 기록에 남았습니다.'),
+  @('cue_22', '레시피는 장비 모니터에서 바로 바꿀 수 있습니다. 레시피 버튼을 누르고 접합 하중을 7 뉴턴으로 올리면, 칸이 빨갛게 바뀌고 예상 결과에 E04가 미리 뜹니다.'),
+  @('cue_23', '적용을 누르면 이 레시피로 새 로트가 시작됩니다. 로봇이 다시 캐리어를 옮기고, 첫 다이를 붙이는 순간을 보겠습니다.'),
+  @('cue_24', '첫 접합에서 하중이 6 뉴턴 한계를 넘어 오류 E04가 났습니다. 코일 전류를 끊고 헤드를 올린 뒤, 컨트롤러가 그 다이를 폐기하고 하중을 2 뉴턴으로 되돌려 다음 다이부터 계속합니다.'),
+  @('cue_25', '이렇게 열다섯 개 변수마다 범위가 있고, 범위를 넘으면 장비가 스스로 고치거나 공정 흐름을 바꿉니다.'),
+  @('cue_26', '디지털 트윈과 설계, 코드는 모두 깃허브 저장소에 있습니다. 감사합니다.'),
+  @('sim_00', '시뮬레이션 실행 영상입니다. 파이썬 시퀀서를 실제로 돌린 기록을 그대로 재생합니다. 먼저 정상 로트입니다. 쿠폰 접촉각 4도로 출하되고, 다이 아홉 개를 모두 붙인 뒤 오븐이 300도를 유지합니다.'),
+  @('sim_01', '모니터 쿠폰의 접촉각이 기준을 넘은 경우입니다. 오류 E09, 캐리어를 A에 보류하고 본더로 보내지 않습니다.'),
+  @('sim_02', '레시피에서 플라즈마 전력을 40 와트로 낮췄습니다. 접촉각이 커져 E09가 나고, 컨트롤러가 전력을 100 와트로 되돌려 다시 활성화한 뒤 로트를 끝냅니다.'),
+  @('sim_03', '접합 하중을 7 뉴턴으로 넣었습니다. 첫 접합에서 6 뉴턴 한계를 넘어 E04로 멈추고, 그 다이를 폐기한 뒤 하중을 2 뉴턴으로 복원해 나머지를 붙입니다.'),
+  @('sim_04', '본더 앞 대기 시간 50분입니다. Q-time이 60분을 넘어 E02가 나고, 로봇이 캐리어를 A로 반송해 재활성화합니다. 재작업 캐리어는 대기 없이 우선 배정됩니다.'),
+  @('sim_05', '오븐 온도 360도입니다. 320도에서 과열 차단 E06이 걸리고, 식힌 뒤 300도로 다시 열처리합니다.'),
+  @('sim_06', '마지막으로 자동 테스트입니다. 파이썬 43개, 펌웨어 16개, 본더와 로봇 경로 충돌 검사까지 모두 통과했습니다.')
+)
+foreach ($it in $items) {
+  $wav = Join-Path $out ($it[0] + ".wav")
+  $s.SetOutputToWaveFile($wav, $fmt); $s.Speak($it[1]); $s.SetOutputToNull()
+  "ok $($it[0])" | Out-File $log -Append -Encoding utf8; Write-Host "생성: $($it[0]).wav"
 }
 "DONE" | Out-File $log -Append -Encoding utf8
-Write-Host "완료. 이 창을 닫아도 됩니다."
-Start-Sleep 3
+Write-Host "완료"; Start-Sleep 2

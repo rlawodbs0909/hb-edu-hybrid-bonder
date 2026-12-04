@@ -1,97 +1,131 @@
-# HB-EDU v3 beta — 하이브리드 본딩(D2W) 실습 셀
+# HB-EDU v3 — 하이브리드 본딩(D2W) 자동 이송 실습 셀
 
 UNIST 반도체 패키징 PBL 기말 프로젝트. Cu/SiO₂ 다이-투-웨이퍼 하이브리드 본딩을 학부 실습실에서 **보고, 바꿔 보고, 실패해 보는** 교육용 장비의 하드웨어 설계, 제어 소스 코드, 디지털 트윈 시뮬레이션을 한 저장소에 담았습니다.
 
-> **v3 beta (공정 분리형 실습 셀)**: 실제 D2W 하이브리드 본딩 라인은 본더 안에서 세정·플라즈마·열처리를 하지 않습니다. 다이를 캐리어에 늘어놓고 **전용 준비 장비에서 한꺼번에** 세정·활성화·수화하고, **플립칩 본더**는 다이를 하나씩 정렬해 붙이는 일만 하며, 붙인 웨이퍼는 **오븐에서 여러 장을 한꺼번에** 열처리합니다. v4는 이 흐름을 실험대 하나 위에 세 장비로 옮겼습니다. 접촉각은 같은 플라즈마 회차의 모니터 쿠폰으로만 재고(≤ 10°, 아니면 E09), Q-time은 캐리어 단위(플라즈마 끝 → 마지막 다이 접합 ≤ 60 min)로 관리합니다. 경위: [Issue #21](docs/TROUBLESHOOTING.md#21-설계-검토-작은-챔버-하나에-습식플라즈마측정기를-다-넣은-구조) → [Issue #22](docs/TROUBLESHOOTING.md#22-설계-검토-본더-한-대가-모든-공정을-하는-구조는-산업-흐름과-다르다).
+> **v3 (자동 이송 실습 셀)**: 실제 D2W 라인처럼 공정을 장비별로 나누고(배치 공정과 다이 1개씩 공정 분리), 그 장비들을 **한 줄로 붙여** N₂ 터널 속 트랙 로봇이 캐리어와 웨이퍼를 스스로 옮기게 했습니다. 장비마다 공간은 따로이고 서로 통하는 곳은 슬릿 도어 7개뿐이며, 공정이 도는 동안에는 SRD 덮개·플라즈마 밸브·오븐 문이 모두 닫힙니다. 레시피 변수 15개에는 공정 범위가 있고, 범위를 넘으면 코드가 붙은 오류가 나며 셀 컨트롤러가 스스로 고치거나 공정 흐름을 바꿉니다. 경위: [#21](docs/TROUBLESHOOTING.md#21-설계-검토-작은-챔버-하나에-습식플라즈마측정기를-다-넣은-구조) → [#22](docs/TROUBLESHOOTING.md#22-설계-검토-본더-한-대가-모든-공정을-하는-구조는-산업-흐름과-다르다) → [#23](docs/TROUBLESHOOTING.md#23-설계-검토-장비-사이를-사람이-옮기고-공정-중에-챔버가-열려-있다) → [#24](docs/TROUBLESHOOTING.md#24-레시피-변수를-바꿨을-때-장비가-멈추기만-한다).
 
-![v4 cell](hardware/cad/preview_cell.png)
+![v3 cell](hardware/cad/preview_cell.png)
 
 | 산출물 | 위치 | 확인 방법 |
 |---|---|---|
-| 3D CAD (셀 182 바디, STEP/STL/Fusion 360) | `hardware/cad/` | `python hbedu_v4_cad.py out/` → 충돌 검사 0쌍 |
-| 2D DFM 도면 16매 (v4 신규 10매 + 변경 없음 6매) | `hardware/drawings/` | PDF, `make_v4_drawings.py` |
-| 배선도·핀맵 (장비별 제어기) | `hardware/wiring/` | `wiring.md`, `circuit.jpg` |
-| 비전·제어·셀 컨트롤러 (Python) | `software/hbedu/` | `pytest` 24개 통과 |
+| 3D CAD (셀 383 바디, STEP/STL/Fusion 360) | `hardware/cad/` | `python hbedu_v3_cad.py out/` → 본더 경로·로봇 경로 충돌 검사 0쌍 |
+| 2D DFM 도면 20매 (v3 14매 + 변경 없는 v2 부품 6매) | `hardware/drawings/` | PDF, `make_v3_drawings.py` |
+| 배선도·핀맵 (모듈별 제어기, 도어 인터록) | `hardware/wiring/` | `wiring.md`, `circuit.jpg` |
+| 비전·제어·셀 컨트롤러·레시피 (Python) | `software/hbedu/` | `pytest` 43개 통과 |
 | 실시간 펌웨어 (C, Cortex-M7, 본더·오븐 공용) | `firmware/` | `make test` 16개 통과 |
-| 디지털 트윈 (3D 셀 + HMI + 고장 주입) | `simulation/hb-edu-digital-twin.html` | 브라우저에서 열기 (외부 라이브러리 없음) |
-| 시뮬레이션 실행 재생, 시연 영상 | `simulation/video/` | HTML / MP4 / SRT |
+| 디지털 트윈 (3D 셀 + 셀 컨트롤러 모니터 + 레시피 입력 + 고장 주입) | `simulation/hb-edu-digital-twin.html` | 브라우저에서 열기 (외부 라이브러리 없음) |
+| 공정 진행 영상, 시뮬레이션 실행 재생·영상 | `simulation/video/` | MP4 / HTML / SRT |
+| 실행 로그 (정상 + 하드웨어 고장 9종 + 레시피 이탈 10종) | `simulation/run_logs/` | `tools/make_run_logs.sh` |
 | 트러블슈팅 로그 | `docs/TROUBLESHOOTING.md` | Issue 번호와 커밋 연결 |
 
 ## 1. 셀 개요
 
-하이브리드 본딩의 수율은 **표면 청정도, 활성화 후 경과 시간(Q-time), 서브마이크론 정렬, 접합 후 어닐**이 결정합니다. v4는 이 변수를 장비별로 나눠, 학생이 각 장비에서 하나씩 조절하고 측정하게 했습니다.
+하이브리드 본딩의 수율은 **표면 청정도, 활성화 후 경과 시간(Q-time), 서브마이크론 정렬, 접합 후 어닐**이 결정합니다. v3는 이 변수를 모듈별로 나누고, 로봇과 셀 컨트롤러가 그 사이를 이어 줍니다.
 
-| 장비 | 하는 일 | 처리 단위 | 시간 (계산) |
+| 모듈 | 하는 일 | 처리 단위 | 시간 (계산) |
 |---|---|---|---|
-| **A 다이 준비** | SRD 사전 세정 → 진공 RF 플라즈마(N₂/O₂, 100 W, 60 s) → SRD 수화·스핀 건조 → 모니터 쿠폰 접촉각(탁상 측정기) | 캐리어 1장 (다이 9개) + 쿠폰 1개 | 13 min |
-| **B 플립칩 본더** | 캐리어 인덱서 → 베르누이 플리퍼(비접촉으로 뒤집기) → 헤드가 다이 **뒷면**만 진공 수취 → 다이 면 다크필드 검사 → 듀얼 비전 정렬(XYθ + 피에조) → 센터 개시 접합 2 N → IR 오버레이 | 다이 1개 | 33 s/다이, 웨이퍼 7 min |
-| **C 일괄 오븐** | N₂ 퍼지 → 5 °C/min → 300 °C 120 min → 냉각 | 웨이퍼 5장 | 4.3 h (장당 51 min) |
-| N₂ 포드 2개 | 캐리어 A→B, 웨이퍼 B→C (작업자 운반, O₂ < 500 ppm) | — | 2 min |
+| **LP 로드 포트** | 작업자가 옆문으로 캐리어 장입, RFID로 로트 등록 | 캐리어 1장 | — |
+| **A 다이 준비** | SRD 사전 세정(덮개 닫힘) → 진공 RF 플라즈마(밸브 닫힘, N₂/O₂ 100 W 60 s) → SRD 수화·스핀 건조 → 모니터 쿠폰 접촉각(내장 고니오미터) | 캐리어 1장 (다이 9개 + 쿠폰) | 13.6 min |
+| **B 플립칩 본더** | 인덱서 → 베르누이 플리퍼(비접촉 뒤집기) → 헤드가 다이 **뒷면**만 진공 수취 → 다이 면 다크필드 → 듀얼 비전 정렬 → 센터 개시 접합 2 N → IR 오버레이 | 다이 1개 | 33 s/다이, 웨이퍼 5.4 min |
+| **C 일괄 오븐** | N₂ 퍼지 → 5 °C/min → 300 °C 120 min → 냉각 (장입문 닫힘) | 웨이퍼 5장 | 4.3 h (장당 51 min) |
+| **R 트랙 로봇** | N₂ 터널(70 L, +1 Pa) 속 트랙 + 리프트 + 4단 텔레스코픽 암(겹친 채 미끄러짐). 7 스테이션 | 캐리어·웨이퍼 | 이송 1회 7.7–9.5 s |
 
-![flipper](hardware/cad/preview_flipper.png)
+![robot](hardware/cad/preview_robot.png)
 
-- **본더 안에는 물·플라즈마·열원이 없습니다.** 정렬 스테이지는 실온·건조 상태를 유지하고, v3의 칸막이·열차폐벽·수냉 재킷이 필요 없어졌습니다.
-- **활성면은 어디에도 닿지 않습니다.** 캐리어 위에서 위를 보는 다이를 베르누이 패드가 0.3 mm 공기막으로 띄워 잡고(가장자리 PEEK 핀만 옆면 접촉) 180° 뒤집으면, 헤드가 18 × 18 뒷면 콜릿으로 받아 갑니다.
-- **대상 웨이퍼 3 × 3 자리(피치 24 mm)** 는 스테이지가 헤드 아래로 옮기고, 헤드는 항상 같은 자리에서 접합합니다.
+- **사람이 공정품을 만지지 않습니다.** 로봇은 도어 "열림" 신호를 받은 뒤에만 블레이드를 넣고, 리프트 핀(5곳)이나 슬롯 레지(로드 포트·오븐)에서 주고받습니다.
+- **공정 중에는 닫힙니다.** SRD는 덮개가 잠겨야 돌고, 플라즈마는 밸브가 닫혀야 배기하고, 오븐은 문이 닫혀야 승온합니다.
+- **본더 안에는 물·플라즈마·열원이 없습니다.** 활성면은 베르누이 공기막(0.3 mm)으로만 잡혀 뒤집히고, 헤드는 18 × 18 뒷면 콜릿으로 받습니다.
+- **셀 컨트롤러 모니터**: 디지털 트윈의 3D 모니터가 실제 화면처럼 모듈 상태·Q-time·다이 지도·알람을 보여 주고, 같은 화면을 띄워 일시정지·알람 조치·새 로트·속도를 누를 수 있습니다.
 
 | KPI | 목표 | 설계·시뮬레이션 결과 | 근거 |
 |---|---|---|---|
-| 정렬 정확도 (3σ) | ≤ 0.5 µm | 0.61 µm (EWMA 학습) → 0.42 µm (개선 예산) | `hbedu_v4_calc.py` 몬테카를로 20만 회 |
+| 정렬 정확도 (3σ) | ≤ 0.5 µm | 0.61 µm (EWMA 학습) → 0.42 µm (개선 예산) | `hbedu_v3_calc.py` 몬테카를로 20만 회 |
 | 접합 하중 | 0.1–20 N, ±1 % | 2 N에서 오버슈트 0.22 %, σ 0.002 N, 정착 0.39 s | `control.simulate_force`, `test_fw.c` |
 | 오븐 온도 | 300 °C ±1 °C | 오버슈트 0.16 °C, 과열 차단 320 °C (열퓨즈 330 °C) | `control.simulate_anneal`, `test_fw.c` |
-| 본더 빔 처짐 / 고유진동수 | < 5 µm / > 150 Hz | 2.3 µm / 수직 353 Hz, 수평 236 Hz (스팬 540) | 구조 해석 |
-| 캐리어 Q-time | ≤ 60 min | 첫 다이 9.5 min, 마지막 다이 14 min | 사이클 표, `run_logs/normal` |
-| 캐리어 출하 검증 | 쿠폰 접촉각 ≤ 10° | 3.6° (트윈), 14.2° 주입 시 E09 보류 | `test_bad_coupon_holds_the_carrier_at_the_prep_station` |
-| 셀 병목 | — | 오븐 (웨이퍼당 51 min) > A 13 min > B 7 min | `calc_results.json` → `cycle` |
+| 본더 빔 처짐 / 고유진동수 | < 5 µm / > 150 Hz | 2.3 µm / 수직 353 Hz, 수평 236 Hz | 구조 해석 |
+| 캐리어 Q-time | ≤ 60 min | 첫 다이 7.3 min, 마지막 다이 11.6 min (트윈 12.6 min) | 사이클 표, `run_logs/normal` |
+| 로봇 경로 충돌 | 0 | 0쌍 (10 경로, 4361 샘플) | `hbedu_robot_check.py` |
+| 블레이드 위 미끄럼 | 진공 없이도 안전 | 블레이드 가속 1.9 m/s² (50 %) < μg 4.9 → 속도 한계 81 % | `calc_results.json` → `robot` |
+| 레시피 이탈 대응 | 모든 변수에 코드·조치 | 15개 변수, 오류 코드 17종, 이탈 시나리오 10종 실행 | `run_logs/rcp_*`, 테스트 |
+| 셀 병목 | — | 오븐 (웨이퍼당 51 min) > A 13.6 min > B 5.4 min | `calc_results.json` → `cycle` |
 
 ## 2. 시스템 아키텍처
 
 ```
-                     셀 컨트롤러 PC (software/hbedu)  ─  로트·캐리어 Q-time·장비 위치 추적, HMI
-                ┌──────────────────────────┬──────────────────────────────┬───────────────────────┐
-            Modbus TCP                  USB CDC                        USB CDC
-                ▼                          ▼                              ▼
-     A 다이 준비 (구매품 PLC)       B 본더 보드 (firmware/)           C 오븐 보드 (firmware/)
-     SRD 타이머 · RF 플라즈마       force_loop_step 1 kHz PI+FF      thermal_step 100 Hz PID+FF
-     진공·MFC · 배기 인터록         safety_poll 도어·E-stop·워치독    safety_poll 문·과열 래치
-                                    │ADS1256 │DAC→OPA548 │피에조      │AD8495 │SSR 1 kW │열퓨즈 330 °C
-                                    각 장비의 안전 릴레이가 구동 전원을 하드와이어로 차단
+                 셀 컨트롤러 PC (software/hbedu)  ─  로트·캐리어 Q-time·위치 추적, 레시피 검증·자동 보정, HMI 모니터
+      ┌──────────────────┬───────────────────────┬──────────────────────────┬───────────────────────┐
+  Modbus TCP          EtherCAT                 USB CDC                    USB CDC
+      ▼                  ▼                        ▼                          ▼
+ A 모듈 PLC          R 로봇 드라이브          B 본더 보드 (firmware/)      C 오븐 보드 (firmware/)
+ SRD·덮개 잠금       트랙·리프트·블레이드      force_loop_step 1 kHz        thermal_step 100 Hz
+ RF·진공·MFC·밸브    도어 7개 리드 스위치      safety_poll 도어·E-stop      safety_poll 문·과열·O₂
+ 고니오미터 카메라    블레이드 진공·웨이퍼 감지  │ADS1256 │DAC→OPA548 │피에조  │AD8495 │SSR 1 kW │열퓨즈 330 °C
+                 셀 전체 안전 릴레이 (E-stop · 작업자 문) → 로봇·모든 구동 전원을 하드와이어로 차단
 ```
 
-설계 원칙은 세 가지입니다.
+설계 원칙은 네 가지입니다.
 1. **공정은 그 공정에 맞는 장비에서**: 배치 공정(세정·활성화·열처리)과 1개씩 하는 정밀 공정(정렬·접합)을 섞지 않습니다.
-2. **PC가 멈춰도 위험하지 않다**: 힘·온도 루프와 인터록은 장비 보드에, 비상정지는 소프트웨어와 무관한 안전 릴레이에 있습니다.
-3. **같은 모델로 설계·검증·교육한다**: CAD 좌표, 제어 상수, 고장 코드가 CAD 스크립트·Python·C·디지털 트윈에서 같은 값을 씁니다(`test_stations_match_cad`).
+2. **공간은 나누고 길은 하나로**: 모듈은 각자의 공기·분위기를 갖고, N₂ 터널의 로봇 한 대만 슬릿 도어로 드나듭니다.
+3. **PC가 멈춰도 위험하지 않다**: 힘·온도 루프와 인터록은 장비 보드에, 비상정지는 안전 릴레이에 있습니다.
+4. **같은 모델로 설계·검증·교육한다**: 좌표·스테이션·고장 코드·로봇 동작 순서가 CAD·Python·C·디지털 트윈에서 같습니다(`test_stations_match_cad`, `test_robot_paths_are_collision_free`).
 
 ## 3. 제어 로직
 
 ### 3.1 셀 상태 머신 (`software/hbedu/sequencer.py`)
 
-`INIT → [A] PRECLEAN → PLASMA → HYDRATE → COUPON_CA → TRANSFER → [B] LOAD → (다이마다) PICK → DIE_INSPECT → ALIGN → BOND → IR_INSPECT → UNLOAD → [C] ANNEAL → DONE`, 보조 상태 `REWORK`, `FAULT`.
-모든 본더 단계 전에 `guard()`가 E-stop과 도어를 확인합니다. 캐리어 Q-time은 `PICK`과 `BOND` 직전에 확인합니다.
+`INIT → [A] PRECLEAN → PLASMA → HYDRATE → COUPON_CA → [R] TRANSFER → [B] LOAD → (다이마다) PICK → DIE_INSPECT → ALIGN → BOND → IR_INSPECT → [R] UNLOAD → [C] ANNEAL → DONE`, 보조 상태 `REWORK`, `FAULT`.
+로봇 이송은 매번 같은 순서입니다: 이동 → 출발지 도어 열림 확인 → 핀 상승 → 블레이드 진입 → 핀 하강(블레이드 진공 ON) → 후퇴 → 도어 닫힘 → 터널 이동 → 목적지 도어 열림 → 진입 → 핀 상승 → 후퇴 → 핀 하강 → 도어 닫힘. 본더에 들어갈 때는 인덱서가 원점으로 가고 플리퍼가 180°로 비킵니다.
 
-| 코드 | 장비 | 이벤트 | 분류 | 자동 조치 | 복구 |
+| 코드 | 모듈 | 이벤트 | 분류 | 자동 조치 | 복구 |
 |---|---|---|---|---|---|
-| E01 | B | 다이 면 파티클 | reject | 그 다이를 불량함에, 다음 다이로 | 자동 계속 (본더에는 물 세정 없음) |
-| E02 | A/B | 캐리어 Q-time 초과 (> 60 min) | rework | 남은 다이 중단, 캐리어 A로 반송 | 재활성화 1회 후 남은 다이부터, 재초과 시 폐기 |
-| E03 | B | 정렬 미수렴 | rework | 피에조 원점, 마크 재탐색 | 재시도 2회, 실패 시 FAULT |
-| E04 | B | 접촉 하중 초과 | fault | VCM 전류 0, Z 2 mm 후퇴 | 로드셀 영점·평행도 점검 후 리셋 |
-| E05 | B | 본더 도어 열림 | hold | 갠트리 정지 | 도어 닫고 같은 단계부터 재개 |
-| E06 | C | 오븐 과열 | fault | SSR·접촉기 차단, N₂ 퍼지 | 300 °C 이하 냉각 후 리셋 |
-| E07 | B | 비상정지 | fault | 안전 릴레이 전원 차단 | 해제 → 리셋 → 원점 복귀 |
-| E08 | B | IR 불합격 | reject | 결과 기록, EWMA 갱신 | 그 다이만 불량, 웨이퍼는 계속 |
-| E09 | A | 모니터 쿠폰 접촉각 > 10° | hold | 캐리어를 A에 보류 | 플라즈마·가스·DI 점검 → 캐리어와 새 쿠폰 재활성화 |
+| E01 | B | 다이 면 파티클 | reject | 그 다이를 불량함에 | 자동 계속 |
+| E02 | A/B | 캐리어 Q-time > 60 min | rework | 남은 다이 중단, 로봇이 A로 반송 | 재활성화 1회, 재작업은 대기 없이 우선 배정 |
+| E03 | B | 정렬 미수렴 | rework | 피에조 원점, 마크 재탐색 | 재시도 2회 |
+| E04 | B | 접촉 하중 초과 | fault | VCM 전류 0, Z 2 mm 후퇴 | 하드웨어: 점검 후 리셋 / 레시피 > 6 N: 다이 폐기, 2.0 N 복원 |
+| E05 | B | 작업자 문 열림 | hold | 갠트리·로봇 정지 | 문 닫고 같은 단계부터 |
+| E06 | C | 오븐 과열 | fault | SSR·접촉기 차단 | 냉각 후 리셋 / 레시피 > 320 °C: 300 °C로 고쳐 다시 |
+| E07 | 셀 | 비상정지 | fault | 안전 릴레이 차단 | 해제 → 리셋 → 원점 |
+| E08 | B | IR 불합격 | reject | 기록, EWMA 갱신 | 그 다이만 불량, 2개 연속이면 E19 |
+| E09 | A | 쿠폰 접촉각 > 10° | hold | 캐리어 보류, 출하 금지 | 레시피 원인: 플라즈마·수화 기본값 복원 후 재활성화 |
+| E10 | A | SRD 건조 부족 | auto | N₂ 건조 30 s 연장 | 자동 계속 |
+| E12 | A | SRD 과속 설정 | auto | 2500 rpm 제한 | 자동 계속 |
+| E14 | A | 플라즈마 점화 실패 (> 100 Pa) | auto | 20 Pa로 재배기·재점화 | 자동 계속 |
+| E15 | C | 열처리 부족 | rework | — | 300 °C 120 min 재열처리 추가 |
+| E16 | C | 승온 과다 | auto | 10 °C/min 제한 | 자동 계속 |
+| E17 | C | 오븐 O₂ 높음 | auto | 승온 보류, N₂ 20 L/min 15 min | 자동 계속 |
+| E18 | R | 블레이드 위 미끄럼 | auto | 로봇 정지, 위치 재확인 | 이후 50 %로 감속 |
+| E19 | B | 연속 IR 불합격 (SPC) | hold | 본딩 중지 | 범위 밖 접합·정렬 조건 복원 후 계속 |
 
-### 3.2 동축 듀얼 비전 정렬 (`vision.py`, `control.Aligner`)
+### 3.2 레시피와 공정 범위 (`software/hbedu/config.py`, 디지털 트윈 레시피 화면)
+
+| 변수 | 공정 범위 | 하드웨어 한계 | 범위 밖이면 |
+|---|---|---|---|
+| SRD 헹굼 시간 | 120–300 s | 10–600 | 짧으면 E01 (다이 폐기) |
+| SRD 건조 회전수 | 1500–2500 rpm | 300–3500 | E10 연장 / E12 제한 |
+| 플라즈마 RF 전력 · 시간 | 60–150 W · 40–120 s | 0–300 · 0–300 | 부족 E09, 과다 보이드 E08 |
+| 챔버 압력 | 10–60 Pa | 1–200 | 활성화 약화, > 100 Pa E14 |
+| 수화 시간 | 60–300 s | 0–600 | 짧으면 E09 |
+| 로봇 속도 | 20–80 % | 10–100 | 빠르면 E18 |
+| 본더 앞 대기 | 0–30 min | 0–120 | Q-time > 60 min이면 E02 |
+| 접합 하중 | 1–4 N | 0–10 | 낮으면 보이드, 4–6 N 크랙, > 6 N E04 |
+| 접합 유지 시간 | 3–15 s | 0–60 | 짧으면 보이드 |
+| 정렬 허용 잔차 | 0.15–0.5 µm | 0.05–1.5 | 작으면 E03 반복, 크면 E08 |
+| 열처리 온도 · 시간 | 250–320 °C · 60–240 min | 100–400 · 0–600 | 낮거나 짧으면 E15, > 320 °C E06 |
+| 승온 속도 | 2–10 °C/min | 1–30 | E16 제한 |
+| 오븐 N₂ 유량 | 10–40 L/min | 0–50 | 낮으면 E17 |
+
+하드웨어 한계 밖은 `Recipe.validate()`가 거부합니다(아무것도 움직이기 전). 공정 범위 밖은 로트가 진행되고, 위 표의 코드가 발생하며, 레시피가 원인인 경우 컨트롤러가 그 변수를 기본값으로 되돌리고 `corrections`에 기록합니다.
+
+### 3.3 동축 듀얼 비전 정렬 (`vision.py`, `control.Aligner`)
 1. 프로브의 상·하 카메라가 다이 마크와 웨이퍼 마크를 동시에 촬영
-2. OpenCV `TM_CCOEFF_NORMED` NCC로 1 px 위치 → 3×3 2차 곡면 정점으로 서브픽셀 (평균 오차 < 0.1 px)
-3. 9점 피에조 격자로 카메라별 아핀 보정 `stage = A·[u,v] + t` (잔차 < 0.05 µm)
-4. 두 마크 쌍에서 Δx, Δy, Δθ → 갠트리는 수 µm, 피에조가 0.1 µm 내부 목표까지 반복 (최대 5회)
+2. OpenCV NCC로 1 px 위치 → 3×3 2차 곡면 정점으로 서브픽셀 (평균 오차 < 0.1 px)
+3. 9점 피에조 격자로 카메라별 아핀 보정 (잔차 < 0.05 µm)
+4. 두 마크 쌍에서 Δx, Δy, Δθ → 피에조가 내부 목표 0.1 µm까지 반복 (최대 5회)
 5. IR 오버레이의 계통 오프셋(약 0.3 µm)을 EWMA(α = 0.3)로 학습해 다음 다이에 선보정
 
-### 3.3 실시간 루프 (`firmware/src/hbedu_fw.c`)
-- **힘 루프 1 kHz (본더)**: 로드셀 → 1차 저역(200 Hz) → 20 µm/s 접근 중 접촉 검출 → 0.3 s 램프 PI + 중력 피드포워드 → 코일 전류. F > min(20 N, 3·F_ref)이면 즉시 전류 0, Z 후퇴, E04.
-- **온도 루프 100 Hz (오븐)**: 램프 기준 + 모델 피드포워드(C·dT/dt + (T−Ta)/R, C 5080 J/K, R 2.07 K/W) + PI, 조건부 적분, 320 °C 소프트웨어 차단.
+### 3.4 실시간 루프 (`firmware/src/hbedu_fw.c`)
+- **힘 루프 1 kHz (본더)**: 로드셀 → 1차 저역(200 Hz) → 접촉 검출 → 0.3 s 램프 PI + 중력 피드포워드. F > min(20 N, 3·F_ref)이면 즉시 전류 0, Z 후퇴, E04.
+- **온도 루프 100 Hz (오븐)**: 램프 기준 + 모델 피드포워드(C 5080 J/K, R 2.07 K/W) + PI, 320 °C 소프트웨어 차단.
 - **감시**: E-stop 래치, 도어 hold, 센서 단선, 힘 루프 50 ms 무응답 시 워치독.
 
 ## 4. 빠른 시작
@@ -99,33 +133,34 @@ UNIST 반도체 패키징 PBL 기말 프로젝트. Cu/SiO₂ 다이-투-웨이�
 ```bash
 # 소프트웨어 (Python 3.10+)
 cd software && pip install -r requirements.txt
-pytest                                   # 24 passed
-python -m hbedu run                      # 로트 1개: A → B(다이 9개) → C, out/run_log.json + run_plots.png
-python -m hbedu run --fault particle     # coupon|particle|qtime|align|force|door|overtemp|estop|void
-python -m hbedu faults                   # 고장 코드 표
+pytest                                           # 43 passed
+python -m hbedu run                              # 로트 1개: LP → A → R → B(다이 9개) → R → C
+python -m hbedu run --fault particle             # coupon|particle|qtime|align|force|door|overtemp|estop|void
+python -m hbedu run --set bond_force_N=7         # 레시피 변수 바꿔 보기 (범위 밖 → 오류 + 자동 보정)
+python -m hbedu faults                           # 고장 코드 표
 
 # 펌웨어 (호스트에서 루프 검증)
-cd firmware && make test                 # ALL PASSED (0 failures)
+cd firmware && make test                         # ALL PASSED (0 failures)
 
 # CAD · 도면
 cd hardware/cad && pip install numpy
-python hbedu_v4_cad.py out/              # STEP·STL + 충돌 검사 (플리퍼 회전 포함)
-python hbedu_v4_calc.py                  # 모터·구조·오븐 열·정렬 예산·셀 사이클 → calc_results.json
-python gen_fusion.py                     # Fusion 360 스크립트를 CAD 부품표에서 다시 생성
-python export_web_model.py hb4.json      # 디지털 트윈용 부품·키프레임
-cd ../drawings && python make_v4_drawings.py   # 2D 도면 16매
+python hbedu_v3_cad.py out/                      # STEP·STL + 본더 경로·로봇 경로 충돌 검사
+python hbedu_v3_calc.py                          # 모터·구조·오븐·정렬 예산·로봇·터널·셀 사이클 → calc_results.json
+python gen_fusion.py                             # Fusion 360 스크립트를 CAD 부품표에서 다시 생성
+python export_web_model.py hb3.json              # 디지털 트윈용 부품·스테이션·키프레임
+cd ../drawings && python make_v3_drawings.py     # 2D 도면 20매
 ```
 
-Fusion 360에서는 `hardware/cad/fusion360/HB_EDU_v4_Fusion.py`를 **Utilities → Scripts and Add-Ins**로 실행합니다(numpy 불필요).
+Fusion 360에서는 `hardware/cad/fusion360/HB_EDU_v3_Fusion.py`를 **Utilities → Scripts and Add-Ins**로 실행합니다(numpy 불필요).
 
 ## 5. 저장소 구조
 
 ```
-hardware/  cad/ (cadlib, 생성 스크립트, STEP, STL, fusion360/)  drawings/  wiring/
-software/  hbedu/ (config, vision, control, sequencer, twin)  tests/  recipes/
+hardware/  cad/ (cadlib, 생성 스크립트, 충돌 검사 2종, STEP, STL, fusion360/)  drawings/  wiring/
+software/  hbedu/ (config, process, vision, control, sequencer, twin)  tests/  recipes/
 firmware/  src/hbedu_fw.[ch]  test/test_fw.c  Makefile
-simulation/ hb-edu-digital-twin.html  video/  run_logs/ (정상 + 고장 9종)
-tools/     voice/ (Windows 음성 합성)  mix_voice.py  add_narration.sh
+simulation/ hb-edu-digital-twin.html  video/  run_logs/ (정상 + 고장 9종 + 레시피 이탈 10종)
+tools/     voice/ (Windows 음성 합성)  mix_voice.py  add_narration.sh  make_run_logs.sh
 docs/      TROUBLESHOOTING.md  CONTRIBUTING.md
 ```
 
@@ -140,20 +175,23 @@ docs/      TROUBLESHOOTING.md  CONTRIBUTING.md
 | 3 | 힘 루프 시뮬레이션 발산 | 플랜트 10 µs 부분 적분, PI 재튜닝 | 오버슈트 0.23 % |
 | 4 | Fusion 360에서 numpy 없음 | Fusion 전용 스크립트 분리 | 설치 없이 실행 |
 | 6 | 정렬 계통 오프셋 0.3 µm | EWMA 학습 | 3σ 0.88 → 0.61 µm |
-| 7 | 하중 트립 후에도 피크 25.8 N | 트립 시 코일 전류 0 + Z 후퇴 | 피크 14.2 N (< 20 N) |
+| 7 | 하중 트립 후에도 피크 25.8 N | 트립 시 코일 전류 0 + Z 후퇴 | 피크 14.2 N |
 | 8 | 트윈에서 접촉 미검출(0 N) | 고속 접근 후 30 µm만 크리프 | 0 N 합격 버그 차단 |
-| 9 | 피에조 1회 보정 후 잔차 남음 | 내부 목표 0.1 µm, 반복 3회 | 첫 다이 오버레이 0.15 µm |
-| 10 | 어닐 열이 정렬부로 전달 | (v4) 열원을 오븐으로 분리 | 본더 안 열원 0 |
-| 21 | 작은 상자에 습식·플라즈마·측정기를 다 넣음, 접촉각을 접합할 다이에서 잼 | 구역 분리, 쿠폰 측정 (v3) | 중간 단계 |
-| 22 | 본더 한 대가 모든 공정을 하는 구조는 산업 흐름과 다름 | 3장비 셀, 베르누이 플리퍼, 캐리어 Q-time, 배치 오븐 | 테스트 24개, 충돌 0쌍, 병목 계산 가능 |
+| 9 | 피에조 1회 보정 후 잔차 | 내부 목표 0.1 µm, 반복 | 첫 다이 오버레이 0.15 µm |
+| 10 | 어닐 열이 정렬부로 전달 | 열원을 오븐으로 분리 | 본더 안 열원 0 |
+| 21 | 작은 상자에 습식·플라즈마·측정기를 다 넣음 | 구역 분리, 쿠폰 측정 (v3 1단계) | 중간 단계 |
+| 22 | 본더 한 대가 모든 공정을 함 | 장비 3대, 베르누이 플리퍼, 캐리어 Q-time (v3 2단계) | 병목 계산 가능 |
+| 23 | 사람이 포드로 옮기고, 공정 중 챔버가 열려 보임 | 장비를 붙이고 N₂ 터널 로봇, 슬릿 도어 7개, SRD 덮개 (v3) | 로봇 경로 충돌 52쌍 → 0쌍 |
+| 24 | 레시피 변수를 바꾸면 멈추기만 함 | 공정 범위·하드웨어 한계, 자동 보정 | 이탈 10종 모두 로트 완료 |
 
 ## 7. 협업 규칙
 
-브랜치·커밋·리뷰 규칙은 [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md). `main`은 항상 테스트 통과 상태, 기능은 `feature/*`, 수정은 `fix/<issue>-*`, 병합은 PR 리뷰 1명 이상. STEP/STL/PDF/MP4는 Git LFS(`.gitattributes`). 태그: `v2.1.0`(단일 본더), `v3.0.0-alpha.1`(구역 분리), `v3.0.0-beta.1`(공정 분리형 셀).
+브랜치·커밋·리뷰 규칙은 [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md). `main`은 항상 테스트 통과 상태, 기능은 `feature/*`, 수정은 `fix/<issue>-*`, 병합은 PR 리뷰 1명 이상. STEP/STL/PDF/MP4는 Git LFS(`.gitattributes`). 태그: `v2.1.0`(단일 본더), `v3.0.0-alpha.1`(구역 분리), `v3.0.0-beta.1`(장비 3대), `v3.0.0`(자동 이송 셀).
 
 ## 8. 한계
 
 - 수치는 설계 계산과 시뮬레이션 값이며 실제 제작·측정 전입니다.
-- 디지털 트윈의 공정 신호(파티클 수, 접촉각 등)는 교육용 모델값입니다.
-- 모니터 쿠폰은 같은 플라즈마 회차의 표면을 대표할 뿐, 각 다이를 직접 보증하지 않습니다. 다이별 이상은 다이 면 다크필드·IR 검사와 Q-time으로 잡습니다.
-- 접합 에너지·보이드는 실험(블레이드 테스트, IR)으로 검증해야 합니다. 베르누이 플리퍼의 공기 흐름이 수화된 표면에 주는 영향도 실험 항목입니다.
+- 공정 범위와 변수 사이의 관계식(접촉각·보이드·크랙 모델)은 수업용 예시입니다. 실제 장비는 실험으로 맞춰야 합니다.
+- 모니터 쿠폰은 같은 플라즈마 회차의 표면을 대표할 뿐 각 다이를 직접 보증하지 않습니다.
+- 로봇 경로 검사는 상자·원판 근사입니다. 케이블·배관은 모델에 없습니다.
+- 접합 에너지·보이드는 실험(블레이드 테스트, IR)으로 검증해야 합니다.
