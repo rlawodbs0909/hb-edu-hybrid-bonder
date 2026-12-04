@@ -1,5 +1,5 @@
 import numpy as np, json, math
-import hbedu_v2_cad as V
+import hbedu_v3_cad as V
 rng = np.random.default_rng(7)
 R = {}
 
@@ -14,14 +14,14 @@ def vol(k, p):
 mass = {}
 for a, n, k, p, m, g in V.PARTS:
     v = vol(k, p)
-    if n == 'Gantry_Beam': v -= 4 * 105 * 40 * 25          # back-face pockets (drawing HB2-402)
-    if n.startswith('Gantry_Pillar'): v -= 40 * 240 * 10    # side pocket (HB2-401)
+    if n == 'Gantry_Beam': v -= 6 * 105 * 70 * 40          # back-face pockets (drawing HB3-402)
+    if n.startswith('Gantry_Pillar'): v -= 40 * 225 * 10    # side pocket (HB2-401, shortened 15 mm)
     mass[g] = mass.get(g, 0) + v * RHO[m] / 1e6           # kg
 alw = 1.10   # guide blocks, fasteners, cables
 m_head = (mass['head'] + mass['die']) * alw
 m_car = mass['carriage'] * alw + m_head
 m_gan = mass['gantry'] * alw + m_car
-m_beam = 560 * 50 * 60 * 2.7e-6 - 4 * 105 * 40 * 25 * 2.7e-6
+m_beam = 840 * 80 * 90 * 2.7e-6 - 6 * 105 * 70 * 40 * 2.7e-6
 R['mass'] = dict(head=m_head, carriage_plus_head=m_car, gantry_total=m_gan, beam=m_beam)
 
 # ---------------------------------------------------------------- 2. motor sizing (trapezoid 1/3-1/3-1/3)
@@ -32,8 +32,8 @@ def axis(m, d_mm, t_s, n_motor, duty=0.3):
     Frms = math.sqrt(duty * ((2 / 3) * Fa ** 2 + (1 / 3) * Fc ** 2) + (1 - duty) * 0.0 ** 2)
     return dict(mass=m, dist_mm=d_mm, time_s=t_s, acc=a, vmax=v, F_peak_per_motor=Fa / n_motor, F_rms_per_motor=Frms / n_motor,
                 rec_cont=1.5 * Frms / n_motor, rec_peak=1.5 * Fa / n_motor)
-R['Y'] = axis(m_gan, 232, 1.0, 2)
-R['X'] = axis(m_car, 363, 1.4, 1)
+R['Y'] = axis(m_gan, 222, 1.0, 2)
+R['X'] = axis(m_car, 416, 1.5, 1)
 # Z: stepper + ball screw (lead 2 mm, eta 0.9)
 mz = m_head; az = 1.0; lead = 0.002; eta = 0.9
 Fz = mz * (g + az); Tz = Fz * lead / (2 * math.pi * eta)
@@ -47,13 +47,13 @@ R['VCM'] = dict(moving_mass=m_vcm_moving, gravity_N=m_vcm_moving * g, I_bond2N=(
                 P_peak_W=((20 + m_vcm_moving * g) / Kf) ** 2 * Rcoil)
 
 # ---------------------------------------------------------------- 3. structure: beam + pillars
-E = 69e9; L = 0.524
+E = 69e9; L = 0.800
 def I_rect(b, h): return b * h ** 3 / 12
-# section with back pocket (y depth 25 from back, z 10..50); bending under vertical load -> about horizontal axis
-Iv = (I_rect(0.050, 0.060) - I_rect(0.025, 0.040))
+# section 80 x 90 with back pocket (y depth 40 from back, z 10..80); bending under vertical load -> about horizontal axis
+Iv = (I_rect(0.080, 0.090) - I_rect(0.040, 0.070))
 # horizontal bending (Y accel): composite about vertical axis, numerically
-ys = np.linspace(0, 0.05, 501); zs = np.linspace(0, 0.06, 601); Y, Z = np.meshgrid(ys, zs)
-solid = ~((Y > 0.025) & (Z > 0.010) & (Z < 0.050)); dA = (ys[1] - ys[0]) * (zs[1] - zs[0])
+ys = np.linspace(0, 0.08, 801); zs = np.linspace(0, 0.09, 901); Y, Z = np.meshgrid(ys, zs)
+solid = ~((Y > 0.040) & (Z > 0.010) & (Z < 0.080)); dA = (ys[1] - ys[0]) * (zs[1] - zs[0])
 yc = (Y[solid]).mean(); Ih = ((Y[solid] - yc) ** 2).sum() * dA
 w_beam = m_beam * g / L
 F_v = m_car * g
@@ -63,9 +63,9 @@ F_h = m_car * R['Y']['acc']
 d_dyn = F_h * L ** 3 / (48 * E * Ih) + 5 * (m_beam * R['Y']['acc'] / L) * L ** 4 / (384 * E * Ih)
 k_v = 48 * E * Iv / L ** 3; f_beam_v = math.sqrt(k_v / (m_car + 0.49 * m_beam)) / (2 * math.pi)
 k_h = 48 * E * Ih / L ** 3; f_beam_h = math.sqrt(k_h / (m_car + 0.49 * m_beam)) / (2 * math.pi)
-# pillar sway (Y direction): cantilever 0.288 m, section 40 (x) x 60 (y) minus side pocket -> bending about x-axis uses y-depth 60
+# pillar sway (Y direction): cantilever 0.273 m, section 40 (x) x 60 (y) minus side pocket -> bending about x-axis uses y-depth 60
 Ip = I_rect(0.040, 0.060) - I_rect(0.010, 0.040)
-k_p = 3 * E * Ip / 0.288 ** 3
+k_p = 3 * E * Ip / 0.273 ** 3
 m_top = m_beam + m_car
 f_sway = math.sqrt(2 * k_p / m_top) / (2 * math.pi)
 zeta = 0.02

@@ -3,7 +3,7 @@
     "type": "script",
     "author": "HB-EDU",
     "description": {
-        "": "Builds the HB-EDU v2 layout (bond head carries the die through every station)"
+        "": "Builds the HB-EDU v3 zoned layout (process bay, precision bay, lot-qualification bench)"
     },
     "supportedOS": "windows|mac",
     "editEnabled": true
