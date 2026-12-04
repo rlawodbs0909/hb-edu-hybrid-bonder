@@ -1,56 +1,49 @@
 [     0.0s] INIT         info  → INIT
 [     0.0s] INIT         info  recipe
-[     0.0s] PRECLEAN     info  → PRECLEAN [A]
-[   180.0s] PLASMA       info  → PLASMA [A]
-[   480.0s] PLASMA       info  carrier Q-time start (end of plasma)
-[   480.0s] HYDRATE      info  → HYDRATE [A]
-[   660.0s] COUPON_CA    info  → COUPON_CA [A]
-[   780.0s] COUPON_CA    info  monitor coupon contact angle 3.6 deg
-[   780.0s] TRANSFER     info  → TRANSFER [A→B] carrier → B
-[   900.0s] LOAD         info  → LOAD [B]
-[   960.0s] PICK         info  → PICK [B] die 1
-[   964.6s] DIE_INSPECT  info  → DIE_INSPECT [B] die 1
-[   969.1s] DIE_INSPECT  info  die 1: particles >=1um on the face: 0
-[   969.1s] ALIGN        info  → ALIGN [B] die 1
-[   976.6s] ALIGN        info  die 1: align iter=3 residual=0.088 um
-[   976.6s] BOND         info  → BOND [B] die 1
-[   985.6s] BOND         info  die 1: bond peak force 2.006 N, carrier Q-time 566 s
-[   985.6s] IR_INSPECT   info  → IR_INSPECT [B] die 1
-[   992.4s] IR_INSPECT   info  die 1: IR void 0.39 %, overlay 0.146 um
-[   992.4s] PICK         info  → PICK [B] die 2
-[   997.0s] DIE_INSPECT  info  → DIE_INSPECT [B] die 2
-[  1001.6s] DIE_INSPECT  info  die 2: particles >=1um on the face: 0
-[  1001.6s] ALIGN        info  → ALIGN [B] die 2
-[  1009.0s] ALIGN        info  die 2: align iter=3 residual=0.070 um
-[  1009.0s] BOND         info  → BOND [B] die 2
-[  1018.0s] BOND         info  die 2: bond peak force 2.006 N, carrier Q-time 598 s
-[  1018.0s] IR_INSPECT   info  → IR_INSPECT [B] die 2
-[  1024.9s] IR_INSPECT   info  die 2: IR void 0.29 %, overlay 0.284 um
-[  1024.9s] PICK         info  → PICK [B] die 3
-[  1029.4s] DIE_INSPECT  info  → DIE_INSPECT [B] die 3
-[  1034.0s] DIE_INSPECT  info  die 3: particles >=1um on the face: 0
-[  1034.0s] ALIGN        info  → ALIGN [B] die 3
-[  1041.5s] ALIGN        info  die 3: align iter=3 residual=0.053 um
-[  1041.5s] BOND         info  → BOND [B] die 3
-[  1050.5s] BOND         info  die 3: bond peak force 2.006 N, carrier Q-time 630 s
-[  1050.5s] IR_INSPECT   info  → IR_INSPECT [B] die 3
-[  1057.3s] IR_INSPECT   info  die 3: IR void 0.51 %, overlay 0.068 um
-[  1057.3s] PICK         info  → PICK [B] die 4
-[  1061.9s] DIE_INSPECT  info  → DIE_INSPECT [B] die 4
-[  1066.4s] DIE_INSPECT  info  die 4: particles >=1um on the face: 0
-[  1066.4s] ALIGN        info  → ALIGN [B] die 4
-[  1076.3s] ALIGN        info  die 4: align iter=5 residual=0.059 um
-[  1076.3s] BOND         info  → BOND [B] die 4
-[  1085.3s] BOND         info  die 4: bond peak force 2.006 N, carrier Q-time 665 s
-[  1085.3s] IR_INSPECT   info  → IR_INSPECT [B] die 4
-[  1092.1s] IR_INSPECT   info  die 4: IR void 0.25 %, overlay 0.279 um
-[  1092.1s] PICK         info  → PICK [B] die 5
-[  1096.7s] DIE_INSPECT  info  → DIE_INSPECT [B] die 5
-[  1101.2s] DIE_INSPECT  info  die 5: particles >=1um on the face: 0
-[  1101.2s] ALIGN        info  → ALIGN [B] die 5
-[  1108.7s] ALIGN        info  die 5: align iter=3 residual=0.034 um
-[  1108.7s] BOND         info  → BOND [B] die 5
-[  1117.7s] BOND         info  die 5: bond peak force 2.006 N, carrier Q-time 698 s
-[  1117.7s] BOND         fault E07 비상정지: 안전 릴레이가 모든 구동 전원 차단(하드와이어)
-[  1117.9s] FAULT        info  → FAULT
-RESULT {"coupon_contact_angle_deg": 3.5990342873732764, "status": "FAULT", "code": "E07", "site": 5, "tool": "B", "dies": [{"site": 1, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 565.6, "void_pct": 0.39204452380655214, "overlay_um": 0.1461143561691913}, {"site": 2, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 598.0, "void_pct": 0.2947352679463767, "overlay_um": 0.28396549545162086}, {"site": 3, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 630.5, "void_pct": 0.5134783042958577, "overlay_um": 0.06821373119926603}, {"site": 4, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 665.3, "void_pct": 0.2541734794563911, "overlay_um": 0.278727995847804}, {"site": 5, "status": "WAIT", "F": 2.0056313522547518, "qtime_s": 697.7}, {"site": 6, "status": "WAIT"}, {"site": 7, "status": "WAIT"}, {"site": 8, "status": "WAIT"}, {"site": 9, "status": "WAIT"}]}
+[     0.0s] PRECLEAN     info  → PRECLEAN [A] robot: LP → SRD, lid closed
+[   284.0s] PLASMA       info  → PLASMA [A] valve closed
+[   538.4s] PLASMA       info  carrier Q-time start (RF off)
+[   538.4s] HYDRATE      info  → HYDRATE [A]
+[   762.9s] COUPON_CA    info  → COUPON_CA [A]
+[   868.0s] COUPON_CA    info  monitor coupon contact angle 4.0 deg
+[   868.0s] TRANSFER     info  → TRANSFER [R] robot: coupon stage → bonder indexer
+[   882.5s] LOAD         info  → LOAD [B]
+[   902.5s] PICK         info  → PICK [B] die 1
+[   907.1s] DIE_INSPECT  info  → DIE_INSPECT [B] die 1
+[   911.6s] DIE_INSPECT  info  die 1: particles >=1um on the face: 0
+[   911.6s] ALIGN        info  → ALIGN [B] die 1
+[   920.3s] ALIGN        info  die 1: align iter=4 residual=0.027 um
+[   920.3s] BOND         info  → BOND [B] die 1
+[   933.3s] BOND         info  die 1: bond peak force 2.006 N, carrier Q-time 455 s
+[   933.3s] IR_INSPECT   info  → IR_INSPECT [B] die 1
+[   940.1s] IR_INSPECT   info  die 1: IR void 0.32 %, overlay 0.480 um
+[   940.1s] PICK         info  → PICK [B] die 2
+[   944.7s] DIE_INSPECT  info  → DIE_INSPECT [B] die 2
+[   949.3s] DIE_INSPECT  info  die 2: particles >=1um on the face: 0
+[   949.3s] ALIGN        info  → ALIGN [B] die 2
+[   956.8s] ALIGN        info  die 2: align iter=3 residual=0.048 um
+[   956.8s] BOND         info  → BOND [B] die 2
+[   969.8s] BOND         info  die 2: bond peak force 2.006 N, carrier Q-time 491 s
+[   969.8s] IR_INSPECT   info  → IR_INSPECT [B] die 2
+[   976.6s] IR_INSPECT   info  die 2: IR void 0.33 %, overlay 0.240 um
+[   976.6s] PICK         info  → PICK [B] die 3
+[   981.2s] DIE_INSPECT  info  → DIE_INSPECT [B] die 3
+[   985.7s] DIE_INSPECT  info  die 3: particles >=1um on the face: 0
+[   985.7s] ALIGN        info  → ALIGN [B] die 3
+[   995.6s] ALIGN        info  die 3: align iter=5 residual=0.082 um
+[   995.6s] BOND         info  → BOND [B] die 3
+[  1008.6s] BOND         info  die 3: bond peak force 2.006 N, carrier Q-time 530 s
+[  1008.6s] IR_INSPECT   info  → IR_INSPECT [B] die 3
+[  1015.4s] IR_INSPECT   info  die 3: IR void 0.38 %, overlay 0.260 um
+[  1015.4s] PICK         info  → PICK [B] die 4
+[  1020.0s] DIE_INSPECT  info  → DIE_INSPECT [B] die 4
+[  1024.5s] DIE_INSPECT  info  die 4: particles >=1um on the face: 0
+[  1024.5s] ALIGN        info  → ALIGN [B] die 4
+[  1034.4s] ALIGN        info  die 4: align iter=5 residual=0.073 um
+[  1034.4s] BOND         info  → BOND [B] die 4
+[  1047.4s] BOND         info  die 4: bond peak force 2.006 N, carrier Q-time 569 s
+[  1047.4s] IR_INSPECT   info  → IR_INSPECT [B] die 4
+[  1054.2s] IR_INSPECT   info  die 4: IR void 0.35 %, overlay 0.280 um
+[  1054.2s] IR_INSPECT   fault E07 비상정지: 안전 릴레이가 로봇·모든 구동 전원 차단(하드와이어)
+[  1054.4s] FAULT        info  → FAULT
+RESULT {"coupon_contact_angle_deg": 4.019133633049536, "status": "FAULT", "code": "E07", "corrections": [], "site": 5, "tool": "셀", "dies": [{"site": 1, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 454.9, "void_pct": 0.321, "overlay_um": 0.48, "crack": false}, {"site": 2, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 491.3, "void_pct": 0.328, "overlay_um": 0.24, "crack": false}, {"site": 3, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 530.1, "void_pct": 0.382, "overlay_um": 0.26, "crack": false}, {"site": 4, "status": "BONDED", "F": 2.0056313522547518, "qtime_s": 569.0, "void_pct": 0.348, "overlay_um": 0.28, "crack": false}, {"site": 5, "status": "WAIT"}, {"site": 6, "status": "WAIT"}, {"site": 7, "status": "WAIT"}, {"site": 8, "status": "WAIT"}, {"site": 9, "status": "WAIT"}]}
