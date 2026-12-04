@@ -1,8 +1,14 @@
 """Process state machine with error handling.
 
 States follow the operating algorithm of the report:
-INIT -> PICK -> PARTICLE -> PLASMA -> HYDRATE -> CONTACT_ANGLE -> ALIGN -> BOND -> INSPECT -> ANNEAL -> DONE
-with two side states:
+INIT -> LOT_QUAL (once per lot) -> PICK -> PARTICLE -> PLASMA -> HYDRATE -> ALIGN -> BOND -> INSPECT -> ANNEAL -> DONE
+
+LOT_QUAL (v3): the contact angle is destructive (a water drop on the bond face), so it is never measured on a
+product die. At lot start the machine runs a witness coupon through the same plasma + wet module, drops it in the
+out-box, and the operator measures it on the bench goniometer outside the enclosure and types the value into the
+HMI. No die is picked until that value is <= recipe.contact_angle_max_deg (E09 holds the lot otherwise).
+
+Side states:
   REWORK : recoverable process deviation; the sequencer sends the die back to an earlier station on its own
   FAULT  : machine or safety problem; motion stops, energy is removed, an operator must acknowledge and reset
 
@@ -21,11 +27,11 @@ from .config import LIMITS, Recipe
 
 class State(enum.Enum):
     INIT = "INIT"
+    LOT_QUAL = "LOT_QUAL"
     PICK = "PICK"
     PARTICLE = "PARTICLE"
     PLASMA = "PLASMA"
     HYDRATE = "HYDRATE"
-    CONTACT_ANGLE = "CONTACT_ANGLE"
     ALIGN = "ALIGN"
     BOND = "BOND"
     INSPECT = "INSPECT"
@@ -35,8 +41,8 @@ class State(enum.Enum):
     FAULT = "FAULT"
 
 
-PROCESS = [State.PICK, State.PARTICLE, State.PLASMA, State.HYDRATE, State.CONTACT_ANGLE,
-           State.ALIGN, State.BOND, State.INSPECT, State.ANNEAL]
+PROCESS = [State.PICK, State.PARTICLE, State.PLASMA, State.HYDRATE,
+           State.ALIGN, State.BOND, State.INSPECT, State.ANNEAL]          # 8 steps per die
 
 
 @dataclass(frozen=True)
@@ -74,6 +80,9 @@ FAULT_TABLE = {
     "E08": FaultInfo("E08", "IR 검사 불합격", "rework",
                      "보이드·오버레이 결과를 로그에 남기고 EWMA 보정값 갱신",
                      "다이는 불량 표시, 다음 다이부터 보정 적용"),
+    "E09": FaultInfo("E09", "로트 표면 검증 불합격", "hold",
+                     "위트니스 쿠폰 접촉각이 기준 초과 → 다이 투입 차단, 로트 보류",
+                     "플라즈마 파워·가스·DI 수질 점검 후 새 쿠폰으로 LOT_QUAL 재실행"),
 }
 
 
@@ -94,7 +103,8 @@ class Machine:
     def count_particles(self) -> int: ...
     def plasma_scan(self, power_W: float, passes: int) -> None: ...
     def rinse_dry(self, rinse_s: float, dry_s: float) -> None: ...
-    def contact_angle(self) -> float: ...
+    def release(self) -> None: ...
+    def lot_contact_angle(self) -> float: ...      # operator entry from the bench goniometer
     def align(self, tol_um: float, max_iter: int) -> tuple[bool, int, float]: ...
     def bond(self, force_N: float, ramp_s: float, hold_s: float) -> float: ...
     def ir_inspect(self) -> tuple[float, float]: ...
@@ -125,6 +135,7 @@ class Sequencer:
         self.t_activate: float | None = None
         self.result: dict = {}
         self._reclean = False
+        self.lot: dict | None = None             # set by qualify_lot(); kept across dies of the same lot
 
     # ------------------------------------------------------------ logging
     def log(self, kind: str, msg: str, **data):
@@ -151,6 +162,18 @@ class Sequencer:
     def run(self) -> dict:
         self.enter(State.INIT)
         self.log("info", "recipe", **json.loads(self.r.to_json()))
+        if self.lot is None:
+            try:
+                self.qualify_lot()
+            except SequenceAbort as ab:
+                info = FAULT_TABLE[ab.code]
+                self.log("fault" if info.severity == "fault" else "warn",
+                         f"{ab.code} {info.title}: {info.reaction}", **ab.data)
+                self.m.safe_stop()
+                self.enter(State.FAULT)
+                self.result = {"status": "HOLD" if info.severity == "hold" else "FAULT", "code": ab.code,
+                               "resume_at": State.LOT_QUAL.value}
+                return self.result
         i = 0
         while i < len(PROCESS):
             s = PROCESS[i]
@@ -192,6 +215,29 @@ class Sequencer:
         self.result = {**self.result, "status": "REJECT" if self.result.get("reject") else "PASS"}
         return self.result
 
+    # ------------------------------------------------------------ lot qualification (once per lot)
+    def qualify_lot(self) -> dict:
+        self.guard()
+        self.enter(State.LOT_QUAL)
+        self.m.move_to("witness")
+        if not self.m.pick():
+            raise SequenceAbort("E07", {"why": "witness pick vacuum not reached"})
+        self.m.move_to("plasma")
+        self.m.plasma_scan(self.r.plasma_power_W, self.r.plasma_passes)
+        self.m.move_to("rinse")
+        self.m.rinse_dry(self.r.rinse_s, self.r.dry_s)
+        self.m.move_to("outbox")
+        self.m.release()
+        self.log("info", "witness coupon in out-box, waiting for the bench goniometer entry")
+        deg = float(self.m.lot_contact_angle())
+        ok = deg <= self.r.contact_angle_max_deg
+        self.log("info" if ok else "warn", f"lot contact angle {deg:.1f} deg (witness coupon)", deg=deg)
+        if not ok:
+            raise SequenceAbort("E09", {"deg": deg, "max": self.r.contact_angle_max_deg})
+        self.lot = {"contact_angle_deg": deg, "t": self.m.now()}
+        self.result["lot_contact_angle_deg"] = deg
+        return self.lot
+
     # ------------------------------------------------------------ state handlers
     def do_pick(self):
         self.m.move_to("tray")
@@ -219,13 +265,6 @@ class Sequencer:
         if self._reclean:              # E01 rework: re-inspect after the extra rinse, then activate as usual
             self._reclean = False
             return State.PARTICLE
-
-    def do_contact_angle(self):
-        self.m.move_to("gonio")
-        ca = self.m.contact_angle()
-        self.log("info", f"contact angle {ca:.1f} deg (monitor die)", deg=ca)
-        if ca > self.r.contact_angle_max_deg:
-            raise SequenceAbort("E02", {"why": "surface not hydrophilic", "deg": ca})
 
     def do_align(self):
         if self.qtime() > self.r.qtime_limit_s:

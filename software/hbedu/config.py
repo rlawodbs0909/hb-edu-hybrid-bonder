@@ -1,7 +1,7 @@
-"""Recipe and machine limits for HB-EDU v2.
+"""Recipe and machine limits for HB-EDU v3.
 
 All lengths in mm unless the name says otherwise (um = micrometre).
-The station coordinates match hardware/cad/hbedu_v2_cad.py (the CAD source of truth).
+The station coordinates match hardware/cad/hbedu_v3_cad.py (the CAD source of truth).
 """
 from __future__ import annotations
 
@@ -12,13 +12,14 @@ from pathlib import Path
 # station centres (x, y, z of the die bottom when the head is parked over the station), from the CAD layout
 STATIONS = {
     "home": (0.0, 70.0, 180.0),
-    "tray": (-183.0, -162.0, 14.0),
-    "particle": (-115.0, -150.0, 60.0),
-    "plasma": (-35.0, -150.0, 66.0),
-    "rinse": (45.0, -150.0, 58.0),
-    "gonio": (130.0, -150.0, 37.0),
-    "stage": (0.0, 70.0, 56.525),     # top of the 100 mm target wafer
-    "anneal": (175.0, 60.0, 44.0),
+    "tray": (-256.0, -152.0, 14.0),       # die tray (front-left, behind the door)
+    "witness": (-280.0, -128.0, 14.0),    # witness coupon slot (lot qualification)
+    "outbox": (-268.0, -196.0, 14.0),     # witness out-box: operator takes the coupon through the door hatch
+    "particle": (-170.0, -150.0, 60.0),   # dark-field particle camera
+    "plasma": (-30.0, -150.0, 66.0),      # plasma nozzle inside the grounded, exhausted hood
+    "rinse": (150.0, -150.0, 58.0),       # closed wet module: DI rinse + N2 knife, drain + exhaust
+    "stage": (0.0, 70.0, 56.525),         # top of the 100 mm target wafer
+    "anneal": (240.0, 70.0, 44.0),        # anneal chamber behind the thermal shield wall
 }
 IR_OFFSET_X = -80.0       # IR camera on the X carriage, left of the head
 GRIPPER_OFFSET_X = 80.0   # wafer edge gripper on the X carriage, right of the head
@@ -36,7 +37,7 @@ class Recipe:
     plasma_gap_mm: float = 4.0
     rinse_s: float = 20.0
     dry_s: float = 20.0
-    contact_angle_max_deg: float = 10.0
+    contact_angle_max_deg: float = 10.0   # lot gate: witness coupon on the bench goniometer
     qtime_limit_s: float = 120.0        # activation -> bond contact
     # alignment
     align_tol_um: float = 0.5
