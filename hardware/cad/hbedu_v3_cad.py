@@ -57,7 +57,7 @@ OVEN_SLOTS = [10.0, 25.0, 40.0, 55.0, 70.0]
 
 M = dict(BN='01_Bench_and_Tunnel', B1='02_Bonder_Base_Enclosure', B3='03_Die_Supply_Flipper', B4='04_Gantry_BondHead',
          B5='05_Align_Stage', B6='06_Die_and_IR_Inspection', RB='07_Transfer_Robot', A='08_Die_Prep_Module',
-         C='09_Anneal_Oven', LP='10_Load_Port', HM='11_HMI')
+         C='09_Anneal_Oven', LP='10_Load_Port', HM='11_HMI', U='12_Facility_Utilities')
 
 
 def panel_wall(mod, name, x0, x1, y, z0, z1, opening, mat='panel', t=4, grp='static'):
@@ -239,11 +239,38 @@ lift_pins(M['A'], 'PL', px, py, pzs, 'pPL')
 cyl(M['A'], 'PL_Showerhead_Upper_Electrode', 80, 8, (px, py, 42), 'steel')
 cyl(M['A'], 'PL_Gas_Feed', 8, 62, (px, py, 50), 'steel')
 box(M['A'], 'PL_RF_Match_Box', (140, 120, 50), (px, py, cz1 + 25), 'white')
-box(M['A'], 'PL_RF_Generator_13MHz', (160, 120, 60), (px, 160, BZ + 42), 'white')
 cyl(M['A'], 'PL_Capacitance_Gauge', 14, 40, (px + 70, py + 40, cz1), 'steel')
 cyl(M['A'], 'PL_Foreline', 14, 110, (px - 50, cy1, BZ + 40), 'steel', axis=(0, 1, 0))
-box(M['A'], 'PL_Dry_Pump', (150, 70, 100), (px - 50, 200, BZ + 62), 'alud')
-box(M['A'], 'PL_MFC_N2_O2', (70, 50, 90), (px + 145, 150, BZ + 57), 'alud')
+box(M['A'], 'PL_Back_Bulkhead_Feedthrough', (220, 10, 80), (px, 236, 215), 'steel')   # RF, gas and vacuum leave module A here
+
+# ================================================================ facility utilities, outside the cell (plasma support)
+# Only the chamber, electrodes, RF matching box and gauges sit in module A. The dry pump stands on the floor under the
+# bench; the 13.56 MHz RF generator, MFC gas box and vacuum controller sit in a 19-inch rack behind the bench; N2/O2
+# come from cylinders in a gas cabinet; the pump exhaust (ozone) goes to the building exhaust.
+FLOOR = BZ - 730.0
+UY = 470.0                                          # rack centre line, behind the bench back edge (y = 300)
+box(M['U'], 'U_Dry_Pump_Body', (360, 220, 240), (px, 20, FLOOR + 140), 'alud')
+cyl(M['U'], 'U_Dry_Pump_Motor', 80, 160, (px + 260, 20, FLOOR + 140), 'black', axis=(1, 0, 0))
+box(M['U'], 'U_Dry_Pump_Skid', (420, 260, 20), (px + 40, 20, FLOOR + 10), 'black')
+cyl(M['U'], 'U_Foreline_Riser', 14, (BZ + 40) - (FLOOR + 260), (px - 50, 160, FLOOR + 260), 'steel')
+cyl(M['U'], 'U_Foreline_Bellows', 18, 40, (px - 50, 160, FLOOR + 260), 'alu')
+cyl(M['U'], 'U_Pump_Exhaust_Line', 16, 210, (px + 120, 130, FLOOR + 200), 'steel', axis=(0, 1, 0))
+cyl(M['U'], 'U_Pump_Exhaust_Run', 16, 180, (px + 120, 340, FLOOR + 200), 'steel', axis=(1, 0, 0))
+cyl(M['U'], 'U_Exhaust_Riser_To_Scrubber', 22, 1500, (px + 300, 340, FLOOR + 184), 'steel')
+box(M['U'], 'U_Rack_Frame', (520, 300, 1000), (px, UY, FLOOR + 500), 'alud')
+for nm, h, zc, mat in (('U_RF_Generator_13_56MHz_300W', 90, 820, 'white'), ('U_MFC_Gas_Box_N2_O2', 140, 670, 'alu'),
+                       ('U_Vacuum_Controller', 60, 560, 'white'), ('U_Plasma_PLC_Interlock', 90, 450, 'white')):
+    box(M['U'], nm, (460, 12, h), (px, UY + 156, FLOOR + zc), mat)      # front panels face the service aisle behind the bench
+box(M['U'], 'U_Gas_Cabinet', (340, 300, 1400), (px - 560, UY, FLOOR + 700), 'panel')
+for nm, dx in (('U_N2_Cylinder', -80), ('U_O2_Cylinder', 80)):
+    cyl(M['U'], nm, 70, 1250, (px - 560 + dx, UY, FLOOR + 20), 'steel')
+# lines: RF coax and gas tubing run up behind module A, cross the back panel at the bulkhead and drop to the chamber
+for nm, dx, mat in (('U_RF_Coax', 60, 'black'), ('U_Gas_Line', -85, 'steel')):
+    box(M['U'], nm + '_Riser', (12, 12, 230 - (FLOOR + 900)), (px + dx, 316, (230 + FLOOR + 900) / 2), mat)
+    box(M['U'], nm + '_Over', (12, 316 - 236, 12), (px + dx, (316 + 236) / 2, 230), mat)
+    box(M['A'], nm.replace('U_', 'PL_') + '_In', (12, 236 - py, 12), (px + dx, (236 + py) / 2, 230), mat)
+box(M['A'], 'PL_RF_Coax_Drop', (12, 12, 60), (px + 60, py, 200), 'black')
+box(M['A'], 'PL_Gas_Line_Drop', (12, 12, 110), (px - 85, py, 175), 'steel')     # enters through the top plate to the showerhead
 cyl(M['A'], 'PL_Vent_Valve', 8, 30, (px - 70, py + 60, cz1), 'steel')
 # --- integrated goniometer: carrier on a pin pedestal, needle above the monitor coupon, back-light | camera along x
 gx, gy, gzs = RS['GO'][:3]
