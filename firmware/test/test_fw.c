@@ -61,7 +61,7 @@ int main(void)
     for (int i = 0; i < 100 * 60 * 75; i++) {                 /* 75 min at 10 ms */
         Tm += (T - Tm) * 0.01 / 2.0;
         float P = thermal_step(&ts, &tcfg, (float)(Tm + 0.2 * gauss()), 0.01f, &tf);
-        T += (P - (T - 23) / 4.73) / 532.1 * 0.01;
+        T += (P - (T - 23) / 2.066) / 5080.0 * 0.01;   /* v4 batch oven plant */
         if (ts.ref >= 300 && T - 300 > maxover) maxover = T - 300;
     }
     CHECK(fabs(T - 300) < 0.5 && maxover < 1.0, "anneal hold %.2f C, overshoot %.2f C", T, maxover);
@@ -71,7 +71,7 @@ int main(void)
     for (int i = 0; i < 100 * 60 * 30 && ts.heater_enable; i++) {
         Tm += (T - Tm) * 0.01 / 2.0;
         thermal_step(&ts, &tcfg, (float)Tm, 0.01f, &tf);
-        T += (200 - (T - 23) / 4.73) / 532.1 * 0.01;
+        T += (1000 - (T - 23) / 2.066) / 5080.0 * 0.01;
         if (T > Tmax) Tmax = T;
     }
     CHECK(tf == FLT_E06_OVERTEMP && Tmax < 330, "over-temperature cut at %.1f C (< 330 C fuse)", Tmax);

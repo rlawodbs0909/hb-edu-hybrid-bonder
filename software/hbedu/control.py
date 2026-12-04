@@ -1,4 +1,4 @@
-"""Real-time loops of HB-EDU v2, written as simulators that use the same equations as firmware/src.
+"""Real-time loops of HB-EDU (v4 cell: bonder force loop, oven thermal loop), written as simulators that use the same equations as firmware/src.
 
 * force loop   : VCM bond force, 1 kHz PI + gravity feed-forward, plant integrated at 10 us
 * anneal loop  : hot-plate temperature, 10 ms PID with ramp feed-forward, 200 W heater
@@ -97,10 +97,10 @@ def simulate_force(F_ref=2.0, ramp_s=0.3, t_end=4.5, gap_um=30.0, gains: ForceGa
 # ------------------------------------------------------------------ anneal temperature
 @dataclass
 class ThermalPlant:
-    C: float = 532.1           # J/K   heater block + ceramic plate + wafer
-    R: float = 4.73            # K/W   to ambient: 49 W wall+window (hardware/cad/hbedu_v2_calc.py) + ~10 W N2 purge at 300 C
+    C: float = 5080.0          # J/K   v4 batch oven: stainless liner 8 kg + Al cassette + 5 wafers (hbedu_v4_calc.py)
+    R: float = 2.066           # K/W   to ambient: 134 W at 300 C (walls, door, 5 L/min N2 purge)
     Ta: float = 23.0
-    P_max: float = 200.0
+    P_max: float = 1000.0
     tau_tc: float = 2.0        # thermocouple lag
 
 
@@ -114,8 +114,8 @@ class AnnealResult:
     cutoff: bool
 
 
-def simulate_anneal(T_set=300.0, ramp_C_min=5.0, hold_min=45.0, plant: ThermalPlant | None = None, kp=25.0, ki=0.04,
-                    dt=0.01, cutoff_C=320.0, fault_at_min=None, seed=3) -> AnnealResult:
+def simulate_anneal(T_set=300.0, ramp_C_min=5.0, hold_min=120.0, plant: ThermalPlant | None = None, kp=190.0, ki=0.3,
+                    dt=0.05, cutoff_C=320.0, fault_at_min=None, seed=3) -> AnnealResult:
     """PID with model feed-forward. fault_at_min forces the SSR stuck-on to demonstrate the over-temperature cut-off."""
     p = plant or ThermalPlant()
     rng = np.random.default_rng(seed)
@@ -152,7 +152,7 @@ def simulate_anneal(T_set=300.0, ramp_C_min=5.0, hold_min=45.0, plant: ThermalPl
         maxT = max(maxT, T)
         if ref == T_set:
             over = max(over, T - T_set)
-        if i % 3000 == 0:
+        if i % int(60 / dt) == 0:
             out_t.append(t / 60)
             out_T.append(T)
             out_r.append(ref)
