@@ -129,4 +129,32 @@ def test_recipe_validation():
 
 
 def test_fault_table_complete():
-    assert sorted(FAULT_TABLE) == [f"E0{i}" for i in range(1, 9)]
+    assert sorted(FAULT_TABLE) == [f"E0{i}" for i in range(1, 10)]
+
+
+# ------------------------------------------------------------ v3 lot qualification
+def test_lot_is_qualified_once_before_the_first_die():
+    res, s = run()
+    st = states(s)
+    assert st[:3] == ["INIT", "LOT_QUAL", "PICK"]
+    assert res["lot_contact_angle_deg"] <= 10.0
+    assert "CONTACT_ANGLE" not in st                      # no destructive measurement on product dies
+    s.retries.clear(); res2 = s.run()                        # second die of the same lot: no new QUAL
+    assert res2["status"] == "PASS" and states(s).count("LOT_QUAL") == 1
+
+
+def test_bad_witness_holds_the_lot_before_any_die_is_picked():
+    res, s = run("lotca")
+    assert res["status"] == "HOLD" and res["code"] == "E09" and res["resume_at"] == "LOT_QUAL"
+    assert "PICK" not in states(s)
+
+
+def test_stations_match_cad():
+    import importlib.util, pathlib
+    p = pathlib.Path(__file__).resolve().parents[2] / "hardware/cad/hbedu_v3_cad.py"
+    spec = importlib.util.spec_from_file_location("cad", p); cad = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cad)
+    from hbedu.config import STATIONS
+    for k, v in cad.STATIONS.items():
+        assert np.allclose(STATIONS[k], v), k
+    assert "gonio" not in STATIONS

@@ -1,4 +1,4 @@
-"""Digital twin of HB-EDU v2: implements sequencer.Machine on a simulated clock.
+"""Digital twin of HB-EDU v3: implements sequencer.Machine on a simulated clock.
 
 Motion times come from the gantry trapezoid profile (Y 1.04 m/s^2, X 0.82 m/s^2, Z 1 m/s^2 class);
 process times come from the recipe. Faults can be injected by name to exercise every recovery path.
@@ -13,7 +13,7 @@ import numpy as np
 from .config import LIMITS, STATIONS, Recipe
 from .control import Aligner, simulate_anneal, simulate_force
 
-FAULTS = ("particle", "qtime", "align", "force", "door", "overtemp", "estop", "void")
+FAULTS = ("lotca", "particle", "qtime", "align", "force", "door", "overtemp", "estop", "void")
 
 
 def move_time(d_mm: float, a=1.0, vmax=0.35) -> float:
@@ -45,6 +45,7 @@ class DigitalTwin:
         self.aligner = Aligner(tol_um=self.recipe.align_tol_um, max_iter=self.recipe.align_max_iter,
                                alpha=self.recipe.ewma_alpha, rng=np.random.default_rng(self.seed + 1))
         self._particle_checks = 0
+        self._die_t0: float | None = None          # door/estop injections are timed from the first die pick
         self._align_calls = 0
 
     # ---------------------------------------------------------------- helpers
@@ -72,8 +73,20 @@ class DigitalTwin:
 
     # ---------------------------------------------------------------- process
     def pick(self) -> bool:
+        if self._die_t0 is None and tuple(self.pos[:2]) == STATIONS["tray"][:2]:
+            self._die_t0 = self.t
         self._wait(1.5, "vacuum")
         return True
+
+    def release(self) -> None:
+        self._wait(0.8, "vacuum off")
+
+    def lot_contact_angle(self) -> float:
+        """Operator takes the coupon from the out-box, measures it on the bench goniometer and types it in."""
+        self._wait(45.0, "bench goniometer")
+        if "lotca" in self.inject:
+            return 14.2
+        return float(4.0 + self.rng.normal(0, 0.5))
 
     def count_particles(self) -> int:
         self._particle_checks += 1
@@ -87,10 +100,6 @@ class DigitalTwin:
 
     def rinse_dry(self, rinse_s: float, dry_s: float) -> None:
         self._wait(rinse_s + dry_s, "rinse+dry")
-
-    def contact_angle(self) -> float:
-        self._wait(4.0, "gonio")
-        return float(4.0 + self.rng.normal(0, 0.5))
 
     def align(self, tol_um: float, max_iter: int):
         self._align_calls += 1
@@ -134,10 +143,13 @@ class DigitalTwin:
 
     # ---------------------------------------------------------------- safety inputs
     def door_closed(self) -> bool:
-        return not ("door" in self.inject and self.t > 60)
+        return not ("door" in self.inject and self._die_s() > 60)
 
     def estop_ok(self) -> bool:
-        return not ("estop" in self.inject and self.t > 90)
+        return not ("estop" in self.inject and self._die_s() > 90)
+
+    def _die_s(self) -> float:
+        return -1.0 if self._die_t0 is None else self.t - self._die_t0
 
     def safe_stop(self) -> None:
         self._wait(0.2, "safe stop")
