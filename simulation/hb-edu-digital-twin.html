@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HB-EDU 디지털 트윈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#eef3f8; --bg2:#d3dce6; --panel:rgba(250,252,255,.9); --ink:#13202f; --muted:#56667a;
+  --line:rgba(19,32,47,.13); --plasma:#6a4cff; --copper:#b8672f; --ir:#c23a3a; --chip:#ffffff;
+  --chipInk:#13202f; --chipOn:#6a4cff; --chipOnInk:#ffffff; --labelBg:rgba(255,255,255,.93); --fault:#c62828; --warn:#f2b632; --warnInk:#8a5a00;
+  color-scheme: light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg1:#18222f; --bg2:#0c121b; --panel:rgba(17,25,36,.9); --ink:#e6edf6; --muted:#9db0c6;
+    --line:rgba(230,237,246,.13); --plasma:#a28cff; --copper:#e39a62; --ir:#ff7a7a; --chip:#1c2938;
+    --chipInk:#e6edf6; --chipOn:#a28cff; --chipOnInk:#0c121b; --labelBg:rgba(17,25,36,.92); --fault:#ff5c5c; --warn:#f2b632; --warnInk:#ffc85a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg1:#18222f; --bg2:#0c121b; --panel:rgba(17,25,36,.9); --ink:#e6edf6; --muted:#9db0c6;
+  --line:rgba(230,237,246,.13); --plasma:#a28cff; --copper:#e39a62; --ir:#ff7a7a; --chip:#1c2938;
+  --chipInk:#e6edf6; --chipOn:#a28cff; --chipOnInk:#0c121b; --labelBg:rgba(17,25,36,.92); --fault:#ff5c5c; --warn:#f2b632; --warnInk:#ffc85a;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{height:100%}
+body{height:100%;margin:0;overflow:hidden;background:radial-gradient(ellipse at 55% 35%,var(--bg1),var(--bg2));color:var(--ink);
+  font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#app{position:relative;width:100%;height:100%;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;font-size:12px;font-weight:500;
+  padding:3px 9px 3px 7px;border-radius:999px;background:var(--labelBg);border:1px solid var(--line);color:var(--ink);
+  transform:translate(-50%,-100%);box-shadow:0 2px 10px rgba(10,20,40,.12);display:flex;align-items:center;gap:6px;font-family:inherit}
+.lb::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--plasma);flex:none}
+.lb.on{background:var(--chipOn);color:var(--chipOnInk);border-color:transparent}
+.lb.on::before{background:var(--chipOnInk)}
+.lb:focus-visible{outline:2px solid var(--plasma);outline-offset:2px}
+#panel{position:absolute;left:16px;top:16px;width:372px;max-height:calc(100% - 32px);overflow:auto;background:var(--panel);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;
+  box-shadow:0 10px 40px rgba(10,20,40,.18)}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+h1{font-size:20px;line-height:1.25;margin:0;font-weight:700;letter-spacing:-.01em}
+.sub{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+#collapse{display:none;border:1px solid var(--line);background:var(--chip);color:var(--chipInk);border-radius:10px;width:34px;height:34px;font-size:16px;cursor:pointer;flex:none}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 12px}
+.st{border:1px solid var(--line);background:var(--chip);color:var(--chipInk);border-radius:10px;padding:6px 7px;font:inherit;font-size:11.5px;
+  line-height:1.3;text-align:left;cursor:pointer;min-height:44px}
+.st b{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.st.on{background:var(--chipOn);color:var(--chipOnInk);border-color:transparent}
+.st.on b{color:var(--chipOnInk);opacity:.85}
+.st:focus-visible,.btn:focus-visible,.tg input:focus-visible{outline:2px solid var(--plasma);outline-offset:2px}
+.card{border-top:1px solid var(--line);padding-top:12px}
+#stTitle{font-size:17px;font-weight:700;margin:0 0 6px}
+#stDesc{font-size:13.5px;line-height:1.65;margin:0;color:var(--ink)}
+.vars{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 0}
+.vars span{font-size:11.5px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--copper);font-weight:500}
+.insetWrap{margin:12px 0 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(127,140,160,.06)}
+#inset{display:block;width:100%;height:150px}
+#insetCap{font-size:11.5px;color:var(--muted);padding:6px 10px 8px;line-height:1.45}
+.ctrl{display:flex;gap:6px;margin:12px 0 0}
+.btn{flex:1;border:1px solid var(--line);background:var(--chip);color:var(--chipInk);border-radius:10px;padding:9px 6px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;min-height:40px}
+.btn.primary{background:var(--chipOn);color:var(--chipOnInk);border-color:transparent}
+.tgs{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;font-size:12.5px;color:var(--muted)}
+.tg{display:flex;align-items:center;gap:6px;cursor:pointer}
+.tg input{accent-color:var(--plasma);width:16px;height:16px;margin:0}
+#mod{display:none;margin:12px 0 0;border:1px solid var(--plasma);border-radius:12px;padding:10px 12px;position:relative}
+#mod h3{margin:0 0 4px;font-size:14px}
+#mod p{margin:0;font-size:13px;line-height:1.6}
+#modX{position:absolute;right:6px;top:4px;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px}
+.foot{font-size:11px;color:var(--muted);margin:12px 0 0;line-height:1.5}
+#hint{position:absolute;right:14px;bottom:12px;font-size:12px;color:var(--muted);background:var(--labelBg);border:1px solid var(--line);padding:6px 10px;border-radius:10px}
+#err{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px;line-height:1.6}
+#recBar{display:none;position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(880px,calc(100% - 40px));background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:16px 24px 18px;box-shadow:0 10px 40px rgba(10,20,40,.2)}
+#recBar .rn{font-size:13px;color:var(--plasma);font-weight:700;margin:0 0 2px}
+#recBar .rt{font-size:26px;font-weight:700;margin:0 0 6px;letter-spacing:-.01em}
+#recBar .rd{font-size:15.5px;line-height:1.6;margin:0;color:var(--ink)}
+#recProg{display:flex;gap:4px;margin:12px 0 0}
+#recProg i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+#recProg i.on{background:var(--plasma)}
+#recTitle{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 40%,var(--bg1),var(--bg2));transition:opacity .8s}
+#recTitle h2{font-size:clamp(28px,5vw,56px);margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+#recTitle p{font-size:clamp(14px,2vw,21px);color:var(--muted);margin:12px 0 0;line-height:1.5}
+#recExit{display:none;position:absolute;right:14px;top:14px;border:1px solid var(--line);background:var(--labelBg);color:var(--muted);border-radius:10px;padding:7px 12px;font:inherit;font-size:12px;cursor:pointer;opacity:.3}
+#recExit:hover,#recExit:focus-visible{opacity:1}
+body.rec #panel,body.rec #hint{display:none}
+body.rec #recBar,body.rec #recExit{display:block}
+@media (max-width:760px){#recBar{padding:12px 14px 14px;width:calc(100% - 16px);bottom:calc(8px + env(safe-area-inset-bottom,0px))}#recBar .rt{font-size:19px}#recBar .rd{font-size:13.5px}}
+@media (max-width:760px){
+  #panel{left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:auto;max-height:50%;padding:14px 14px 12px;border-radius:14px}
+  #collapse{display:block}
+  #panel.collapsed .body{display:none}
+  h1{font-size:17px}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  #hint{display:none}
+  .lb{font-size:11px;padding:2px 7px 2px 6px}
+}
+
+#dock{position:absolute;right:16px;top:16px;width:340px;max-height:calc(100% - 32px);overflow:auto;background:var(--panel);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;
+  box-shadow:0 10px 40px rgba(10,20,40,.18);font-size:12.5px}
+#dock h2{font-size:15px;margin:0;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--chipOn);color:var(--chipOnInk);letter-spacing:.04em}
+.badge.fault{background:var(--fault);color:#fff}.badge.hold,.badge.rework{background:var(--warn);color:#1b1300}.badge.pause{background:var(--chip);color:var(--muted);border:1px solid var(--line)}
+.dsec{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.dsec>p.h{margin:0 0 6px;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.03em}
+#seqRow{display:flex;flex-wrap:wrap;gap:4px}
+.sq{font-size:10px;padding:3px 6px;border-radius:6px;border:1px solid var(--line);color:var(--muted);font-weight:500}
+.sq.done{color:var(--ink)}
+.sq.on{background:var(--chipOn);color:var(--chipOnInk);border-color:transparent}
+.sq.side{border-style:dashed}.sq.side.on{background:var(--warn);color:#1b1300;border-style:solid}.sq.bad.on{background:var(--fault);color:#fff}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:0}
+.ro div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dotted var(--line);padding:2px 0}
+.ro dt{color:var(--muted)}.ro dd{margin:0;font-variant-numeric:tabular-nums;font-weight:500}
+.ro div.warn dd{color:var(--fault)}
+#chart{display:block;width:100%;height:118px;margin-top:8px}
+@media (min-width:761px){#hint{right:372px}}
+#fltBtns{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.fb{border:1px solid var(--line);background:var(--chip);color:var(--chipInk);border-radius:9px;padding:6px 7px;font:inherit;font-size:11.5px;text-align:left;cursor:pointer;line-height:1.3;min-height:44px}
+.fb b{margin-right:5px;color:var(--muted)}.fb small{display:block;font-size:10px;color:var(--muted)}
+.fb.armed{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.fb.armed small{color:var(--ink)}
+.fb:focus-visible,#rstBtn:focus-visible,#scnBtn:focus-visible{outline:2px solid var(--plasma);outline-offset:2px}
+#rstBtn,#scnBtn{width:100%;margin-top:6px;border:1px solid var(--line);background:var(--chip);color:var(--chipInk);border-radius:10px;padding:8px;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;min-height:40px}
+#rstBtn:not(:disabled){background:var(--fault);color:#fff;border-color:transparent}
+#rstBtn:disabled{opacity:.55;cursor:default}
+#scnBtn{background:var(--chipOn);color:var(--chipOnInk);border-color:transparent}
+.opts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted)}
+.opts select{font:inherit;font-size:12px;background:var(--chip);color:var(--chipInk);border:1px solid var(--line);border-radius:8px;padding:3px 6px}
+#evLog{list-style:none;margin:0;padding:0;max-height:150px;overflow:auto;font-size:11.5px;line-height:1.45}
+#evLog li{padding:3px 0;border-bottom:1px solid var(--line)}
+#evLog time{color:var(--muted);margin-right:6px;font-variant-numeric:tabular-nums}
+#evLog li.warn{color:var(--warnInk)}#evLog li.fault{color:var(--fault)}
+.fban{display:none;position:absolute;left:50%;top:16px;transform:translateX(-50%);width:min(520px,calc(100% - 32px));border-radius:14px;padding:12px 16px;
+  box-shadow:0 10px 40px rgba(10,20,40,.25);border:2px solid var(--fault);background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:5}
+.fban.rework,.fban.hold{border-color:var(--warn)}
+.fban p{margin:0}.fban .k{font-size:11.5px;font-weight:700;color:var(--fault);letter-spacing:.05em}.fban.rework .k,.fban.hold .k{color:var(--warnInk)}
+.fban .t{font-size:19px;font-weight:700;margin:2px 0 4px}.fban .d{font-size:13px;line-height:1.55}.fban .d b{color:var(--muted);font-weight:500;margin-right:6px}
+#dockBtn{display:none;position:absolute;right:8px;top:8px;z-index:6;border:1px solid var(--line);background:var(--labelBg);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-height:40px}
+body.rec #dock,body.rec #dockBtn{display:none}
+@media (max-width:760px){
+  #dock{display:none;left:8px;right:8px;top:56px;width:auto;max-height:45%}
+  #dock.open{display:block}
+  #dockBtn{display:block}
+  .fban{top:56px}
+}
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="c" aria-label="교육용 하이브리드 본더 3D 모델"></canvas>
+  <div id="labels"></div>
+  <div id="err">이 브라우저에서 WebGL을 시작하지 못했습니다. 하드웨어 가속을 켜거나 다른 브라우저에서 열어 주세요.</div>
+  <aside id="panel">
+    <div class="head">
+      <div>
+        <h1>HB-EDU v2 디지털 트윈</h1>
+        <p class="sub">3D 공정 시뮬레이션과 HMI·에러 핸들링을 한 화면에서 시연</p>
+      </div>
+      <button id="collapse" aria-label="패널 접기">▾</button>
+    </div>
+    <div class="body">
+      <div class="steps" id="steps"></div>
+      <div class="card">
+        <h2 id="stTitle"></h2>
+        <p id="stDesc"></p>
+        <div class="vars" id="stVars"></div>
+        <div class="insetWrap">
+          <canvas id="inset"></canvas>
+          <div id="insetCap"></div>
+        </div>
+      </div>
+      <div class="ctrl">
+        <button class="btn" id="prev">이전 단계</button>
+        <button class="btn primary" id="play">일시정지</button>
+        <button class="btn" id="next">다음 단계</button>
+      </div>
+      <div class="ctrl">
+        <button class="btn" id="overview">전체 보기</button>
+        <button class="btn primary" id="recBtn">녹화 모드 시작</button>
+      </div>
+      <div class="tgs">
+        <label class="tg"><input type="checkbox" id="tgLabel" checked>모듈 라벨</label>
+        <label class="tg"><input type="checkbox" id="tgCover" checked>전면 커버</label>
+        <label class="tg"><input type="checkbox" id="tgAir" checked>층류 기류</label>
+        <label class="tg"><input type="checkbox" id="tgFollow" checked>단계별 카메라 이동</label>
+      </div>
+      <div id="mod"><button id="modX" aria-label="닫기">×</button><h3 id="modT"></h3><p id="modP"></p></div>
+      <p class="foot">컨셉 렌더링입니다. 수치는 software/hbedu 시뮬레이터와 같은 모델의 예시값이며, 음성 설명은 브라우저 내장 한국어 음성을 씁니다.</p>
+    </div>
+  </aside>
+
+  <button id="dockBtn" aria-label="HMI 패널 열기">HMI</button>
+  <div id="fban" class="fban" role="alert" aria-live="assertive"></div>
+  <aside id="dock" aria-label="디지털 트윈 HMI">
+    <h2>HMI · 시퀀서 <span class="badge" id="runSt">RUN</span></h2>
+    <div class="dsec"><p class="h">상태 머신</p><div id="seqRow"></div></div>
+    <div class="dsec"><p class="h">실시간 값</p>
+      <dl class="ro">
+        <div><dt>헤드 XYZ</dt><dd id="roPos"></dd></div><div><dt>장비 시간</dt><dd id="roM"></dd></div>
+        <div><dt>하중 N</dt><dd id="roF"></dd></div><div><dt>Q-time s</dt><dd id="roQ"></dd></div>
+        <div><dt>정렬 µm</dt><dd id="roA"></dd></div><div><dt>핫플레이트 °C</dt><dd id="roT"></dd></div>
+      </dl>
+      <canvas id="chart" aria-label="현재 단계의 핵심 신호 그래프"></canvas>
+    </div>
+    <div class="dsec"><p class="h">고장 주입 (예약형은 해당 단계에서 발생)</p>
+      <div id="fltBtns"></div>
+      <button id="rstBtn" disabled>복구 대기 없음</button>
+      <button id="scnBtn">시연 시나리오 실행 (E01 → E02 자동 복구)</button>
+    </div>
+    <div class="dsec"><div class="opts">
+      <label class="tg"><input type="checkbox" id="voiceTg">음성 설명</label>
+      <label>속도 <select id="spdSel"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+    </div></div>
+    <div class="dsec"><p class="h">이벤트 로그</p><ul id="evLog"></ul></div>
+  </aside>
+  <div id="hint">드래그로 회전, 휠·핀치로 확대, 라벨을 누르면 모듈 설명</div>
+  <div id="recBar" aria-live="polite"><p class="rn" id="recN"></p><p class="rt" id="recT"></p><p class="rd" id="recD"></p><div id="recProg"></div></div>
+  <div id="recTitle"><h2></h2><p></p></div>
+  <button id="recExit">녹화 모드 끝내기 (Esc)</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+if(typeof THREE==="undefined"){document.getElementById("err").style.display="flex";return;}
+const $=id=>document.getElementById(id);
+const canvas=$("c");
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});}
+catch(e){$("err").style.display="flex";return;}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setClearColor(0x000000,0);
+
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(36,1,0.1,200);
+
+/* ---------- helpers ---------- */
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const lerp=(a,b,k)=>a+(b-a)*k;
+const sat=x=>x<0?0:x>1?1:x;
+const ease=x=>{x=sat(x);return x*x*(3-2*x);};
+const seg=(t,a,b)=>ease((t-a)/(b-a));
+function mesh(geo,mat,x,y,z,parent,noShadow){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(!noShadow){m.castShadow=true;m.receiveShadow=true;}(parent||scene).add(m);return m;}
+function box(w,h,d,mat,x,y,z,p,ns){return mesh(new THREE.BoxGeometry(w,h,d),mat,x,y,z,p,ns);}
+function cyl(r,h,mat,x,y,z,p,segs,ns,rt){return mesh(new THREE.CylinderGeometry(rt==null?r:rt,r,h,segs||32),mat,x,y,z,p,ns);}
+function canvasTex(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");draw(g,w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;}
+
+/* ---------- environment for reflections ---------- */
+const pmrem=new THREE.PMREMGenerator(renderer);
+const envScene=new THREE.Scene();
+const envGeo=new THREE.SphereGeometry(50,32,16);
+const ep=envGeo.attributes.position,cols=[];
+const cLow=new THREE.Color(0x39414d),cHigh=new THREE.Color(0xf2f6fb),tmpC=new THREE.Color();
+for(let i=0;i<ep.count;i++){const k=(ep.getY(i)/50+1)/2;tmpC.copy(cLow).lerp(cHigh,k);cols.push(tmpC.r,tmpC.g,tmpC.b);}
+envGeo.setAttribute("color",new THREE.Float32BufferAttribute(cols,3));
+envScene.add(new THREE.Mesh(envGeo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
+function envPanel(x,y,z,w,h,k){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(k,k,k),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);envScene.add(m);}
+envPanel(0,40,0,40,22,3.2);envPanel(32,14,22,16,10,2.2);envPanel(-30,12,-14,16,10,1.6);
+scene.environment=pmrem.fromScene(envScene,0.04).texture;
+
+/* ---------- lights ---------- */
+scene.add(new THREE.HemisphereLight(0xffffff,0x40506a,0.45));
+const sun=new THREE.DirectionalLight(0xffffff,1.5);
+sun.position.set(7,13,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:45});
+sun.shadow.bias=-0.0004;sun.shadow.camera.updateProjectionMatrix();scene.add(sun);
+
+/* ---------- materials ---------- */
+const graniteTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle="#2f3339";g.fillRect(0,0,w,h);for(let i=0;i<5200;i++){const v=Math.random();g.fillStyle=v>.93?"rgba(235,235,235,.55)":v>.6?"rgba(90,96,104,.6)":"rgba(15,17,20,.6)";const r=Math.random()*2.2+.4;g.fillRect(Math.random()*w,Math.random()*h,r,r);}});
+const M={
+  alu:new THREE.MeshStandardMaterial({color:0xc6ccd4,metalness:.78,roughness:.3}),
+  aluDark:new THREE.MeshStandardMaterial({color:0x6c7480,metalness:.7,roughness:.38}),
+  steel:new THREE.MeshStandardMaterial({color:0xe2e6ea,metalness:.92,roughness:.2}),
+  black:new THREE.MeshStandardMaterial({color:0x1e232b,metalness:.3,roughness:.48}),
+  granite:new THREE.MeshStandardMaterial({map:graniteTex,metalness:.1,roughness:.42}),
+  blue:new THREE.MeshStandardMaterial({color:0x2a64c8,metalness:.55,roughness:.33}),
+  violet:new THREE.MeshStandardMaterial({color:0x5a48c8,metalness:.55,roughness:.35}),
+  ceramic:new THREE.MeshStandardMaterial({color:0xf0eee8,metalness:0,roughness:.55}),
+  white:new THREE.MeshStandardMaterial({color:0xf2f4f7,metalness:.08,roughness:.45}),
+  copper:new THREE.MeshStandardMaterial({color:0xc77b44,metalness:.9,roughness:.3}),
+  rubber:new THREE.MeshStandardMaterial({color:0x22252a,metalness:0,roughness:.9}),
+  silicon:new THREE.MeshStandardMaterial({color:0x4a5670,metalness:.65,roughness:.22}),
+  table:new THREE.MeshStandardMaterial({color:0xd8d2c6,metalness:0,roughness:.75}),
+  panel:new THREE.MeshStandardMaterial({color:0xd2eaff,transparent:true,opacity:.13,metalness:.1,roughness:.05,depthWrite:false,side:THREE.DoubleSide}),
+  glass:new THREE.MeshStandardMaterial({color:0xdff0ff,transparent:true,opacity:.22,metalness:.1,roughness:.05,depthWrite:false,side:THREE.DoubleSide}),
+  plastic:new THREE.MeshStandardMaterial({color:0xe9edf2,metalness:0,roughness:.4,side:THREE.DoubleSide}),
+  lens:new THREE.MeshStandardMaterial({color:0x10151c,metalness:.2,roughness:.1,emissive:0x2ad1ff,emissiveIntensity:0}),
+  irLens:new THREE.MeshStandardMaterial({color:0x2a0808,metalness:.3,roughness:.1,emissive:0xff2a2a,emissiveIntensity:.15}),
+  led:new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1.2}),
+};
+const glowMat=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+
+const HB = {"parts":[{"n":"Granite_Base_600x500x50","k":"box","m":"granite","g":"static","c":[0.0,0.0,-25.0],"s":[600.0,500.0,50.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Isolator_1","k":"cyl","m":"rubber","g":"static","b":[-250.0,-200.0,-80.0],"a":[0.0,0.0,1.0],"r":25,"h":30},{"n":"Isolator_2","k":"cyl","m":"rubber","g":"static","b":[250.0,-200.0,-80.0],"a":[0.0,0.0,1.0],"r":25,"h":30},{"n":"Isolator_3","k":"cyl","m":"rubber","g":"static","b":[-250.0,200.0,-80.0],"a":[0.0,0.0,1.0],"r":25,"h":30},{"n":"Isolator_4","k":"cyl","m":"rubber","g":"static","b":[250.0,200.0,-80.0],"a":[0.0,0.0,1.0],"r":25,"h":30},{"n":"Profile_Post_1_20x20","k":"box","m":"alu","g":"static","c":[-290.0,-240.0,230.0],"s":[20.0,20.0,460.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Post_2_20x20","k":"box","m":"alu","g":"static","c":[290.0,-240.0,230.0],"s":[20.0,20.0,460.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Post_3_20x20","k":"box","m":"alu","g":"static","c":[-290.0,240.0,230.0],"s":[20.0,20.0,460.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Post_4_20x20","k":"box","m":"alu","g":"static","c":[290.0,240.0,230.0],"s":[20.0,20.0,460.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Top_Front","k":"box","m":"alu","g":"static","c":[0.0,-240.0,450.0],"s":[600.0,20.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Top_Back","k":"box","m":"alu","g":"static","c":[0.0,240.0,450.0],"s":[600.0,20.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Top_Left","k":"box","m":"alu","g":"static","c":[-290.0,0.0,450.0],"s":[20.0,500.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Top_Right","k":"box","m":"alu","g":"static","c":[290.0,0.0,450.0],"s":[20.0,500.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Bottom_Front","k":"box","m":"alu","g":"static","c":[0.0,-240.0,10.0],"s":[600.0,20.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Bottom_Back","k":"box","m":"alu","g":"static","c":[0.0,240.0,10.0],"s":[600.0,20.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Bottom_Left","k":"box","m":"alu","g":"static","c":[-290.0,0.0,10.0],"s":[20.0,500.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Bottom_Right","k":"box","m":"alu","g":"static","c":[290.0,0.0,10.0],"s":[20.0,500.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"PC_Panel_Back_t4","k":"box","m":"panel","g":"static","c":[0.0,240.0,230.0],"s":[560.0,4.0,420.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"PC_Panel_Left_t4","k":"box","m":"panel","g":"static","c":[-290.0,0.0,230.0],"s":[4.0,460.0,420.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"PC_Panel_Right_t4","k":"box","m":"panel","g":"static","c":[290.0,0.0,230.0],"s":[4.0,460.0,420.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"PC_Door_Front_t4","k":"box","m":"panel","g":"door","c":[0.0,-240.0,230.0],"s":[560.0,4.0,420.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Door_Handle","k":"box","m":"alu","g":"door","c":[240.0,-245.0,230.0],"s":[6.0,5.0,80.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"HEPA_FFU_Housing","k":"box","m":"white","g":"static","c":[0.0,0.0,485.0],"s":[600.0,500.0,50.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"FFU_Fan_Motor","k":"box","m":"white","g":"static","c":[0.0,0.0,530.0],"s":[200.0,150.0,40.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Ionizer_Bar","k":"box","m":"black","g":"static","c":[0.0,-215.0,430.0],"s":[540.0,12.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Signal_Tower_Pole","k":"cyl","m":"alu","g":"static","b":[270.0,-215.0,510.0],"a":[0.0,0.0,1.0],"r":6,"h":20},{"n":"Signal_Tower_Green","k":"cyl","m":"green","g":"static","b":[270.0,-215.0,530.0],"a":[0.0,0.0,1.0],"r":9,"h":15},{"n":"Signal_Tower_Yellow","k":"cyl","m":"yellow","g":"static","b":[270.0,-215.0,545.0],"a":[0.0,0.0,1.0],"r":9,"h":15},{"n":"Signal_Tower_Red","k":"cyl","m":"red","g":"static","b":[270.0,-215.0,560.0],"a":[0.0,0.0,1.0],"r":9,"h":15},{"n":"Die_Tray_Holder","k":"box","m":"alud","g":"static","c":[-195.0,-150.0,4.0],"s":[90.0,70.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Edge_Support_Tray_2in","k":"box","m":"tray","g":"static","c":[-195.0,-150.0,11.0],"s":[51.0,51.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Spare_Die_1","k":"box","m":"silicon","g":"static","c":[-207.0,-162.0,14.375],"s":[20.0,20.0,0.75],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Spare_Die_2","k":"box","m":"silicon","g":"static","c":[-207.0,-138.0,14.375],"s":[20.0,20.0,0.75],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Spare_Die_3","k":"box","m":"silicon","g":"static","c":[-183.0,-138.0,14.375],"s":[20.0,20.0,0.75],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_Base","k":"box","m":"alud","g":"static","c":[-115.0,-150.0,4.0],"s":[60.0,50.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_UpCamera","k":"box","m":"black","g":"static","c":[-115.0,-150.0,23.0],"s":[24.0,24.0,30.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_UpLens","k":"cyl","m":"lens","g":"static","b":[-115.0,-150.0,38.0],"a":[0.0,0.0,1.0],"r":8,"h":10},{"n":"DarkField_Laser_Post_L","k":"box","m":"alu","g":"static","c":[-147.0,-150.0,30.0],"s":[6.0,6.0,52.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_Laser_L","k":"box","m":"black","g":"static","c":[-143.0,-150.0,57.0],"s":[20.0,8.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_Laser_Post_R","k":"box","m":"alu","g":"static","c":[-83.0,-150.0,30.0],"s":[6.0,6.0,52.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_Laser_R","k":"box","m":"black","g":"static","c":[-87.0,-150.0,57.0],"s":[20.0,8.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Nozzle_Base","k":"box","m":"alud","g":"static","c":[-35.0,-150.0,5.0],"s":[50.0,50.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Nozzle_Body","k":"cyl","m":"white","g":"static","b":[-35.0,-150.0,10.0],"a":[0.0,0.0,1.0],"r":15,"h":45},{"n":"Plasma_Nozzle_Tip","k":"cyl","m":"copper","g":"static","b":[-35.0,-150.0,55.0],"a":[0.0,0.0,1.0],"r":8,"h":7},{"n":"Plasma_HV_Generator","k":"box","m":"white","g":"static","c":[-150.0,200.0,20.0],"s":[60.0,40.0,40.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Rinse_Cup_Base","k":"cyl","m":"white","g":"static","b":[45.0,-150.0,0.0],"a":[0.0,0.0,1.0],"r":39,"h":8},{"n":"Rinse_Cup_Wall","k":"tube","m":"plastic","g":"static","b":[45.0,-150.0,8.0],"a":[0.0,0.0,1.0],"ro":36,"ri":33,"h":40},{"n":"DI_Up_Nozzle","k":"cyl","m":"steel","g":"static","b":[45.0,-150.0,8.0],"a":[0.0,0.0,1.0],"r":2.5,"h":22},{"n":"N2_Air_Knife","k":"box","m":"black","g":"static","c":[45.0,-128.0,44.0],"s":[50.0,6.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Goniometer_Rail","k":"box","m":"alud","g":"static","c":[130.0,-150.0,3.5],"s":[110.0,22.0,7.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Goniometer_Dispenser","k":"box","m":"alu","g":"static","c":[130.0,-150.0,17.0],"s":[16.0,16.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Goniometer_Needle","k":"cyl","m":"steel","g":"static","b":[130.0,-150.0,27.0],"a":[0.0,0.0,1.0],"r":1.0,"h":8},{"n":"Goniometer_Backlight","k":"box","m":"white","g":"static","c":[82.0,-150.0,22.0],"s":[5.0,24.0,30.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Goniometer_Camera","k":"box","m":"black","g":"static","c":[182.0,-150.0,30.0],"s":[22.0,16.0,16.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Goniometer_Lens","k":"cyl","m":"lens","g":"static","b":[171.0,-150.0,30.0],"a":[-1.0,0.0,0.0],"r":5,"h":12},{"n":"Y_Linear_Guide_L","k":"box","m":"steel","g":"static","c":[-262.0,0.0,5.0],"s":[15.0,460.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Y_Linear_Motor_Track_L","k":"box","m":"black","g":"static","c":[-240.0,0.0,7.0],"s":[10.0,440.0,14.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gantry_Carriage_L","k":"box","m":"alud","g":"gantry","c":[-262.0,156.5,16.0],"s":[30.0,50.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gantry_Pillar_L","k":"box","m":"alu","g":"gantry","c":[-262.0,156.5,166.0],"s":[40.0,60.0,288.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Y_Linear_Guide_R","k":"box","m":"steel","g":"static","c":[262.0,0.0,5.0],"s":[15.0,460.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Y_Linear_Motor_Track_R","k":"box","m":"black","g":"static","c":[240.0,0.0,7.0],"s":[10.0,440.0,14.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gantry_Carriage_R","k":"box","m":"alud","g":"gantry","c":[262.0,156.5,16.0],"s":[30.0,50.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gantry_Pillar_R","k":"box","m":"alu","g":"gantry","c":[262.0,156.5,166.0],"s":[40.0,60.0,288.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gantry_Beam","k":"box","m":"alu","g":"gantry","c":[0.0,156.5,340.0],"s":[560.0,50.0,60.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"X_Linear_Guide","k":"box","m":"steel","g":"gantry","c":[0.0,128.5,352.0],"s":[520.0,6.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"X_Linear_Motor_Track","k":"box","m":"black","g":"gantry","c":[0.0,128.5,328.0],"s":[500.0,6.0,16.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"X_Carriage_Plate","k":"box","m":"alud","g":"carriage","c":[0.0,120.5,340.0],"s":[110.0,10.0,120.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Z_Axis_Body","k":"box","m":"black","g":"carriage","c":[0.0,107.5,300.0],"s":[50.0,16.0,200.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Z_Slide_Plate","k":"box","m":"alud","g":"head","c":[0.0,95.5,280.0],"s":[44.0,8.0,120.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"BondHead_Top_Plate","k":"box","m":"alu","g":"head","c":[0.0,70.0,281.25],"s":[43.0,43.0,5.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"BondHead_VCM","k":"cyl","m":"black","g":"head","b":[0.0,70.0,242.75],"a":[0.0,0.0,1.0],"r":18,"h":36},{"n":"BondHead_VCM_Coil","k":"cyl","m":"copper","g":"head","b":[0.0,70.0,258.0],"a":[0.0,0.0,1.0],"r":18.5,"h":5},{"n":"BondHead_LoadCell_20N","k":"cyl","m":"blue","g":"head","b":[0.0,70.0,231.75],"a":[0.0,0.0,1.0],"r":12,"h":11},{"n":"BondHead_Gimbal","k":"cyl","m":"steel","g":"head","b":[0.0,70.0,219.75],"a":[0.0,0.0,1.0],"r":7.5,"h":12},{"n":"BondHead_Shank","k":"cyl","m":"steel","g":"head","b":[0.0,70.0,186.75],"a":[0.0,0.0,1.0],"r":4.5,"h":33},{"n":"BondHead_Die_Bowing_Chuck","k":"box","m":"black","g":"head","c":[0.0,70.0,183.75],"s":[22.0,22.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Cable_Chain_Y","k":"box","m":"black","g":"static","c":[-200.0,40.0,427.5],"s":[40.0,300.0,15.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_Y_Guide_L","k":"box","m":"steel","g":"static","c":[-69.0,70.0,3.5],"s":[10.0,224.0,7.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_Y_Guide_R","k":"box","m":"steel","g":"static","c":[69.0,70.0,3.5],"s":[10.0,224.0,7.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_Y_Carriage","k":"box","m":"alu","g":"static","c":[0.0,70.0,12.0],"s":[206.0,172.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_X_Guide_F","k":"box","m":"steel","g":"static","c":[0.0,10.0,19.5],"s":[198.0,9.0,5.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_X_Guide_B","k":"box","m":"steel","g":"static","c":[0.0,130.0,19.5],"s":[198.0,9.0,5.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_X_Carriage","k":"box","m":"alu","g":"static","c":[0.0,70.0,26.5],"s":[172.0,155.0,9.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Theta_Rotary_Stage","k":"cyl","m":"black","g":"static","b":[0.0,70.0,31.0],"a":[0.0,0.0,1.0],"r":67,"h":11},{"n":"Piezo_Flexure_Stage","k":"box","m":"piezo","g":"fine","c":[0.0,70.0,45.5],"s":[129.0,129.0,7.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Vacuum_Chuck_Ceramic","k":"cyl","m":"ceramic","g":"fine","b":[0.0,70.0,49.0],"a":[0.0,0.0,1.0],"r":47,"h":7},{"n":"Probe_Column","k":"box","m":"alu","g":"static","c":[-200.0,110.0,73.0],"s":[22.0,26.0,146.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Rail_Arm","k":"box","m":"alu","g":"static","c":[-200.0,90.0,132.5],"s":[12.0,40.0,7.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Rail","k":"box","m":"steel","g":"static","c":[-174.0,70.0,132.5],"s":[132.0,10.0,7.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Hanger","k":"box","m":"alud","g":"probe","c":[-230.0,70.0,124.0],"s":[12.0,12.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Body","k":"box","m":"white","g":"probe","c":[-170.0,70.0,112.0],"s":[138.0,22.0,14.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Optics","k":"box","m":"black","g":"probe","c":[-112.0,70.0,112.0],"s":[31.0,26.0,17.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Lens_Up","k":"cyl","m":"lens","g":"probe","b":[-112.0,70.0,120.5],"a":[0.0,0.0,1.0],"r":6,"h":7},{"n":"Probe_Lens_Down","k":"cyl","m":"lens","g":"probe","b":[-112.0,70.0,103.5],"a":[0.0,0.0,-1.0],"r":6,"h":7},{"n":"IR_Camera_Arm_X","k":"box","m":"alu","g":"carriage","c":[-67.0,120.5,290.0],"s":[40.0,10.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"IR_Camera_Arm_Y","k":"box","m":"alu","g":"carriage","c":[-80.0,95.0,290.0],"s":[12.0,50.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"IR_Camera_Body","k":"box","m":"black","g":"carriage","c":[-80.0,70.0,262.5],"s":[30.0,30.0,45.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"IR_Camera_Band","k":"box","m":"irband","g":"carriage","c":[-80.0,70.0,275.0],"s":[31.0,31.0,5.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"IR_Lens","k":"cyl","m":"black","g":"carriage","b":[-80.0,70.0,220.0],"a":[0.0,0.0,1.0],"r":9,"h":20},{"n":"IR_Window_1300nm","k":"cyl","m":"irlens","g":"carriage","b":[-80.0,70.0,218.0],"a":[0.0,0.0,1.0],"r":8,"h":2},{"n":"HMI_Arm","k":"box","m":"alu","g":"static","c":[315.0,-247.0,180.0],"s":[55.0,5.0,5.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"HMI_Touch_Panel_7in","k":"box","m":"black","g":"static","c":[355.0,-262.0,180.0],"s":[105.0,8.0,69.0],"R":[[0.906,-0.423,0.0],[0.423,0.906,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Chamber_Base","k":"box","m":"white","g":"static","c":[175.0,60.0,20.0],"s":[126.0,120.0,40.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Hot_Plate","k":"cyl","m":"ceramic","g":"static","b":[175.0,60.0,40.0],"a":[0.0,0.0,1.0],"r":47,"h":4},{"n":"Anneal_Lid_Window","k":"box","m":"glass","g":"lid","c":[175.0,60.0,66.0],"s":[110.0,110.0,4.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Wall_F","k":"box","m":"alu","g":"lid","c":[175.0,7.0,54.0],"s":[110.0,4.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Wall_B","k":"box","m":"alu","g":"lid","c":[175.0,113.0,54.0],"s":[110.0,4.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Wall_L","k":"box","m":"alu","g":"lid","c":[122.0,60.0,54.0],"s":[4.0,102.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Wall_R","k":"box","m":"alu","g":"lid","c":[228.0,60.0,54.0],"s":[4.0,102.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Rail_L","k":"box","m":"steel","g":"static","c":[115.0,120.0,48.0],"s":[6.0,230.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Rail_Post_L","k":"box","m":"alud","g":"static","c":[115.0,220.0,22.0],"s":[6.0,6.0,44.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Slider_L","k":"box","m":"alud","g":"lid","c":[115.0,60.0,57.0],"s":[8.0,20.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Rail_R","k":"box","m":"steel","g":"static","c":[235.0,120.0,48.0],"s":[6.0,230.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Rail_Post_R","k":"box","m":"alud","g":"static","c":[235.0,220.0,22.0],"s":[6.0,6.0,44.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Slider_R","k":"box","m":"alud","g":"lid","c":[235.0,60.0,57.0],"s":[8.0,20.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gripper_Arm_X","k":"box","m":"alu","g":"carriage","c":[67.0,120.5,290.0],"s":[40.0,10.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gripper_Arm_Y","k":"box","m":"alu","g":"carriage","c":[80.0,95.0,290.0],"s":[12.0,50.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gripper_Z_Cylinder","k":"box","m":"black","g":"carriage","c":[80.0,70.0,255.0],"s":[24.0,24.0,70.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gripper_Rod","k":"cyl","m":"steel","g":"gripper","b":[80.0,70.0,137.0],"a":[0.0,0.0,1.0],"r":5,"h":143},{"n":"Gripper_Crossbar","k":"box","m":"alud","g":"gripper","c":[80.0,70.0,134.0],"s":[100.0,8.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gripper_Ring","k":"tube","m":"alu","g":"gripper","b":[80.0,70.0,125.0],"a":[0.0,0.0,1.0],"ro":55,"ri":49,"h":6},{"n":"Gripper_Finger_1","k":"box","m":"black","g":"gripper","c":[80.0,122.0,122.0],"s":[4.0,4.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gripper_Finger_2","k":"box","m":"black","g":"gripper","c":[34.967,44.0,122.0],"s":[4.0,4.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gripper_Finger_3","k":"box","m":"black","g":"gripper","c":[125.033,44.0,122.0],"s":[4.0,4.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Test_Die_20x20_FaceDown","k":"box","m":"silicon","g":"die","c":[-183.0,-162.0,14.375],"s":[20.0,20.0,0.75],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Substrate_Wafer_100mm","k":"cyl","m":"silicon","g":"wafer","b":[0.0,70.0,56.0],"a":[0.0,0.0,1.0],"r":50,"h":0.525},{"n":"Bonded_Die_1","k":"box","m":"silicon","g":"wafer","c":[-24.0,70.0,56.9],"s":[20.0,20.0,0.75],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Bonded_Die_2","k":"box","m":"silicon","g":"wafer","c":[24.0,70.0,56.9],"s":[20.0,20.0,0.75],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]}],"mat":{"alu":["c6ccd4","metal"],"alud":["6c7480","metal"],"steel":["e2e6ea","metal"],"black":["1e232b","plastic"],"granite":["2f3339","plastic"],"blue":["2a64c8","metal"],"ceramic":["f0eee8","plastic"],"white":["f2f4f7","plastic"],"copper":["c77b44","metal"],"rubber":["22252a","plastic"],"silicon":["4a5670","plastic"],"piezo":["2f4f8f","metal"],"panel":["d2eaff","glass"],"glass":["dff0ff","glass"],"plastic":["e9edf2","plastic"],"lens":["10151c","plastic"],"irlens":["2a0808","plastic"],"irband":["8a1c1c","plastic"],"tray":["2b3038","plastic"],"green":["1d8f4a","plastic"],"yellow":["9c7a12","plastic"],"red":["7a1d1d","plastic"],"violet":["5a48c8","metal"],"orange":["c9772e","plastic"]},"k":{"IRX":-80.0,"LID":115.0,"GRX":80.0,"GS":65.0,"GO":77.0,"GF":119.0,"DIE":20.0,"TD":0.75,"HOME":[0.0,70.0,180.0],"YG0":156.5,"PRX":-170.0,"COUPON_TOP":56.525,"ST":{"tray":[-183.0,-162.0,14.0],"particle":[-115,-150,60.0],"plasma":[-35,-150,66.0],"rinse":[45,-150,58.0],"gonio":[130,-150,37.0],"stage":[0,70,56.525],"anneal":[175,60,44.0]}}};
+/* ---------- v2 scene: built from the shared CAD part list (mm, Z up, front -Y) ---------- */
+const S = 0.01;
+const C3 = (x, y, z) => new THREE.Vector3(x * S, z * S, -y * S);
+const D3 = (x, y, z) => new THREE.Vector3(x, z, -y);
+const K = HB.k;   // key coordinates from the CAD script
+
+const matCache = {};
+function matFor(key, name) {
+  const [hex, fin] = HB.mat[key];
+  if (key === 'granite') return M.granite;
+  if (key === 'panel') return M.panel;
+  if (key === 'glass') return M.glass;
+  if (name.startsWith('Probe_Lens')) return M.lens;
+  if (name === 'DarkField_UpLens') return dfLensMat;
+  if (name === 'IR_Window_1300nm') return M.irLens;
+  if (name === 'Anneal_Hot_Plate') return hotMat;
+  if (name === 'Signal_Tower_Green') return towerGMat;
+  if (name === 'Signal_Tower_Yellow') return towerYMat;
+  if (name === 'Signal_Tower_Red') return towerRMat;
+  const k = key + fin;
+  if (!matCache[k]) {
+    matCache[k] = new THREE.MeshStandardMaterial({ color: new THREE.Color('#' + hex),
+      metalness: fin === 'metal' ? 0.72 : 0.08, roughness: fin === 'metal' ? 0.3 : 0.45 });
+  }
+  return matCache[k];
+}
+const dfLensMat = new THREE.MeshStandardMaterial({ color: 0x10151c, metalness: .2, roughness: .1, emissive: 0x2ad1ff, emissiveIntensity: 0 });
+const hotMat = new THREE.MeshStandardMaterial({ color: 0xf0eee8, roughness: .5, emissive: 0xff6a1a, emissiveIntensity: 0 });
+const towerGMat = new THREE.MeshStandardMaterial({ color: 0x1d8f4a, emissive: 0x2bff7a, emissiveIntensity: .9 });
+const towerYMat = new THREE.MeshStandardMaterial({ color: 0x9c7a12, emissive: 0xffc21a, emissiveIntensity: 0 });
+const towerRMat = new THREE.MeshStandardMaterial({ color: 0x8f1d1d, emissive: 0xff2b2b, emissiveIntensity: 0 });
+
+const gantryG = new THREE.Group(), carriageG = new THREE.Group(), headG = new THREE.Group();
+const probeG = new THREE.Group(), fineG = new THREE.Group(), lidG = new THREE.Group(), door = new THREE.Group();
+const gripperG = new THREE.Group(), waferG = new THREE.Group();
+scene.add(gantryG); gantryG.add(carriageG); carriageG.add(headG); carriageG.add(gripperG); scene.add(probeG, fineG, lidG, door, waferG);
+const GROUP = { gantry: gantryG, carriage: carriageG, head: headG, gripper: gripperG, wafer: waferG, probe: probeG, fine: fineG, lid: lidG, door: door, static: scene };
+const PT = [[1, 0, 0], [0, 0, 1], [0, -1, 0]];  // cad -> three axes
+
+function addPart(p) {
+  if (p.g === 'die') return;
+  const mat = matFor(p.m, p.n), parent = GROUP[p.g] || scene;
+  let mesh;
+  if (p.k === 'box') {
+    mesh = new THREE.Mesh(new THREE.BoxGeometry(p.s[0] * S, p.s[1] * S, p.s[2] * S), mat);
+    const R = p.R, Mx = [0, 1, 2].map(i => [0, 1, 2].map(j => PT[i][0] * R[0][j] + PT[i][1] * R[1][j] + PT[i][2] * R[2][j]));
+    const c = C3(p.c[0], p.c[1], p.c[2]);
+    mesh.matrixAutoUpdate = false;
+    mesh.matrix.set(Mx[0][0], Mx[0][1], Mx[0][2], c.x, Mx[1][0], Mx[1][1], Mx[1][2], c.y, Mx[2][0], Mx[2][1], Mx[2][2], c.z, 0, 0, 0, 1);
+  } else if (p.k === 'cyl') {
+    mesh = new THREE.Mesh(new THREE.CylinderGeometry(p.r * S, p.r * S, p.h * S, 40), mat);
+    const a = D3(p.a[0], p.a[1], p.a[2]).normalize();
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), a);
+    mesh.position.copy(C3(p.b[0], p.b[1], p.b[2])).addScaledVector(a, p.h * S / 2);
+  } else {
+    const sh = new THREE.Shape(); sh.absarc(0, 0, p.ro * S, 0, Math.PI * 2, false);
+    const hole = new THREE.Path(); hole.absarc(0, 0, p.ri * S, 0, Math.PI * 2, true); sh.holes.push(hole);
+    mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: p.h * S, bevelEnabled: false, curveSegments: 48 }), mat);
+    const a = D3(p.a[0], p.a[1], p.a[2]).normalize();
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), a);
+    mesh.position.copy(C3(p.b[0], p.b[1], p.b[2]));
+  }
+  if (p.m !== 'panel' && p.m !== 'glass') { mesh.castShadow = true; mesh.receiveShadow = true; }
+  parent.add(mesh);
+}
+HB.parts.forEach(addPart);
+
+// bench under the machine + name plate
+box(16, .3, 10, M.table, 0.6, -0.95, 0);
+const plateTex = canvasTex(1024, 128, (g, w, h) => { g.fillStyle = "#1d222a"; g.fillRect(0, 0, w, h); g.fillStyle = "#e6edf6"; g.font = "700 54px 'IBM Plex Sans KR',sans-serif"; g.textBaseline = "middle"; g.fillText("HB-EDU v2", 40, h / 2); g.fillStyle = "#a28cff"; g.font = "500 32px 'IBM Plex Sans KR',sans-serif"; g.fillText("Head-carried hybrid bonding", 360, h / 2 + 2); });
+mesh(new THREE.PlaneGeometry(2.4, .3), new THREE.MeshBasicMaterial({ map: plateTex, toneMapped: false }), -1.4, -.25, 2.505, null, true);
+
+// work pieces (dynamic)
+const siMat = new THREE.MeshStandardMaterial({ color: 0x5b6a8a, metalness: .7, roughness: .18 });
+const dieM = new THREE.Mesh(new THREE.BoxGeometry(K.DIE * S, K.TD * S, K.DIE * S), siMat); dieM.castShadow = true; scene.add(dieM);
+
+// airflow
+const AIR = 240, airPos = new Float32Array(AIR * 3);
+for (let i = 0; i < AIR; i++) { airPos[i * 3] = (Math.random() - .5) * 5.6; airPos[i * 3 + 1] = Math.random() * 4.5; airPos[i * 3 + 2] = (Math.random() - .5) * 4.4; }
+const airGeo = new THREE.BufferGeometry(); airGeo.setAttribute("position", new THREE.BufferAttribute(airPos, 3));
+const air = new THREE.Points(airGeo, new THREE.PointsMaterial({ color: 0x8fd2ff, size: .04, transparent: true, opacity: .55, depthWrite: false }));
+scene.add(air);
+
+// effects
+const ST = K.ST;
+function beamBetween(a, b, r, mat) {
+  const len = a.distanceTo(b), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat);
+  m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+  scene.add(m); return m;
+}
+const laserMat = glowMat(0xff3b3b, .95);
+const lasers = [-1, 1].map(s => beamBetween(C3(ST.particle[0] + 18 * s, ST.particle[1], 58.2), C3(ST.particle[0] + 2 * s, ST.particle[1], 59.6), .0035, laserMat));
+const spkPos = new Float32Array(6 * 3); [[-4, 3], [5, -6], [2, 6], [-7, -2], [6, 2], [0, -3]].forEach(([x, z], i) => { spkPos[i * 3] = x * S; spkPos[i * 3 + 1] = -K.TD * S / 2 - .001; spkPos[i * 3 + 2] = z * S; });
+const spkGeo = new THREE.BufferGeometry(); spkGeo.setAttribute("position", new THREE.BufferAttribute(spkPos, 3));
+const sparkles = new THREE.Points(spkGeo, new THREE.PointsMaterial({ color: 0xff7070, size: .035, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+dieM.add(sparkles);
+const plume = mesh(new THREE.CylinderGeometry(.11, .07, .05, 32, 1, true), glowMat(0xb08cff, .0), 0, 0, 0, null, true);
+plume.position.copy(C3(ST.plasma[0], ST.plasma[1], 64));
+const plasmaLight = new THREE.PointLight(0x9b6bff, 0, 1.2); plasmaLight.position.copy(C3(ST.plasma[0], ST.plasma[1], 70)); scene.add(plasmaLight);
+const stream = beamBetween(C3(ST.rinse[0], ST.rinse[1], 30), C3(ST.rinse[0], ST.rinse[1], 58), .012, new THREE.MeshBasicMaterial({ color: 0x7cc6ff, transparent: true, opacity: .7, depthWrite: false }));
+const knife = mesh(new THREE.PlaneGeometry(.5, .16), new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: .35, side: THREE.DoubleSide, depthWrite: false }), 0, 0, 0, null, true);
+knife.position.copy(C3(ST.rinse[0], ST.rinse[1] + 12, 52)); knife.rotation.x = -0.9;
+const droplet = mesh(new THREE.SphereGeometry(.03, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xa9dbff, transparent: true, opacity: .8, roughness: .03 }), 0, 0, 0, null, true);
+droplet.position.copy(C3(ST.gonio[0], ST.gonio[1], ST.gonio[2]));
+const irCone = new THREE.Mesh(new THREE.ConeGeometry(.24, (218 - K.COUPON_TOP) * S, 32, 1, true), glowMat(0xff3030, 0));
+irCone.position.copy(C3(K.IRX, K.HOME[1], (218 + K.COUPON_TOP) / 2)); carriageG.add(irCone);
+const ovenLight = new THREE.PointLight(0xff8a2a, 0, 1.5); ovenLight.position.copy(C3(ST.anneal[0], ST.anneal[1], 60)); scene.add(ovenLight);
+
+// HMI screen texture on the rotated panel
+const hmiC = document.createElement("canvas"); hmiC.width = 640; hmiC.height = 400;
+const hctx = hmiC.getContext("2d"); const hmiTex = new THREE.CanvasTexture(hmiC); hmiTex.encoding = THREE.sRGBEncoding;
+const hmiScreen = mesh(new THREE.PlaneGeometry(1.0, .62), new THREE.MeshBasicMaterial({ map: hmiTex, toneMapped: false }), 0, 0, 0, null, true);
+hmiScreen.position.copy(C3(355 + 4.3 * Math.sin(25 * Math.PI / 180), -262 - 4.3 * Math.cos(25 * Math.PI / 180), 180));
+hmiScreen.rotation.y = 25 * Math.PI / 180;
+
+const headAnchor = new THREE.Object3D(); headAnchor.position.copy(C3(0, K.HOME[1], K.HOME[2] + 115)); headG.add(headAnchor);
+const probeAnchor = new THREE.Object3D(); probeAnchor.position.copy(C3(K.PRX + 20, 70, 135)); probeG.add(probeAnchor);
+const gripperAnchor = new THREE.Object3D(); gripperAnchor.position.copy(C3(K.GRX, K.HOME[1], 150)); gripperG.add(gripperAnchor);
+const irAnchor = new THREE.Object3D(); irAnchor.position.copy(C3(K.IRX, K.HOME[1], 300)); carriageG.add(irAnchor);
+const gantryAnchor = new THREE.Object3D(); gantryAnchor.position.copy(C3(-200, K.YG0, 375)); gantryG.add(gantryAnchor);
+
+/* ---------- content ---------- */
+const STEPS = [
+ {n: "다이 픽업", d: "본드 헤드가 트레이 위로 이동해 내려간 뒤, 접합면이 아래로 놓인 다이의 뒷면을 진공으로 잡습니다. 이 순간부터 어닐링 챔버에 내려놓을 때까지 다이는 한 번도 헤드에서 떨어지지 않고 접합면도 아무것에도 닿지 않습니다.", v: ["픽업 진공도", "Q-time 시작"], f: ST.tray, r: 4.2,
+  h: ["XYZ 갠트리 → 트레이", "Pick vacuum −80 kPa", "Face-down, edge support"], cap: "CMP 직후 표면. 거칠기 0.5 nm 이하, Cu 패드는 수 nm 오목한 상태를 전제합니다."},
+ {n: "상향 다크필드 검사", d: "헤드가 다이를 아래로 향한 채 상향 카메라 위에 멈추면, 양옆의 저각 레이저가 접합면을 스치듯 비춥니다. 매끈한 면은 어둡고 파티클만 반짝여서 1 µm급 입자를 셀 수 있습니다.", v: ["검출 파티클 수", "레이저 입사각"], f: ST.particle, r: 3.6,
+  h: ["Up-looking camera", "Grazing laser 650 nm", "Particles ≥1 µm: 0"], cap: "저각 조명에서 파티클만 빛을 흩뿌리는 원리. 접합 계면에서는 이 한 점이 넓은 비접합 영역을 만듭니다."},
+ {n: "대기압 플라즈마 활성화", d: "진공 챔버 대신 위로 향한 N₂ 대기압 플라즈마 노즐을 씁니다. 헤드가 다이를 노즐 4 mm 위에서 좌우로 스캔하므로, 다이를 내려놓지 않고도 접합면 전체를 고르게 활성화할 수 있습니다.", v: ["플라즈마 전력", "스캔 속도·횟수", "노즐 간격"], f: ST.plasma, r: 3.6,
+  h: ["N₂ atmospheric plasma", "Gap 4 mm, 3 passes", "Q-time start"], cap: "이온 충격으로 표면 결합이 끊기며 반응성 높은 자리가 생깁니다."},
+ {n: "DI 수화와 N₂ 건조", d: "헤드가 다이를 린스 컵 위로 옮기면 아래에서 DI water를 뿜어 접합면을 –OH로 덮고, 이어서 N₂ 에어나이프로 물기를 날립니다. 물은 컵으로 떨어져 배수되므로 헤드와 다른 스테이션이 젖지 않습니다.", v: ["린스 시간", "N₂ 유량"], f: ST.rinse, r: 3.6,
+  h: ["DI 18 MΩ·cm up-spray", "N₂ air knife dry", "Q-time 04:20"], cap: "수산기(–OH)로 종단된 친수성 표면. 두 표면이 닿는 순간 수소 결합이 형성됩니다."},
+ {n: "접촉각 측정", d: "아래의 미량 디스펜서가 접합면에 물방울을 붙이면 측면 카메라가 접촉각을 잽니다. 측정한 면은 오염되므로 실제 공정에서는 같은 조건으로 처리한 모니터 다이로 측정하고, 접합할 다이는 이 단계를 건너뜁니다.", v: ["접촉각(°)", "활성화 후 경과 시간"], f: ST.gonio, r: 3.4,
+  h: ["Monitor die", "Contact angle 62° → 4°", "Q-time 06:05"], cap: "부피가 같아도 친수성이 커지면 물방울이 얇게 퍼지며 접촉각이 작아집니다."},
+ {n: "듀얼 비전 정렬", d: "갠트리가 다이를 100 mm 기판 웨이퍼의 접합 위치 위 140 mm 높이로 옮기면 왼쪽에서 듀얼 비전 프로브가 사이로 들어가 두 마크를 동시에 찍습니다. 프로브 레일은 헤드가 내려오는 길을 막지 않도록 왼쪽에만 있습니다. 갠트리는 수 µm까지, 남은 오차는 웨이퍼 아래 피에조 스테이지가 0.5 µm 이하로 보정합니다.", v: ["Δx, Δy, Δθ", "정렬 반복 횟수"], f: [0, 70, 120], r: 4.2,
+  h: ["Gantry coarse: ±5 µm", "Piezo fine: Δ 0.28 µm", "Δθ 1 µrad"], cap: "상부 다이와 하부 기판 패드의 위치 오차가 피에조 미세 보정으로 수렴하는 모습."},
+ {n: "센터 개시 본딩", d: "프로브가 빠지면 헤드의 Z축이 내려와 VCM 힘 제어로 바뀝니다. 보잉 척이 다이 중앙을 먼저 닿게 하고 핀을 거두면 본드 웨이브가 바깥으로 퍼집니다. 접합 후 다이 진공을 끄고 헤드만 올라갑니다.", v: ["접촉 하중(N)", "보잉량(µm)", "핀 후퇴 속도"], f: [0, 70, 80], r: 3.4,
+  h: ["Contact force 2.0 N", "Bow 15 µm, center-first", "Stage 23 °C (상온)"], cap: "과장된 단면도. 중앙 접촉 후 접합 영역이 바깥으로 퍼지며, Cu 패드 사이에는 아직 미세한 틈이 남아 있습니다."},
+ {n: "IR 투과 검사", d: "IR 카메라는 X 캐리지에서 헤드 왼쪽 80 mm에 달려 있습니다. 갠트리가 오른쪽으로 80 mm만 움직이면 카메라가 접합된 스택 바로 위에 오고, 실리콘을 투과해 보이드와 오버레이를 잽니다.", v: ["보이드 면적(%)", "오버레이 오차(µm)"], f: [0, 70, 110], r: 4.0,
+  h: ["IR 1300 nm on X carriage", "Void area 0.4 %", "Overlay 0.31 µm"], cap: "IR 투과 영상 예시. 밝은 동심 무늬가 보이드, 오른쪽 아래가 버니어 오버레이 마크입니다."},
+ {n: "웨이퍼 이송과 어닐링", d: "D2W에서는 한 웨이퍼에 다이를 여러 개 접합한 뒤 웨이퍼째 어닐링합니다. 헤드 오른쪽 80 mm의 웨이퍼 그리퍼가 내려가 손가락 3개로 웨이퍼 가장자리 아래를 받쳐 들어 올리고, 덮개가 뒤로 미끄러져 열린 챔버의 핫플레이트에 내려놓습니다. 덮개가 닫히면 N₂ 분위기에서 가열합니다.", v: ["어닐 온도·시간", "이송 가속도", "접합 에너지(J/m²)"], f: ST.anneal, r: 4.6,
+  h: ["Wafer edge gripper", "Anneal 300 °C, 1 h, N₂", "γ ≈ 2.1 J/m² (계산값)"], cap: "Cu의 열팽창이 SiO₂보다 커서, 가열하면 패드 사이 틈이 닫히며 Cu–Cu 접합이 완성됩니다."},
+].map(s => Object.assign(s, { f: [s.f[0] * S, (s.f[2] + 20) * S, -s.f[1] * S] }));
+const DUR = [5.0, 4.0, 5.6, 5.2, 4.6, 5.8, 5.8, 4.0, 9.5];
+const MODS = {
+ ffu: ["HEPA FFU 미니 인바이런먼트", "장비 내부만 국부적으로 ISO 5급 수준의 하강 층류로 유지합니다. 갠트리가 움직여도 위에서 아래로 흐르는 공기가 파티클을 바닥 쪽으로 밀어냅니다."],
+ ion: ["이오나이저 바", "정전기로 파티클이 접합면에 끌려 붙는 것을 막습니다."],
+ gantry: ["XYZ 갠트리", "좌우 Y 리니어 모터와 빔 위 X 리니어 모터로 헤드를 모든 스테이션에 옮깁니다. 반복 정밀도는 수 µm이고, 서브마이크론 정렬은 쿠폰 아래 피에조 스테이지가 맡습니다."],
+ head: ["본드 헤드", "Z축, VCM 힘 제어, 20 N 로드셀, 짐벌, 다이 보잉 척으로 구성됩니다. 처음 픽업부터 어닐링 챔버에 내려놓을 때까지 다이 뒷면을 진공으로 잡고 다닙니다."],
+ tray: ["엣지 지지 다이 트레이", "다이를 접합면이 아래로 향하게 가장자리만 받쳐 보관합니다. 헤드가 뒷면을 바로 집을 수 있고 접합면은 어디에도 닿지 않습니다."],
+ dark: ["상향 다크필드 검사", "위를 보는 카메라와 양옆의 저각 레이저로, 헤드에 매달린 다이의 접합면에서 파티클을 셉니다."],
+ plasma: ["대기압 플라즈마 노즐", "위로 향한 N₂ 대기압 플라즈마입니다. 진공 챔버가 없어 헤드가 다이를 든 채 노즐 위를 스캔할 수 있습니다."],
+ rinse: ["DI 린스·N₂ 건조 컵", "아래에서 DI water를 뿜어 수화하고 에어나이프로 말립니다. 물은 컵으로 떨어져 배수됩니다."],
+ gonio: ["접촉각 측정기", "아래에서 미량 물방울을 접합면에 붙여 측면에서 촬영합니다. 실제 공정에서는 같은 조건의 모니터 다이로 측정합니다."],
+ stage: ["정렬 스테이지", "XYθ 코스 스테이지 위의 피에조 스테이지가 100 mm 기판 웨이퍼를 잡고 서브마이크론 보정을 합니다. 진공 척은 웨이퍼보다 작아(Ø94) 가장자리 3 mm가 그리퍼용으로 떠 있습니다."],
+ probe: ["듀얼 비전 프로브", "다이와 웨이퍼 사이로 들어가 위아래 마크를 동시에 찍고 빠집니다."],
+ ir: ["IR 카메라 (X 캐리지 탑재)", "헤드 왼쪽 80 mm에 달려 갠트리가 옮겨 줍니다. 실리콘을 투과해 보이드와 오버레이를 잽니다."],
+ anneal: ["내장 어닐링 챔버", "100 mm 웨이퍼용 N₂ 퍼지 핫플레이트와 뒤로 미끄러지는 슬라이드 덮개입니다. 그리퍼가 웨이퍼를 바로 넣을 수 있도록 장비 안에 두었고, 정렬부로 열이 가지 않게 단열·수랭 외벽이 필요합니다."],
+ gripper: ["웨이퍼 엣지 그리퍼", "X 캐리지에서 헤드 오른쪽 80 mm에 달린 공압 Z축과 링입니다. 손가락 3개가 웨이퍼 가장자리 아래 2 mm를 받쳐, 다이가 붙은 윗면에는 닿지 않고 웨이퍼를 챔버로 옮깁니다."],
+ hmi: ["HMI 터치 패널", "단계별 레시피, Q-time 타이머, 갠트리 위치, 정렬 오차, 하중 곡선을 보여 줍니다."],
+ base: ["그라나이트 베이스와 제진", "화강암 베이스와 패시브 제진 마운트가 갠트리 가감속 진동과 열변형을 줄입니다."],
+};
+const LABELS = [
+ ["ffu", V(0, 5.62, 1.2)], ["ion", C3(-160, -215, 445)], ["gantry", gantryAnchor], ["head", headAnchor],
+ ["tray", C3(-195, -150, 30)], ["dark", C3(-115, -150, 80)], ["plasma", C3(-35, -150, 90)], ["rinse", C3(45, -150, 70)],
+ ["gonio", C3(130, -150, 60)], ["stage", C3(80, 20, 40)], ["probe", probeAnchor], ["ir", irAnchor],
+ ["anneal", C3(175, 60, 100)], ["gripper", gripperAnchor], ["hmi", C3(355, -262, 230)], ["base", C3(-280, -250, -15)],
+];
+
+/* ---------- UI ---------- */
+const stepsEl=$("steps");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="st";b.innerHTML="<b>"+(i+1)+"단계</b>"+s.n;b.onclick=()=>{goStep(i);};stepsEl.appendChild(b);});
+const labelsEl=$("labels");
+const labelEls=LABELS.map(([id])=>{const b=document.createElement("button");b.className="lb";b.textContent=MODS[id][0];b.onclick=()=>showMod(id);labelsEl.appendChild(b);return b;});
+let activeMod=null;
+function showMod(id){activeMod=id;$("modT").textContent=MODS[id][0];$("modP").textContent=MODS[id][1];$("mod").style.display="block";
+  labelEls.forEach((el,i)=>el.classList.toggle("on",LABELS[i][0]===id));
+  const p=$("panel");if(p.classList.contains("collapsed")){p.classList.remove("collapsed");$("collapse").textContent="▾";resize();}
+  $("mod").scrollIntoView({block:"nearest",behavior:"smooth"});}
+$("modX").onclick=()=>{$("mod").style.display="none";activeMod=null;labelEls.forEach(el=>el.classList.remove("on"));};
+
+let step=0,stepT=0,playing=true,follow=true;
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(reduced)playing=false;
+function updateUI(){
+  [...stepsEl.children].forEach((b,i)=>b.classList.toggle("on",i===step));
+  $("stTitle").textContent=(step+1)+". "+STEPS[step].n;
+  $("stDesc").textContent=STEPS[step].d;
+  $("stVars").innerHTML=STEPS[step].v.map(v=>"<span>"+v+"</span>").join("");
+  $("insetCap").textContent=STEPS[step].cap;
+  $("play").textContent=playing?"일시정지":"재생";
+  drawHMI(step);
+  if(rec)updateRec();
+}
+function goStep(i){step=(i+STEPS.length)%STEPS.length;stepT=0;updateUI();if(follow)setGoal(STEPS[step].f,STEPS[step].r);onEnterStep();}
+$("prev").onclick=()=>goStep(step-1);
+$("next").onclick=()=>goStep(step+1);
+$("play").onclick=()=>{playing=!playing;updateUI();updateSeq();};
+$("overview").onclick=()=>{$("tgFollow").checked=false;follow=false;setGoal([0,1.9,0],isNarrow()?19:12.5);};
+$("tgLabel").onchange=e=>{labelsEl.style.display=e.target.checked?"block":"none";};
+$("tgCover").onchange=e=>{door.visible=e.target.checked;};
+$("tgAir").onchange=e=>{air.visible=e.target.checked;};
+$("tgFollow").onchange=e=>{follow=e.target.checked;if(follow)setGoal(STEPS[step].f,STEPS[step].r);};
+$("collapse").onclick=()=>{const p=$("panel");p.classList.toggle("collapsed");$("collapse").textContent=p.classList.contains("collapsed")?"▴":"▾";resize();};
+
+let rec=false,recPhase="",recTimer=0;
+const recBar=$("recBar"),recTitle=$("recTitle");
+$("recProg").innerHTML=STEPS.map(()=>"<i></i>").join("");
+function updateRec(){
+  $("recN").textContent=(step+1)+" / "+STEPS.length+" 단계";
+  $("recT").textContent=STEPS[step].n;
+  $("recD").textContent=STEPS[step].d;
+  [...$("recProg").children].forEach((e,i)=>e.classList.toggle("on",i<=step));
+}
+function showCard(h,p){recTitle.querySelector("h2").textContent=h;recTitle.querySelector("p").textContent=p;recTitle.style.display="flex";recTitle.style.opacity="0";requestAnimationFrame(()=>requestAnimationFrame(()=>{recTitle.style.opacity="1";}));}
+function startRec(){
+  rec=true;document.body.classList.add("rec");labelsEl.style.display="none";
+  playing=true;follow=true;$("tgFollow").checked=true;$("tgCover").checked=true;door.visible=true;
+  showCard("HB-EDU 교육용 하이브리드 본더","Cu/SiO₂ 다이-투-웨이퍼 하이브리드 본딩 디지털 트윈 시연"); speak("HB-EDU 교육용 하이브리드 본더 디지털 트윈 시연을 시작합니다.", true);
+  recTitle.style.opacity="1";
+  recPhase="intro";recTimer=0;step=0;stepT=0;updateUI();
+  th=.62;ph=1.05;target.set(0,1.9,0);rad=isNarrow()?19:12.5;goalR=rad;goalActive=false;
+  if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{});}
+  resize();setTimeout(resize,80);
+}
+function stopRec(){
+  if(!rec)return;rec=false;recPhase="";document.body.classList.remove("rec");recTitle.style.display="none";
+  labelsEl.style.display=$("tgLabel").checked?"block":"none";
+  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+  resize();updateUI();
+}
+$("recBtn").onclick=startRec;
+$("recExit").onclick=stopRec;
+window.addEventListener("keydown",e=>{if(e.key==="Escape")stopRec();});
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&rec)stopRec();setTimeout(resize,80);});
+
+function drawHMI(s){
+  const g=hctx,W=640,H=400;
+  g.fillStyle="#0b1520";g.fillRect(0,0,W,H);
+  g.fillStyle="#1a2c44";g.fillRect(0,0,W,58);
+  g.textBaseline="alphabetic";g.textAlign="left";
+  g.fillStyle="#b9a8ff";g.font="700 28px 'IBM Plex Sans KR',sans-serif";g.fillText("HB-EDU",22,39);
+  g.textAlign="right";g.fillStyle="#d4e4f7";g.font="500 22px 'IBM Plex Sans KR',sans-serif";g.fillText("STEP "+(s+1)+" / "+STEPS.length,W-22,38);
+  g.textAlign="left";g.fillStyle="#ffffff";g.font="700 36px 'IBM Plex Sans KR',sans-serif";g.fillText(STEPS[s].n,22,112);
+  g.font="500 24px 'IBM Plex Sans KR',sans-serif";
+  STEPS[s].h.forEach((l,i)=>{g.fillStyle=i===STEPS[s].h.length-1?"#ffd08a":"#9fd3ff";g.fillText(l,24,168+i*46);});
+  const bw=(W-44)/STEPS.length;
+  for(let i=0;i<STEPS.length;i++){g.fillStyle=i<s?"#6a5cff":i===s?"#b9a8ff":"#22344a";g.fillRect(22+i*bw,H-40,bw-6,14);}
+  if(typeof FLT!=="undefined"&&FLT.cur){g.fillStyle=FT[FLT.cur].sev==="hold"?"#f2b632":"#c62828";g.fillRect(0,58,W,70);g.fillStyle=FT[FLT.cur].sev==="hold"?"#1b1300":"#fff";g.font="700 34px 'IBM Plex Sans KR',sans-serif";g.textAlign="left";g.fillText(FLT.cur+" "+FT[FLT.cur].t,22,106);}
+  hmiTex.needsUpdate=true;
+}
+
+/* ---------- inset cross-section ---------- */
+const inset=$("inset"),ictx=inset.getContext("2d");
+let IW=330,IH=150,C={};
+function readColors(){
+  const cs=getComputedStyle(document.documentElement);
+  const dark=cs.getPropertyValue("color-scheme").trim()==="dark";
+  C={ink:cs.getPropertyValue("--ink").trim(),muted:cs.getPropertyValue("--muted").trim(),plasma:cs.getPropertyValue("--plasma").trim(),
+    ir:cs.getPropertyValue("--ir").trim(),ox:dark?"#4a5d78":"#c7d4e4",si:dark?"#6e7889":"#8c96a5",cu:"#c8793f",cuHot:"#ff9c52",
+    water:dark?"rgba(120,190,255,.55)":"rgba(70,150,235,.42)",gap:dark?"rgba(0,0,0,.7)":"rgba(20,30,45,.75)"};
+}
+function sizeInset(){const r=inset.getBoundingClientRect();if(!r.width)return;const d=Math.min(window.devicePixelRatio||1,2);inset.width=Math.round(r.width*d);inset.height=Math.round(r.height*d);ictx.setTransform(d,0,0,d,0,0);IW=r.width;IH=r.height;}
+function drawInset(s,t,time){
+  const g=ictx,W=IW,H=IH,cx=W/2,L=Math.min(W*.42,150),PP=34;
+  g.clearRect(0,0,W,H);
+  g.font="500 11px 'IBM Plex Sans KR',sans-serif";g.textBaseline="top";g.textAlign="left";
+  const pads=[];for(let k=-4;k<=4;k++){const x=cx+k*PP;if(Math.abs(x-cx)<L-12)pads.push(x);}
+  const txt=(s0,x,y,col,al)=>{g.textAlign=al||"left";g.fillStyle=col||C.muted;g.fillText(s0,x,y);g.textAlign="left";};
+  function sub(sy,rec,cu){g.fillStyle=C.si;g.fillRect(cx-L,sy+12,2*L,14);g.fillStyle=C.ox;g.fillRect(cx-L,sy,2*L,12);g.fillStyle=cu||C.cu;pads.forEach(x=>g.fillRect(x-8,sy+rec,16,12-rec));}
+  function dieAt(yb,ox,rec,cu){
+    const N=48;
+    const band=(o1,o2,col)=>{g.beginPath();for(let i=0;i<=N;i++){const xl=cx-L+2*L*i/N;const y=yb(xl)-o1;i?g.lineTo(xl+ox,y):g.moveTo(xl+ox,y);}for(let i=N;i>=0;i--){const xl=cx-L+2*L*i/N;g.lineTo(xl+ox,yb(xl)-o2);}g.closePath();g.fillStyle=col;g.fill();};
+    band(26,12,C.si);band(12,0,C.ox);
+    g.fillStyle=cu||C.cu;pads.forEach(px=>{const y=yb(px);g.fillRect(px+ox-8,y-12,16,12-rec);});
+  }
+  if(s<=4){
+    const sy=H*.62;sub(sy,1.5);
+    if(s===0){txt("CMP 표면 (Ra < 0.5 nm)",12,10,C.ink);txt("Cu 패드: 수 nm dishing",12,26);}
+    if(s===1){
+      const px=cx+38,on=t>.8;
+      g.fillStyle=C.muted;g.beginPath();g.arc(px,sy-5,5,0,6.283);g.fill();
+      if(on){g.strokeStyle=C.ir;g.lineWidth=1.6;g.beginPath();g.moveTo(8,sy-26);g.lineTo(px-4,sy-6);g.stroke();
+        const a=.5+.5*Math.sin(time*12);g.globalAlpha=.4+.6*a;for(let i=0;i<7;i++){const ang=-Math.PI*(.15+.7*i/6);g.beginPath();g.moveTo(px,sy-6);g.lineTo(px+Math.cos(ang)*26,sy-6+Math.sin(ang)*26);g.stroke();}g.globalAlpha=1;}
+      txt("저각 레이저 → 파티클만 산란",12,10,C.ink);txt("1 µm 입자 → 수 mm 보이드",12,26);
+    }
+    if(s===2){
+      const k=seg(t,.6,3.2);
+      g.strokeStyle=C.plasma;g.fillStyle=C.plasma;g.lineWidth=1.4;
+      if(t>.6)for(let i=0;i<11;i++){const x=cx-L+12+i*(2*L-24)/10;const y=12+((time*70+i*37)%(sy-30));g.beginPath();g.moveTo(x,y);g.lineTo(x,y+12);g.stroke();g.beginPath();g.moveTo(x-3,y+9);g.lineTo(x,y+14);g.lineTo(x+3,y+9);g.fill();}
+      const n=Math.floor(k*26);for(let i=0;i<n;i++){const x=cx-L+6+((i*53)%(2*L-12));g.beginPath();g.arc(x,sy-2,2,0,6.283);g.fill();}
+      txt("N₂ 플라즈마: 오염 제거, 결합 활성화",W-10,10,C.ink,"right");
+    }
+    if(s===3){
+      const n=Math.floor(seg(t,.8,3.2)*28);
+      for(let i=0;i<n;i++){const x=cx-L+6+i*(2*L-12)/27;g.strokeStyle=C.muted;g.lineWidth=1.2;g.beginPath();g.moveTo(x,sy);g.lineTo(x,sy-9);g.stroke();g.fillStyle="#e2574c";g.beginPath();g.arc(x,sy-10,2.6,0,6.283);g.fill();g.fillStyle="#f2f4f7";g.beginPath();g.arc(x+3,sy-13,1.6,0,6.283);g.fill();}
+      txt("–OH 종단 친수성 표면",12,10,C.ink);
+    }
+    if(s===4){
+      const th=lerp(62,4,seg(t,1.0,2.8))*Math.PI/180;
+      const A0=560,R=Math.sqrt(A0/(th-Math.sin(th)*Math.cos(th)));let a=R*Math.sin(th);
+      const cyy=sy+R*Math.cos(th);
+      if(t>.6&&a<W/2-6){g.fillStyle=C.water;g.beginPath();g.arc(cx,cyy,R,-Math.PI/2-th,-Math.PI/2+th);g.closePath();g.fill();}
+      else if(t>.6){g.fillStyle=C.water;g.fillRect(6,sy-2,W-12,2);}
+      txt("접촉각 "+Math.round(th*180/Math.PI)+"°",12,10,C.ink);txt(th<10*Math.PI/180?"충분히 활성화됨":"활성화 전",12,26);
+    }
+    return;
+  }
+  if(s===5){
+    const sy=H*.72,k=seg(t,1.6,3.6);
+    const ox=lerp(26,2.5,k)+(t>1.6?Math.sin(time*22)*1.5*(1-k):0);
+    sub(sy,2);dieAt(()=>sy-30,ox,2);
+    const mx=pads[Math.floor(pads.length/2)];
+    g.strokeStyle=C.plasma;g.setLineDash([3,3]);g.lineWidth=1.2;g.beginPath();g.moveTo(mx,sy-26);g.lineTo(mx,sy+30);g.moveTo(mx+ox,sy-62);g.lineTo(mx+ox,sy-6);g.stroke();g.setLineDash([]);
+    txt("Δx = "+(ox/10).toFixed(2)+" µm",12,10,C.ink);txt(t<1.6?"코스 정렬 중":"피에조 미세 보정",12,26);
+    return;
+  }
+  if(s===6){
+    const sy=H*.72,bow=13;let yb,r=0;
+    if(t<2.0){const d=lerp(30,0,seg(t,.9,2.0));yb=x=>sy-d-bow*Math.pow((x-cx)/L,2);}
+    else{r=L*seg(t,2.0,3.6);yb=x=>{const u=Math.abs(x-cx);return u<=r?sy:sy-bow*Math.pow((u-r)/(L-r+1e-6),2);};}
+    sub(sy,2.5);dieAt(yb,0,2.5);
+    pads.forEach(px=>{if(Math.abs(px-cx)<=r+8){g.fillStyle=C.gap;g.fillRect(px-8,sy-2.5,16,5);}});
+    if(r>0){g.fillStyle=C.plasma;g.fillRect(cx-r,sy-1.5,2*r,3);
+      if(r<L-4){g.strokeStyle=C.plasma;g.lineWidth=1.4;[-1,1].forEach(sg=>{const x=cx+sg*(r+6);g.beginPath();g.moveTo(x,sy-6);g.lineTo(x+sg*14,sy-6);g.lineTo(x+sg*10,sy-9);g.moveTo(x+sg*14,sy-6);g.lineTo(x+sg*10,sy-3);g.stroke();});}}
+    g.fillStyle=C.ink;const ay=yb(cx)-48;g.fillRect(cx-1.5,ay,3,14);g.beginPath();g.moveTo(cx-6,ay+12);g.lineTo(cx,ay+20);g.lineTo(cx+6,ay+12);g.fill();
+    txt(t<2.0?"중앙 볼록 다이 하강":"본드 웨이브 전파, 공기 배출",12,10,C.ink);
+    return;
+  }
+  if(s===7){
+    const S=Math.min(H-20,W*.46),x0=14,y0=(H-S)/2;
+    const gr=g.createLinearGradient(x0,y0,x0+S,y0+S);gr.addColorStop(0,"#2a2f36");gr.addColorStop(1,"#3c434d");g.fillStyle=gr;g.fillRect(x0,y0,S,S);
+    g.fillStyle="rgba(200,210,220,.35)";for(let i=0;i<8;i++)for(let j=0;j<8;j++)g.fillRect(x0+8+i*(S-16)/8,y0+8+j*(S-16)/8,4,4);
+    const vk=seg(t,1.9,2.6);
+    if(vk>0){const vx=x0+S*.62,vy=y0+S*.34;for(let i=5;i>0;i--){g.fillStyle=i%2?"rgba(235,240,245,"+(.75*vk)+")":"rgba(60,66,74,"+(.8*vk)+")";g.beginPath();g.ellipse(vx,vy,i*3.2,i*2.6,0,0,6.283);g.fill();}}
+    g.strokeStyle="rgba(230,235,240,.85)";g.lineWidth=1;const bx=x0+S-36,by=y0+S-16;
+    for(let i=0;i<7;i++){g.beginPath();g.moveTo(bx+i*4,by);g.lineTo(bx+i*4,by-6);g.stroke();g.beginPath();g.moveTo(bx+i*4.3+.6,by+2);g.lineTo(bx+i*4.3+.6,by+8);g.stroke();}
+    const sl=y0+((time*40)%S);g.fillStyle="rgba(255,90,90,.35)";g.fillRect(x0,sl,S,2);
+    const tx=x0+S+14;txt("IR 1300 nm 투과",tx,y0+2,C.ink);
+    txt("보이드 면적 "+(vk>0?"0.4 %":"측정 중"),tx,y0+22);txt("오버레이 "+(t>2.4?"0.31 µm":"측정 중"),tx,y0+40);txt("동심 무늬 = 보이드",tx,y0+66,C.ir);
+    return;
+  }
+  if(s===8){
+    const sy=H*.6,k=seg(t,.9,3.2),rec=lerp(3,0,k);
+    const cuCol=k>.05&&k<1?C.cuHot:C.cu;
+    sub(sy,rec,cuCol);dieAt(()=>sy,0,rec,cuCol);
+    pads.forEach(px=>{if(rec>.2){g.fillStyle=C.gap;g.fillRect(px-8,sy-rec,16,2*rec);}});
+    txt("T = "+Math.round(lerp(25,300,seg(t,.2,1.6)))+" °C",12,10,C.ink);
+    txt(k<1?"Cu 열팽창 → 틈 축소":"Cu–Cu 확산 접합 완료",12,26);
+  }
+}
+
+/* ---------- orbit camera ---------- */
+let th=.62,ph=1.08,rad=12.5;const target=V(0,1.9,0);
+let goalT=target.clone(),goalR=rad,goalActive=false;
+function isNarrow(){return window.innerWidth<=760;}
+function setGoal(f,r){goalT.set(f[0],f[1],f[2]);goalR=r*(isNarrow()?1.45:1);goalActive=true;}
+const ptrs=new Map();let pinch0=0,rad0=rad;
+canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);rad0=rad;}});
+canvas.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===1){th-=dx*.006;ph=Math.min(1.5,Math.max(.22,ph-dy*.006));}
+  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0>0){rad=Math.min(32,Math.max(4,rad0*pinch0/d));goalR=rad;}}});
+const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;};
+canvas.addEventListener("pointerup",endPtr);canvas.addEventListener("pointercancel",endPtr);
+canvas.addEventListener("wheel",e=>{e.preventDefault();rad=Math.min(32,Math.max(4,rad*Math.exp(e.deltaY*.0012)));goalR=rad;},{passive:false});
+
+/* ---------- resize ---------- */
+function resize(){
+  const W=window.innerWidth,H=window.innerHeight;
+  renderer.setSize(W,H,false);camera.aspect=W/H;
+  const p=$("panel").getBoundingClientRect();
+  if(rec){const rb=recBar.getBoundingClientRect();camera.setViewOffset(W,H,0,Math.round((rb.height+26)/2),W,H);}
+  else if(isNarrow())camera.setViewOffset(W,H,0,Math.round(p.height/2),W,H);
+  else{const d=$("dock").getBoundingClientRect();const rr=d.width?W-d.left+8:0;camera.setViewOffset(W,H,-Math.round((p.right+8-rr)/2),0,W,H);}
+  camera.updateProjectionMatrix();sizeInset();
+}
+window.addEventListener("resize",resize);
+const mq=window.matchMedia("(prefers-color-scheme: dark)");
+(mq.addEventListener?mq.addEventListener("change",readColors):mq.addListener(readColors));
+
+/* ---------- head keyframes: [t, tip x, tip y, tip z] in mm (tip = die-bottom level) ---------- */
+const TR = ST.tray, PA = ST.particle, PL = ST.plasma, RI = ST.rinse, GO = ST.gonio, AN = ST.anneal, CT = K.COUPON_TOP;
+const KEYS = [
+ [[0, 0, 70, 180], [1.6, TR[0], TR[1], 180], [2.6, TR[0], TR[1], 14], [3.2, TR[0], TR[1], 14], [4.3, TR[0], TR[1], 180]],
+ [[0, TR[0], TR[1], 180], [1.3, PA[0], PA[1], 180], [2.2, PA[0], PA[1], 60]],
+ [[0, PA[0], PA[1], 60], [0.6, PA[0], PA[1], 100], [1.3, PL[0], PL[1], 100], [2.0, PL[0], PL[1], 66], [2.8, PL[0] + 15, PL[1], 66], [3.6, PL[0] - 15, PL[1], 66], [4.4, PL[0] + 15, PL[1], 66], [5.0, PL[0], PL[1], 66]],
+ [[0, PL[0], PL[1], 66], [0.6, PL[0], PL[1], 100], [1.4, RI[0], RI[1], 100], [2.0, RI[0], RI[1], 58]],
+ [[0, RI[0], RI[1], 58], [0.6, RI[0], RI[1], 100], [1.3, GO[0], GO[1], 100], [2.0, GO[0], GO[1], 37]],
+ [[0, GO[0], GO[1], 37], [0.7, GO[0], GO[1], 180], [2.3, 0, 70, 180], [3.0, 0, 70, 140]],
+ [[0, 0, 70, 140], [1.0, 0, 70, 140], [2.2, 0, 70, CT], [4.4, 0, 70, CT], [5.3, 0, 70, 120]],
+ [[0, 0, 70, 120], [1.2, -K.IRX, 70, 120]],
+ [[0, -K.IRX, 70, 120], [1.0, -K.GRX, 70, 120], [3.6, -K.GRX, 70, 120], [5.0, AN[0] - K.GRX, AN[1], 120]],
+];
+function tipAt(s, t) {
+  const k = KEYS[s];
+  if (t <= k[0][0]) return k[0].slice(1);
+  for (let i = 1; i < k.length; i++) {
+    if (t <= k[i][0]) { const e = ease((t - k[i - 1][0]) / (k[i][0] - k[i - 1][0])); return [1, 2, 3].map(j => lerp(k[i - 1][j], k[i][j], e)); }
+  }
+  return k[k.length - 1].slice(1);
+}
+function dieMode(s, t) {
+  if (s === 0) return t < 2.9 ? 'tray' : 'head';
+  if (s <= 5) return 'head';
+  if (s === 6) return t < 4.2 ? 'head' : 'wafer';
+  return 'wafer';
+}
+// wafer edge gripper stroke (mm, downward) and the wafer offset from its home on the chuck
+function gripAt(s, t) {
+  if (s !== 8) return 0;
+  return K.GS * (seg(t, 1.2, 2.2) - seg(t, 2.6, 3.4)) + K.GO * (seg(t, 5.2, 6.0) - seg(t, 6.3, 7.0));
+}
+function waferDelta(s, t, tip, gz) {          // CAD mm
+  if (s !== 8 || t < 2.4) return [0, 0, 0];
+  if (t < 6.1) return [tip[0] + K.GRX - 0, tip[1] - 70, (K.GF - gz) + 2 - 56];
+  return [AN[0] - 0, AN[1] - 70, 44 - 56];
+}
+
+/* ================= DIGITAL TWIN HMI: sequencer states, live signals, fault injection, voice ================= */
+const SEQ = ["PICK", "PARTICLE", "PLASMA", "HYDRATE", "CONTACT_ANGLE", "ALIGN", "BOND", "INSPECT", "ANNEAL"];
+const PROC_S = [5, 10, 30, 40, 8, 20, 15, 10, 25];           // machine seconds per step (cycle-time table)
+const QT_LIMIT = 120;
+const FT = {
+  E01: { t: "파티클 검출", sev: "rework", arm: true, at: "2단계 다크필드", react: "다이를 린스 컵으로 되돌려 DI 재세정·N₂ 건조", rec: "다크필드 재검사 후 플라즈마부터 계속 (최대 2회)" },
+  E02: { t: "Q-time 초과", sev: "rework", arm: true, at: "6단계 정렬", react: "활성 표면 수명 120 s 초과, 정렬 중단", rec: "플라즈마부터 재활성화 (1회)" },
+  E03: { t: "정렬 미수렴", sev: "rework", arm: true, at: "6단계 정렬", react: "피에조 원점 복귀, 마크 재탐색", rec: "정렬 재시도 (2회), 실패 시 FAULT" },
+  E04: { t: "접촉 하중 초과", sev: "fault", arm: true, at: "7단계 본딩", react: "VCM 전류 0, Z축 2 mm 후퇴", rec: "로드셀 영점·헤드 평행도 점검 → 리셋 → 새 다이로 픽업부터" },
+  E05: { t: "도어 열림", sev: "hold", arm: false, react: "갠트리 감속 정지, 플라즈마·히터 차단", rec: "도어를 닫고 재개하면 같은 단계부터 계속" },
+  E06: { t: "어닐 과열", sev: "fault", arm: true, at: "9단계 어닐", react: "320 °C에서 SSR·메인 접촉기 차단, N₂ 퍼지 유지", rec: "300 °C 이하 냉각 확인 → 리셋 (330 °C 열퓨즈는 하드웨어 백업)" },
+  E07: { t: "비상정지", sev: "fault", arm: false, react: "안전 릴레이가 모든 구동 전원 차단 (하드와이어)", rec: "E-stop 해제 → 리셋 → 전 축 원점 복귀 후 픽업부터" },
+};
+const FLT = { armed: new Set(), cur: null, rework: 0, retry: {}, reclean: false, qtExtra: 0, cool: 0 };
+let halted = false, mtime = 0, qStart = null, voiceOn = false, speaking = false, speed = 1;
+
+/* ---- dock DOM ---- */
+const dock = $("dock");
+$("seqRow").innerHTML = SEQ.map((n, i) => `<span class="sq" data-i="${i}">${n.replace("_", " ")}</span>`).join("") +
+  `<span class="sq side" id="sqRW">REWORK</span><span class="sq side bad" id="sqFT">FAULT</span>`;
+$("fltBtns").innerHTML = Object.entries(FT).map(([c, f]) =>
+  `<button class="fb ${f.sev}" data-c="${c}"><b>${c}</b>${f.t}<small>${f.arm ? f.at + "에서 발생" : "즉시"}</small></button>`).join("");
+[...$("fltBtns").children].forEach(b => b.onclick = () => injectFault(b.dataset.c));
+$("rstBtn").onclick = recover;
+$("scnBtn").onclick = () => { FLT.armed = new Set(["E01", "E02"]); syncFaultBtns(); logEv("info", "시연 시나리오: 정상 흐름 + E01 파티클 재작업 + E02 Q-time 재활성화"); hardReset(); };
+$("voiceTg").onchange = e => { voiceOn = e.target.checked; if (!voiceOn && window.speechSynthesis) speechSynthesis.cancel(); else narrateStep(); };
+$("spdSel").onchange = e => { speed = parseFloat(e.target.value); };
+$("dockBtn").onclick = () => { dock.classList.toggle("open"); resize(); };
+
+function syncFaultBtns() {
+  [...$("fltBtns").children].forEach(b => b.classList.toggle("armed", FLT.armed.has(b.dataset.c)));
+}
+function logEv(kind, msg) {
+  const li = document.createElement("li"); li.className = kind;
+  const mm = Math.floor(mtime / 60), ss = Math.floor(mtime % 60);
+  li.innerHTML = `<time>${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}</time>${msg}`;
+  const ul = $("evLog"); ul.prepend(li); while (ul.children.length > 40) ul.lastChild.remove();
+}
+function speak(text, interrupt) {
+  if (!voiceOn || !window.speechSynthesis) return;
+  if (interrupt) speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = "ko-KR"; u.rate = 1.05;
+  const v = speechSynthesis.getVoices().find(v => /^ko/i.test(v.lang)); if (v) u.voice = v;
+  u.onstart = () => { speaking = true; }; u.onend = u.onerror = () => { speaking = false; };
+  speaking = true; speechSynthesis.speak(u);
+}
+function narrateStep() { speak((step + 1) + "단계, " + STEPS[step].n + ". " + STEPS[step].d, true); }
+
+function injectFault(c) {
+  const f = FT[c];
+  if (FLT.cur) return;
+  if (f.arm) {
+    if (FLT.armed.has(c)) FLT.armed.delete(c); else FLT.armed.add(c);
+    syncFaultBtns(); logEv("info", `${c} ${f.t} ${FLT.armed.has(c) ? "예약 (" + f.at + ")" : "예약 취소"}`); return;
+  }
+  raise(c);
+}
+function raise(c, note) {
+  const f = FT[c];
+  FLT.armed.delete(c); syncFaultBtns();
+  if (f.sev === "rework") {
+    const n = FLT.retry[c] || 0; FLT.retry[c] = n + 1;
+    logEv("warn", `<b>${c} ${f.t}</b> ${note || ""} → REWORK: ${f.react}`);
+    speak(`경고. ${f.t}. ${f.react}. ${f.rec}.`, true);
+    FLT.rework = 1;
+    showBanner(c, "REWORK");
+    if (c === "E01") { FLT.reclean = true; jump(3); }
+    else if (c === "E02") { qStart = null; FLT.qtExtra = 0; jump(2); }
+    else if (c === "E03") { jump(5); }
+    return;
+  }
+  FLT.cur = c; halted = true;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  logEv(f.sev === "hold" ? "warn" : "fault", `<b>${c} ${f.t}</b> ${note || ""} → ${f.react}`);
+  speak(`${f.sev === "hold" ? "일시 정지" : "고장"}. ${f.t}. ${f.react}.`, true);
+  showBanner(c, f.sev === "hold" ? "HOLD" : "FAULT");
+  $("rstBtn").disabled = false;
+  $("rstBtn").textContent = c === "E05" ? "도어 닫고 재개" : c === "E06" ? "냉각 후 리셋" : c === "E07" ? "E-stop 해제 · 리셋 · 원점 복귀" : "점검 완료 · 리셋";
+  updateSeq();
+}
+function showBanner(c, kind) {
+  const f = FT[c], b = $("fban");
+  b.className = "fban " + kind.toLowerCase(); b.style.display = "block";
+  b.innerHTML = `<p class="k">${kind} · ${c}</p><p class="t">${f.t}</p><p class="d"><b>자동 조치</b> ${f.react}</p><p class="d"><b>복구</b> ${f.rec}</p>`;
+  if (kind === "REWORK") setTimeout(() => { if (!FLT.cur) b.style.display = "none"; }, 5200);
+}
+function recover() {
+  const c = FLT.cur; if (!c) return;
+  if (c === "E06" && FLT.cool === 0) { FLT.cool = 1; $("rstBtn").disabled = true; $("rstBtn").textContent = "냉각 중…"; logEv("info", "히터 차단 상태로 냉각 대기"); return; }
+  logEv("info", `${c} 복구: ${FT[c].rec}`);
+  $("fban").style.display = "none"; $("rstBtn").disabled = true; $("rstBtn").textContent = "복구 대기 없음";
+  FLT.cur = null; halted = false; FLT.cool = 0;
+  if (c === "E05") { speak("도어 닫힘. 같은 단계부터 재개합니다.", true); updateSeq(); return; }
+  speak("리셋. 원점 복귀 후 새 다이를 픽업합니다.", true);
+  hardReset();
+}
+function hardReset() { FLT.rework = 0; FLT.retry = {}; FLT.reclean = false; qStart = null; FLT.qtExtra = 0; jump(0); }
+let jumping = false;
+function jump(i) { jumping = true; goStep(i); jumping = false; }
+
+/* ---- step transitions with rework routing ---- */
+function nextStep() {
+  if (step === 3 && FLT.reclean) { FLT.reclean = false; return 1; }      // re-inspect after the extra rinse
+  return step + 1;
+}
+function onEnterStep() {
+  if (step === 0) { FLT.rework = 0; if (!jumping) FLT.retry = {}; }
+  if (step === 2) qStart = null;                    // (re)activation restarts the Q-time clock
+  if (step === 6) FLT.rework = 0;                   // the reworked die has reached bonding
+  sigBuf.length = 0;
+  logEv("info", `→ ${SEQ[step]} · ${STEPS[step].n}`);
+  updateSeq();
+  narrateStep();
+}
+function updateSeq() {
+  [...$("seqRow").querySelectorAll(".sq[data-i]")].forEach((e, i) => { e.classList.toggle("on", i === step); e.classList.toggle("done", i < step); });
+  $("sqRW").classList.toggle("on", FLT.rework > 0);
+  $("sqFT").classList.toggle("on", !!FLT.cur);
+  const st = $("runSt");
+  st.textContent = FLT.cur ? (FT[FLT.cur].sev === "hold" ? "HOLD" : "FAULT") : FLT.rework ? "REWORK" : playing || rec ? "RUN" : "PAUSE";
+  st.className = "badge " + st.textContent.toLowerCase();
+}
+
+/* ---- simulated signals ---- */
+const sigBuf = [];
+let alignRes = 3.2, Fnow = 0, Tplate = 23, particles = 0;
+function signal(s, t) {
+  const d = DUR[s] * (rec ? 1.6 : 1), k = t / d;
+  switch (s) {
+    case 0: return { n: "픽업 진공", u: "kPa", v: -80 * seg(t, 2.6, 3.2), lo: -100, hi: 0, lim: -60 };
+    case 1: { particles = t > 2.6 ? (FLT.armed.has("E01") ? 3 : 0) : 0; return { n: "파티클 ≥1 µm", u: "개", v: particles, lo: 0, hi: 5, lim: 0.5 }; }
+    case 2: return { n: "플라즈마 전력", u: "W", v: s === 2 ? 150 * seg(t, 1.9, 2.2) * (1 - seg(t, 4.9, 5.2)) : 0, lo: 0, hi: 200, lim: null };
+    case 3: return { n: t < 3.5 ? "DI 유량" : "N₂ 유량", u: "L/min", v: t > 2.2 && t < 3.4 ? 0.6 : t > 3.6 && t < 4.8 ? 40 / 60 * 1.5 : 0, lo: 0, hi: 1.2, lim: null };
+    case 4: return { n: "접촉각 (모니터 다이)", u: "°", v: t < 2.6 ? 62 : lerp(62, 4, seg(t, 2.6, 4.0)), lo: 0, hi: 70, lim: 10 };
+    case 5: {
+      const t0 = 3.8;
+      if (t < t0) alignRes = 3.2;
+      else { const stuck = FLT.armed.has("E03"); alignRes = stuck ? Math.max(1.4, 3.2 * Math.exp(-(t - t0) * 1.2)) : Math.max(0.18, 3.2 * Math.exp(-(t - t0) * 2.4)); }
+      return { n: "정렬 잔차 |Δ|", u: "µm", v: alignRes, lo: 0, hi: 3.5, lim: 0.5 };
+    }
+    case 6: {
+      const c0 = 2.2;
+      if (t < c0) Fnow = 0; else Fnow = 2 * Math.min(1, (t - c0) / 0.45) * (1 + 0.003 * Math.sin(t * 60));
+      if (FLT.armed.has("E04") && t > 3.1) Fnow = t < 3.16 ? 2 + 12 * (t - 3.1) / 0.06 : 14.2;
+      if (t > 4.2) Fnow = Math.max(0, Fnow * (1 - seg(t, 4.2, 4.5)));
+      return { n: "접촉 하중", u: "N", v: Fnow, lo: 0, hi: 16, lim: 6 };
+    }
+    case 7: return { n: "IR 오버레이", u: "µm", v: t > 1.4 ? 0.31 : 0, lo: 0, hi: 1, lim: 0.5 };
+    case 8: {
+      const r = seg(t, 7.8, 9.4);
+      Tplate = FLT.cur === "E06" ? Tplate : 23 + 277 * r;
+      if (FLT.armed.has("E06") && t > 8.6) Tplate = Math.min(321, 300 + (t - 8.6) * 40);
+      return { n: "핫플레이트 (×600 가속)", u: "°C", v: Tplate, lo: 0, hi: 340, lim: 320 };
+    }
+  }
+}
+function checkFaults(s, t) {
+  if (FLT.cur) return;
+  if (s === 1 && t > 2.9 && FLT.armed.has("E01")) raise("E01", "파티클 3개");
+  if (s === 5 && t > 1.0 && FLT.armed.has("E02")) { FLT.qtExtra = 75; raise("E02", "Q-time " + qtime().toFixed(0) + " s (정렬 대기 75 s 가정)"); }
+  if (s === 5 && t > 5.6 && FLT.armed.has("E03")) raise("E03", "5회 반복 후 잔차 1.4 µm");
+  if (s === 6 && t > 3.2 && FLT.armed.has("E04")) { raise("E04", "피크 14.2 N > 6 N"); }
+  if (s === 8 && Tplate >= 320 && FLT.armed.has("E06")) raise("E06", "핫플레이트 320 °C");
+}
+function qtime() { return qStart === null ? 0 : mtime - qStart + FLT.qtExtra; }
+
+/* ---- dock chart + readouts (2D canvas) ---- */
+const chart = $("chart"), cctx = chart.getContext("2d");
+function drawDock(s, t, tip) {
+  const sg = signal(s, t);
+  if (!halted) sigBuf.push(sg.v); if (sigBuf.length > 240) sigBuf.shift();
+  $("roPos").textContent = tip.map(v => v.toFixed(0)).join(", ");
+  $("roF").textContent = (s === 6 ? Fnow : 0).toFixed(2);
+  $("roT").textContent = (s === 8 ? Tplate : 23).toFixed(0);
+  const q = qtime(); const qe = $("roQ"); qe.textContent = q.toFixed(0) + " / " + QT_LIMIT; qe.parentElement.classList.toggle("warn", q > 90);
+  $("roA").textContent = s >= 5 ? alignRes.toFixed(2) : "—";
+  $("roM").textContent = Math.floor(mtime / 60) + ":" + String(Math.floor(mtime % 60)).padStart(2, "0");
+  if (dock.offsetParent === null) return;
+  const r = chart.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (chart.width !== Math.round(r.width * dpr)) { chart.width = Math.round(r.width * dpr); chart.height = Math.round(r.height * dpr); }
+  const g = cctx, W = chart.width, H = chart.height; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.scale(dpr, dpr);
+  const w = r.width, h = r.height, L = 34, B = 18, T = 20;
+  g.font = "500 11px 'IBM Plex Sans KR',sans-serif"; g.fillStyle = C.muted; g.textBaseline = "top";
+  g.fillText(sg.n + " (" + sg.u + ")", 4, 2);
+  g.textAlign = "right"; g.fillStyle = C.ink; g.font = "700 13px 'IBM Plex Sans KR',sans-serif";
+  g.fillText(sg.v.toFixed(sg.hi > 50 ? 0 : 2), w - 4, 1); g.textAlign = "left";
+  const y = v => T + (h - T - B) * (1 - (v - sg.lo) / (sg.hi - sg.lo));
+  g.strokeStyle = "rgba(127,140,160,.22)"; g.lineWidth = 1;
+  g.font = "500 10px 'IBM Plex Sans KR',sans-serif"; g.fillStyle = C.muted; g.textBaseline = "middle"; g.textAlign = "right";
+  [sg.lo, (sg.lo + sg.hi) / 2, sg.hi].forEach(v => { g.beginPath(); g.moveTo(L, y(v)); g.lineTo(w - 4, y(v)); g.stroke(); g.fillText(+v.toFixed(1), L - 4, y(v)); });
+  g.textAlign = "left";
+  if (sg.lim !== null) { g.strokeStyle = C.ir || "#c23a3a"; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(L, y(sg.lim)); g.lineTo(w - 4, y(sg.lim)); g.stroke(); g.setLineDash([]); }
+  g.strokeStyle = C.plasma; g.lineWidth = 2; g.beginPath();
+  sigBuf.forEach((v, i) => { const x = L + (w - 4 - L) * i / 239; i ? g.lineTo(x, y(v)) : g.moveTo(x, y(v)); }); g.stroke();
+}
+
+/* ---- per-frame hook (called from frame) ---- */
+function hmiTick(dt, s, t, tip) {
+  if (!halted) mtime += dt * PROC_S[s] / DUR[s];
+  if (s === 2 && t > 5.0 && qStart === null) qStart = mtime;
+  checkFaults(s, t);
+  // tower: red = fault, yellow = hold/rework/bonding, green = run
+  const blink = Math.sin(time * 10) > 0;
+  towerRMat.emissiveIntensity = FLT.cur && FT[FLT.cur].sev === "fault" ? (blink ? 1.6 : 0.2) : 0;
+  if (FLT.cur && FT[FLT.cur].sev === "hold") { towerYMat.emissiveIntensity = blink ? 1.4 : 0; towerGMat.emissiveIntensity = 0; }
+  else if (FLT.cur) towerGMat.emissiveIntensity = 0;
+  else if (FLT.rework) { towerYMat.emissiveIntensity = 1.0; }
+  // door (sliding open on E05)
+  door.position.x += ((FLT.cur === "E05" ? 4.6 : 0) - door.position.x) * Math.min(1, dt * 3);
+  // hot plate cooling after E06
+  if (FLT.cur === "E06") { Tplate = Math.max(23, Tplate - dt * (FLT.cool ? 60 : 4)); if (FLT.cool && Tplate < 300 && $("rstBtn").disabled) { $("rstBtn").disabled = false; $("rstBtn").textContent = "리셋 (≤300 °C 확인)"; logEv("info", "300 °C 이하 냉각 확인"); } hotMat.emissiveIntensity = 1.6 * Math.max(0, (Tplate - 23) / 300); }
+  drawDock(s, t, tip);
+}
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock(); let time = 0; const wp = V(0, 0, 0);
+function frame() {
+  const dt = Math.min(clock.getDelta(), .05); time += dt;
+  if (!halted) stepT += dt * speed;
+  if (rec && recPhase === "intro") { recTimer += dt; stepT = 0; if (recTimer > 3.4) recTitle.style.opacity = "0"; if (recTimer > 4.3) { recTitle.style.display = "none"; recPhase = ""; goStep(0); } }
+  const durNow = DUR[step] * (rec ? 1.6 : 1);
+  if (stepT > durNow) {
+    if (rec && step === STEPS.length - 1 && recPhase === "") { recPhase = "outro"; showCard("HB-EDU v2 디지털 트윈", "정상 공정, 재작업, 고장 복구까지 한 화면에서 검증하는 하이브리드 본딩 실습 장비"); speak("이상으로 HB-EDU 디지털 트윈 시연을 마칩니다.", true); }
+    if (halted || (voiceOn && speaking)) stepT = durNow;              // hold for a fault or until the narration ends
+    else if (playing && !rec) goStep(nextStep());
+    else if (rec && recPhase === "") goStep(nextStep());
+    else stepT = durNow;
+  }
+  const s = step, t = stepT;
+
+  // gantry / carriage / head from the tip position
+  const tip = tipAt(s, t);
+  gantryG.position.z = -(tip[1] - K.HOME[1]) * S;
+  carriageG.position.x = (tip[0] - K.HOME[0]) * S;
+  headG.position.y = (tip[2] - K.HOME[2]) * S;
+
+  // probe, piezo, lid
+  const probeK = s === 5 ? seg(t, 3.0, 3.8) : s === 6 ? 1 - seg(t, 0, 0.8) : 0;
+  probeG.position.x = (lerp(K.PRX, -58, probeK) - K.PRX) * S;
+  M.lens.emissiveIntensity = probeK > .9 ? 1.4 + .4 * Math.sin(time * 8) : 0;
+  const jit = s === 5 && t > 3.8 ? Math.exp(-(t - 3.8) * 1.8) : 0;
+  fineG.rotation.y = .02 * Math.sin(t * 10) * jit; fineG.position.x = .004 * Math.sin(t * 13) * jit;
+  const lidK = s === 8 ? Math.min(seg(t, 4.2, 5.0), 1 - seg(t, 7.0, 7.8)) : 0;
+  lidG.position.z = -lidK * K.LID * S;
+  const gz = gripAt(s, t);
+  gripperG.position.y = -gz * S;
+  const wd = waferDelta(s, t, tip, gz);
+  waferG.position.set(wd[0] * S, wd[2] * S, -wd[1] * S);
+  if (wd[0] === 0 && wd[2] === 0) waferG.position.add(fineG.position);
+
+  // work pieces
+  const mode = dieMode(s, t);
+  const tipV = C3(tip[0], tip[1], tip[2]);
+  if (mode === 'tray') dieM.position.copy(C3(TR[0], TR[1], 14 + K.TD / 2));
+  else if (mode === 'head') dieM.position.copy(tipV).add(V(0, K.TD * S / 2, 0));
+  else dieM.position.copy(C3(0, 70, CT + K.TD / 2)).add(waferG.position);
+
+  // process effects
+  const held = s === 1 && t > 2.4;
+  lasers.forEach(l => l.visible = held); sparkles.visible = s === 1 && t > 2.6; sparkles.material.opacity = .5 + .5 * Math.sin(time * 18);
+  dfLensMat.emissiveIntensity = held ? .8 : 0;
+  const pI = s === 2 ? seg(t, 1.9, 2.2) * (1 - seg(t, 4.9, 5.2)) * (.75 + .25 * Math.sin(time * 16)) : 0;
+  plume.material.opacity = .65 * pI; plasmaLight.intensity = 2.2 * pI;
+  stream.visible = s === 3 && t > 2.2 && t < 3.4; knife.visible = s === 3 && t > 3.6 && t < 4.8;
+  droplet.visible = s === 4 && t > 2.2;
+  { const k = seg(t, 2.6, 4.0); droplet.scale.set(lerp(1, 1.9, k), lerp(1, .2, k), lerp(1, 1.9, k)); }
+  irCone.material.opacity = s === 7 && t > 1.4 ? .16 + .08 * Math.sin(time * 7) : 0;
+  M.irLens.emissiveIntensity = s === 7 && t > 1.4 ? 1.6 : .15;
+  const oI = s === 8 ? seg(t, 7.8, 8.6) : 0; if (FLT.cur !== 'E06') hotMat.emissiveIntensity = 1.6 * oI; ovenLight.intensity = 2.0 * oI * (FLT.cur === 'E06' ? Math.max(0, (Tplate - 23) / 300) : 1);
+  const bonding = s === 6 && t > 1.0 && t < 4.4;
+  towerYMat.emissiveIntensity = bonding ? (Math.sin(time * 10) > 0 ? 1.4 : 0) : 0; towerGMat.emissiveIntensity = bonding ? 0 : .9;
+  hmiTick(dt, s, t, tip);
+
+  if (air.visible && !reduced) { for (let i = 0; i < AIR; i++) { let y = airPos[i * 3 + 1] - dt * 1.4; if (y < .12) { y = 4.5; airPos[i * 3] = (Math.random() - .5) * 5.6; airPos[i * 3 + 2] = (Math.random() - .5) * 4.4; } airPos[i * 3 + 1] = y; } airGeo.attributes.position.needsUpdate = true; }
+
+  if (rec && !recPhase) th += dt * .035;
+  if (goalActive) { target.lerp(goalT, 1 - Math.exp(-dt * 2.6)); rad = lerp(rad, goalR, 1 - Math.exp(-dt * 2.6)); if (target.distanceTo(goalT) < .01 && Math.abs(rad - goalR) < .01) goalActive = false; }
+  camera.position.set(target.x + rad * Math.sin(ph) * Math.sin(th), target.y + rad * Math.cos(ph), target.z + rad * Math.sin(ph) * Math.cos(th));
+  camera.lookAt(target); camera.updateMatrixWorld();
+  renderer.render(scene, camera);
+
+  if (labelsEl.style.display !== "none") {
+    const W = window.innerWidth, H = window.innerHeight;
+    LABELS.forEach(([id, obj], i) => {
+      if (obj.isObject3D) obj.getWorldPosition(wp); else wp.copy(obj);
+      wp.project(camera);
+      const el = labelEls[i];
+      if (wp.z > 1 || wp.x < -1.1 || wp.x > 1.1 || wp.y < -1.1 || wp.y > 1.1) { el.style.display = "none"; return; }
+      el.style.display = "flex";
+      el.style.transform = "translate(" + ((wp.x * .5 + .5) * W).toFixed(1) + "px," + ((-wp.y * .5 + .5) * H).toFixed(1) + "px) translate(-50%,-100%)";
+    });
+  }
+  drawInset(s, t, time);
+  requestAnimationFrame(frame);
+}
+
+readColors();
+resize();
+goStep(0);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { drawHMI(step); sizeInset(); resize(); });
+if (window.speechSynthesis) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
+logEv("info", "시퀀서 준비, 레시피 default_cu_sio2_d2w");
+requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>

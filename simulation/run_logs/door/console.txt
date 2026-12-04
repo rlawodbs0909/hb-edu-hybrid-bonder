@@ -1,0 +1,11 @@
+[     0.0s] INIT           info  → INIT
+[     0.0s] INIT           info  recipe
+[     0.0s] PICK           info  → PICK
+[     4.4s] PARTICLE       info  → PARTICLE
+[     8.8s] PARTICLE       info  particles >=1um: 0
+[     8.8s] PLASMA         info  → PLASMA
+[    40.3s] PLASMA         info  Q-time start
+[    40.3s] HYDRATE        info  → HYDRATE
+[    81.9s] HYDRATE        warn  E05 도어 열림(인터록): 갠트리 감속 정지, 플라즈마·히터 출력 차단
+[    82.1s] FAULT          info  → FAULT
+RESULT {"status": "HOLD", "code": "E05", "resume_at": "CONTACT_ANGLE"}
