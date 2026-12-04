@@ -63,6 +63,7 @@ def simulate_force(F_ref=2.0, ramp_s=0.3, t_end=4.5, gap_um=30.0, gains: ForceGa
             tripped = True
         if tripped:
             u = 0.0
+            xs -= 2e-3 * dt                     # Z stepper retract
         if mode == "approach":
             xs += vz * dt
             if ff > g.contact_N and (ff - fprev) / dt > g.contact_dFdt:
@@ -74,7 +75,7 @@ def simulate_force(F_ref=2.0, ramp_s=0.3, t_end=4.5, gap_um=30.0, gains: ForceGa
             u = g.kp * e + g.ki * integ
         fprev = ff
         # disturbance = runaway coil current (e.g. DAC/driver fault); the trip removes it with the coil current
-        dist = disturbance_N if (disturbance_t is not None and t >= disturbance_t) else 0.0
+        dist = disturbance_N if (disturbance_t is not None and t >= disturbance_t and not tripped) else 0.0
         for _ in range(sub):
             Fc = max(0.0, kc * (x - surf) + cc * v) if x > surf else 0.0
             a = (u + dist + kf * (xs - x) - c * v - Fc) / m
