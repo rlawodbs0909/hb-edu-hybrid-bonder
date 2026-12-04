@@ -1,0 +1,15 @@
+[     0.0s] INIT           info  → INIT
+[     0.0s] INIT           info  recipe
+[     0.0s] PICK           info  → PICK
+[     4.4s] PARTICLE       info  → PARTICLE
+[     8.8s] PARTICLE       info  particles >=1um: 0
+[     8.8s] PLASMA         info  → PLASMA
+[    40.3s] PLASMA         info  Q-time start
+[    40.3s] HYDRATE        info  → HYDRATE
+[    81.9s] CONTACT_ANGLE  info  → CONTACT_ANGLE
+[    87.5s] CONTACT_ANGLE  info  contact angle 3.6 deg (monitor die)
+[    87.5s] ALIGN          info  → ALIGN
+[    95.2s] ALIGN          info  align iter=3 residual=0.088 um
+[    95.2s] ALIGN          fault E07 비상정지: 안전 릴레이가 모든 구동 전원 차단(하드와이어)
+[    95.3s] FAULT          info  → FAULT
+RESULT {"status": "FAULT", "code": "E07"}

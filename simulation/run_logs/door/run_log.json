@@ -1,0 +1,104 @@
+{
+ "result": {
+  "status": "HOLD",
+  "code": "E05",
+  "resume_at": "CONTACT_ANGLE"
+ },
+ "events": [
+  {
+   "t": 0.0,
+   "state": "INIT",
+   "kind": "info",
+   "msg": "→ INIT",
+   "data": {}
+  },
+  {
+   "t": 0.0,
+   "state": "INIT",
+   "kind": "info",
+   "msg": "recipe",
+   "data": {
+    "name": "default_cu_sio2_d2w",
+    "particle_max": 0,
+    "plasma_power_W": 150.0,
+    "plasma_passes": 3,
+    "plasma_gap_mm": 4.0,
+    "rinse_s": 20.0,
+    "dry_s": 20.0,
+    "contact_angle_max_deg": 10.0,
+    "qtime_limit_s": 120.0,
+    "align_tol_um": 0.5,
+    "align_max_iter": 5,
+    "ewma_alpha": 0.3,
+    "bond_force_N": 2.0,
+    "force_ramp_s": 0.3,
+    "bond_hold_s": 1.0,
+    "bow_um": 15.0,
+    "void_max_pct": 1.0,
+    "overlay_max_um": 0.5,
+    "anneal_T_C": 300.0,
+    "anneal_ramp_C_per_min": 5.0,
+    "anneal_hold_min": 45.0,
+    "dies_per_wafer": 1
+   }
+  },
+  {
+   "t": 0.0,
+   "state": "PICK",
+   "kind": "info",
+   "msg": "→ PICK",
+   "data": {}
+  },
+  {
+   "t": 4.41,
+   "state": "PARTICLE",
+   "kind": "info",
+   "msg": "→ PARTICLE",
+   "data": {}
+  },
+  {
+   "t": 8.81,
+   "state": "PARTICLE",
+   "kind": "info",
+   "msg": "particles >=1um: 0",
+   "data": {
+    "n": 0
+   }
+  },
+  {
+   "t": 8.81,
+   "state": "PLASMA",
+   "kind": "info",
+   "msg": "→ PLASMA",
+   "data": {}
+  },
+  {
+   "t": 40.33,
+   "state": "PLASMA",
+   "kind": "info",
+   "msg": "Q-time start",
+   "data": {}
+  },
+  {
+   "t": 40.33,
+   "state": "HYDRATE",
+   "kind": "info",
+   "msg": "→ HYDRATE",
+   "data": {}
+  },
+  {
+   "t": 81.86,
+   "state": "HYDRATE",
+   "kind": "warn",
+   "msg": "E05 도어 열림(인터록): 갠트리 감속 정지, 플라즈마·히터 출력 차단",
+   "data": {}
+  },
+  {
+   "t": 82.06,
+   "state": "FAULT",
+   "kind": "info",
+   "msg": "→ FAULT",
+   "data": {}
+  }
+ ]
+}
