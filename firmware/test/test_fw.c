@@ -61,7 +61,7 @@ int main(void)
     for (int i = 0; i < 100 * 60 * 75; i++) {                 /* 75 min at 10 ms */
         Tm += (T - Tm) * 0.01 / 2.0;
         float P = thermal_step(&ts, &tcfg, (float)(Tm + 0.2 * gauss()), 0.01f, &tf);
-        T += (P - (T - 23) / 2.066) / 5080.0 * 0.01;   /* v4 batch oven plant */
+        T += (P - (T - 23) / 2.066) / 5080.0 * 0.01;   /* v3 batch oven plant */
         if (ts.ref >= 300 && T - 300 > maxover) maxover = T - 300;
     }
     CHECK(fabs(T - 300) < 0.5 && maxover < 1.0, "anneal hold %.2f C, overshoot %.2f C", T, maxover);

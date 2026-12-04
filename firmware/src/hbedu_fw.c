@@ -12,7 +12,7 @@ const force_cfg_t FORCE_CFG_DEFAULT = {
 };
 
 const thermal_cfg_t THERMAL_CFG_DEFAULT = {
-    .kp = 190.0f, .ki = 0.3f, .C_J_per_K = 5080.0f, .R_K_per_W = 2.066f,   /* v4: tool C batch oven */
+    .kp = 190.0f, .ki = 0.3f, .C_J_per_K = 5080.0f, .R_K_per_W = 2.066f,   /* v3: tool C batch oven */
     .Ta = 23.0f, .P_max_W = 1000.0f, .T_cut = 320.0f
 };
 

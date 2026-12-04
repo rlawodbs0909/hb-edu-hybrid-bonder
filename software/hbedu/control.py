@@ -1,4 +1,4 @@
-"""Real-time loops of HB-EDU (v4 cell: bonder force loop, oven thermal loop), written as simulators that use the same equations as firmware/src.
+"""Real-time loops of HB-EDU (v3 cell: bonder force loop, oven thermal loop), written as simulators that use the same equations as firmware/src.
 
 * force loop   : VCM bond force, 1 kHz PI + gravity feed-forward, plant integrated at 10 us
 * anneal loop  : hot-plate temperature, 10 ms PID with ramp feed-forward, 200 W heater
@@ -97,7 +97,7 @@ def simulate_force(F_ref=2.0, ramp_s=0.3, t_end=4.5, gap_um=30.0, gains: ForceGa
 # ------------------------------------------------------------------ anneal temperature
 @dataclass
 class ThermalPlant:
-    C: float = 5080.0          # J/K   v4 batch oven: stainless liner 8 kg + Al cassette + 5 wafers (hbedu_v4_calc.py)
+    C: float = 5080.0          # J/K   v3 batch oven: stainless liner 8 kg + Al cassette + 5 wafers (hbedu_v3_calc.py)
     R: float = 2.066           # K/W   to ambient: 134 W at 300 C (walls, door, 5 L/min N2 purge)
     Ta: float = 23.0
     P_max: float = 1000.0
