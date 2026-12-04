@@ -188,9 +188,9 @@ class Aligner:
             move = -meas
             if block_um is not None:
                 move = np.clip(move, -block_um, block_um)
-            e = e + move + self.rng.normal(0, self.piezo_sigma_um, 2)
+            e = e + self.piezo_gain * move + self.rng.normal(0, self.piezo_sigma_um, 2)
             hist.append(float(np.hypot(*e)))
-            if hist[-1] <= self.tol_um * 0.6:
+            if hist[-1] <= self.tol_um * 0.2:        # internal target 0.1 um leaves margin for the systematic shift
                 break
         ok = hist[-1] <= self.tol_um
         return ok, k, e, hist
