@@ -1,0 +1,11 @@
+[     0.0s] INIT         info  → INIT
+[     0.0s] INIT         info  recipe
+[     0.0s] PRECLEAN     info  → PRECLEAN [A]
+[   180.0s] PLASMA       info  → PLASMA [A]
+[   480.0s] PLASMA       info  carrier Q-time start (end of plasma)
+[   480.0s] HYDRATE      info  → HYDRATE [A]
+[   660.0s] COUPON_CA    info  → COUPON_CA [A]
+[   780.0s] COUPON_CA    warn  monitor coupon contact angle 14.2 deg
+[   780.0s] COUPON_CA    warn  E09 모니터 쿠폰 접촉각 불합격: 캐리어를 A에 보류, 본더로 내보내지 않음
+[   780.2s] FAULT        info  → FAULT
+RESULT {"coupon_contact_angle_deg": 14.2, "status": "HOLD", "code": "E09", "resume_at": "PLASMA", "tool": "A", "dies": [{"site": 1, "status": "WAIT"}, {"site": 2, "status": "WAIT"}, {"site": 3, "status": "WAIT"}, {"site": 4, "status": "WAIT"}, {"site": 5, "status": "WAIT"}, {"site": 6, "status": "WAIT"}, {"site": 7, "status": "WAIT"}, {"site": 8, "status": "WAIT"}, {"site": 9, "status": "WAIT"}]}

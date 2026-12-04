@@ -1,1049 +1,717 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>HB-EDU 디지털 트윈</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HB-EDU v3 beta 디지털 트윈</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <style>
-:root{
-  --bg1:#eef3f8; --bg2:#d3dce6; --panel:rgba(250,252,255,.9); --ink:#13202f; --muted:#56667a;
-  --line:rgba(19,32,47,.13); --plasma:#6a4cff; --copper:#b8672f; --ir:#c23a3a; --chip:#ffffff;
-  --chipInk:#13202f; --chipOn:#6a4cff; --chipOnInk:#ffffff; --labelBg:rgba(255,255,255,.93); --fault:#c62828; --warn:#f2b632; --warnInk:#8a5a00;
-  color-scheme: light;
-  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg1:#18222f; --bg2:#0c121b; --panel:rgba(17,25,36,.9); --ink:#e6edf6; --muted:#9db0c6;
-    --line:rgba(230,237,246,.13); --plasma:#a28cff; --copper:#e39a62; --ir:#ff7a7a; --chip:#1c2938;
-    --chipInk:#e6edf6; --chipOn:#a28cff; --chipOnInk:#0c121b; --labelBg:rgba(17,25,36,.92); --fault:#ff5c5c; --warn:#f2b632; --warnInk:#ffc85a;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg1:#18222f; --bg2:#0c121b; --panel:rgba(17,25,36,.9); --ink:#e6edf6; --muted:#9db0c6;
-  --line:rgba(230,237,246,.13); --plasma:#a28cff; --copper:#e39a62; --ir:#ff7a7a; --chip:#1c2938;
-  --chipInk:#e6edf6; --chipOn:#a28cff; --chipOnInk:#0c121b; --labelBg:rgba(17,25,36,.92); --fault:#ff5c5c; --warn:#f2b632; --warnInk:#ffc85a;
-  color-scheme: dark;
-}
-*{box-sizing:border-box}
-html{height:100%}
-body{height:100%;margin:0;overflow:hidden;background:radial-gradient(ellipse at 55% 35%,var(--bg1),var(--bg2));color:var(--ink);
-  font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-#app{position:relative;width:100%;height:100%;overflow:hidden}
-#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#c:active{cursor:grabbing}
-#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.lb{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;font-size:12px;font-weight:500;
-  padding:3px 9px 3px 7px;border-radius:999px;background:var(--labelBg);border:1px solid var(--line);color:var(--ink);
-  transform:translate(-50%,-100%);box-shadow:0 2px 10px rgba(10,20,40,.12);display:flex;align-items:center;gap:6px;font-family:inherit}
-.lb::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--plasma);flex:none}
-.lb.on{background:var(--chipOn);color:var(--chipOnInk);border-color:transparent}
-.lb.on::before{background:var(--chipOnInk)}
-.lb:focus-visible{outline:2px solid var(--plasma);outline-offset:2px}
-#panel{position:absolute;left:16px;top:16px;width:372px;max-height:calc(100% - 32px);overflow:auto;background:var(--panel);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;
-  box-shadow:0 10px 40px rgba(10,20,40,.18)}
-.head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-h1{font-size:20px;line-height:1.25;margin:0;font-weight:700;letter-spacing:-.01em}
-.sub{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
-#collapse{display:none;border:1px solid var(--line);background:var(--chip);color:var(--chipInk);border-radius:10px;width:34px;height:34px;font-size:16px;cursor:pointer;flex:none}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 12px}
-.st{border:1px solid var(--line);background:var(--chip);color:var(--chipInk);border-radius:10px;padding:6px 7px;font:inherit;font-size:11.5px;
-  line-height:1.3;text-align:left;cursor:pointer;min-height:44px}
-.st b{display:block;font-size:11px;color:var(--muted);font-weight:500}
-.st.on{background:var(--chipOn);color:var(--chipOnInk);border-color:transparent}
-.st.on b{color:var(--chipOnInk);opacity:.85}
-.st:focus-visible,.btn:focus-visible,.tg input:focus-visible{outline:2px solid var(--plasma);outline-offset:2px}
-.card{border-top:1px solid var(--line);padding-top:12px}
-#stTitle{font-size:17px;font-weight:700;margin:0 0 6px}
-#stDesc{font-size:13.5px;line-height:1.65;margin:0;color:var(--ink)}
-.vars{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 0}
-.vars span{font-size:11.5px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--copper);font-weight:500}
-.insetWrap{margin:12px 0 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(127,140,160,.06)}
-#inset{display:block;width:100%;height:150px}
-#insetCap{font-size:11.5px;color:var(--muted);padding:6px 10px 8px;line-height:1.45}
-.ctrl{display:flex;gap:6px;margin:12px 0 0}
-.btn{flex:1;border:1px solid var(--line);background:var(--chip);color:var(--chipInk);border-radius:10px;padding:9px 6px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;min-height:40px}
-.btn.primary{background:var(--chipOn);color:var(--chipOnInk);border-color:transparent}
-.tgs{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;font-size:12.5px;color:var(--muted)}
-.tg{display:flex;align-items:center;gap:6px;cursor:pointer}
-.tg input{accent-color:var(--plasma);width:16px;height:16px;margin:0}
-#mod{display:none;margin:12px 0 0;border:1px solid var(--plasma);border-radius:12px;padding:10px 12px;position:relative}
-#mod h3{margin:0 0 4px;font-size:14px}
-#mod p{margin:0;font-size:13px;line-height:1.6}
-#modX{position:absolute;right:6px;top:4px;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px}
-.foot{font-size:11px;color:var(--muted);margin:12px 0 0;line-height:1.5}
-#hint{position:absolute;right:14px;bottom:12px;font-size:12px;color:var(--muted);background:var(--labelBg);border:1px solid var(--line);padding:6px 10px;border-radius:10px}
-#err{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px;line-height:1.6}
-#recBar{display:none;position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(880px,calc(100% - 40px));background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:16px 24px 18px;box-shadow:0 10px 40px rgba(10,20,40,.2)}
-#recBar .rn{font-size:13px;color:var(--plasma);font-weight:700;margin:0 0 2px}
-#recBar .rt{font-size:26px;font-weight:700;margin:0 0 6px;letter-spacing:-.01em}
-#recBar .rd{font-size:15.5px;line-height:1.6;margin:0;color:var(--ink)}
-#recProg{display:flex;gap:4px;margin:12px 0 0}
-#recProg i{flex:1;height:4px;border-radius:2px;background:var(--line)}
-#recProg i.on{background:var(--plasma)}
-#recTitle{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 40%,var(--bg1),var(--bg2));transition:opacity .8s}
-#recTitle h2{font-size:clamp(28px,5vw,56px);margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.2}
-#recTitle p{font-size:clamp(14px,2vw,21px);color:var(--muted);margin:12px 0 0;line-height:1.5}
-#recExit{display:none;position:absolute;right:14px;top:14px;border:1px solid var(--line);background:var(--labelBg);color:var(--muted);border-radius:10px;padding:7px 12px;font:inherit;font-size:12px;cursor:pointer;opacity:.3}
-#recExit:hover,#recExit:focus-visible{opacity:1}
-body.rec #panel,body.rec #hint{display:none}
-body.rec #recBar,body.rec #recExit{display:block}
-@media (max-width:760px){#recBar{padding:12px 14px 14px;width:calc(100% - 16px);bottom:calc(8px + env(safe-area-inset-bottom,0px))}#recBar .rt{font-size:19px}#recBar .rd{font-size:13.5px}}
-@media (max-width:760px){
-  #panel{left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:auto;max-height:50%;padding:14px 14px 12px;border-radius:14px}
-  #collapse{display:block}
-  #panel.collapsed .body{display:none}
-  h1{font-size:17px}
-  .steps{grid-template-columns:repeat(3,1fr)}
-  #hint{display:none}
-  .lb{font-size:11px;padding:2px 7px 2px 6px}
-}
-
-#dock{position:absolute;right:16px;top:16px;width:340px;max-height:calc(100% - 32px);overflow:auto;background:var(--panel);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;
-  box-shadow:0 10px 40px rgba(10,20,40,.18);font-size:12.5px}
-#dock h2{font-size:15px;margin:0;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--chipOn);color:var(--chipOnInk);letter-spacing:.04em}
-.badge.fault{background:var(--fault);color:#fff}.badge.hold,.badge.rework{background:var(--warn);color:#1b1300}.badge.pause{background:var(--chip);color:var(--muted);border:1px solid var(--line)}
-.dsec{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
-.dsec>p.h{margin:0 0 6px;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.03em}
-#seqRow{display:flex;flex-wrap:wrap;gap:4px}
-.sq{font-size:10px;padding:3px 6px;border-radius:6px;border:1px solid var(--line);color:var(--muted);font-weight:500}
-.sq.done{color:var(--ink)}
-.sq.on{background:var(--chipOn);color:var(--chipOnInk);border-color:transparent}
-.sq.side{border-style:dashed}.sq.side.on{background:var(--warn);color:#1b1300;border-style:solid}.sq.bad.on{background:var(--fault);color:#fff}
-.ro{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:0}
-.ro div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dotted var(--line);padding:2px 0}
-.ro dt{color:var(--muted)}.ro dd{margin:0;font-variant-numeric:tabular-nums;font-weight:500}
-.ro div.warn dd{color:var(--fault)}
-#chart{display:block;width:100%;height:118px;margin-top:8px}
-@media (min-width:761px){#hint{right:372px}}
-#fltBtns{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.fb{border:1px solid var(--line);background:var(--chip);color:var(--chipInk);border-radius:9px;padding:6px 7px;font:inherit;font-size:11.5px;text-align:left;cursor:pointer;line-height:1.3;min-height:44px}
-.fb b{margin-right:5px;color:var(--muted)}.fb small{display:block;font-size:10px;color:var(--muted)}
-.fb.armed{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
-.fb.armed small{color:var(--ink)}
-.fb:focus-visible,#rstBtn:focus-visible,#scnBtn:focus-visible{outline:2px solid var(--plasma);outline-offset:2px}
-#rstBtn,#scnBtn{width:100%;margin-top:6px;border:1px solid var(--line);background:var(--chip);color:var(--chipInk);border-radius:10px;padding:8px;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;min-height:40px}
-#rstBtn:not(:disabled){background:var(--fault);color:#fff;border-color:transparent}
-#rstBtn:disabled{opacity:.55;cursor:default}
-#scnBtn{background:var(--chipOn);color:var(--chipOnInk);border-color:transparent}
-.opts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted)}
-.opts select{font:inherit;font-size:12px;background:var(--chip);color:var(--chipInk);border:1px solid var(--line);border-radius:8px;padding:3px 6px}
-#evLog{list-style:none;margin:0;padding:0;max-height:150px;overflow:auto;font-size:11.5px;line-height:1.45}
-#evLog li{padding:3px 0;border-bottom:1px solid var(--line)}
-#evLog time{color:var(--muted);margin-right:6px;font-variant-numeric:tabular-nums}
-#evLog li.warn{color:var(--warnInk)}#evLog li.fault{color:var(--fault)}
-.fban{display:none;position:absolute;left:50%;top:16px;transform:translateX(-50%);width:min(520px,calc(100% - 32px));border-radius:14px;padding:12px 16px;
-  box-shadow:0 10px 40px rgba(10,20,40,.25);border:2px solid var(--fault);background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:5}
-.fban.rework,.fban.hold{border-color:var(--warn)}
-.fban p{margin:0}.fban .k{font-size:11.5px;font-weight:700;color:var(--fault);letter-spacing:.05em}.fban.rework .k,.fban.hold .k{color:var(--warnInk)}
-.fban .t{font-size:19px;font-weight:700;margin:2px 0 4px}.fban .d{font-size:13px;line-height:1.55}.fban .d b{color:var(--muted);font-weight:500;margin-right:6px}
-#dockBtn{display:none;position:absolute;right:8px;top:8px;z-index:6;border:1px solid var(--line);background:var(--labelBg);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-height:40px}
-body.rec #dock,body.rec #dockBtn{display:none}
-@media (max-width:760px){
-  #dock{display:none;left:8px;right:8px;top:56px;width:auto;max-height:45%}
-  #dock.open{display:block}
-  #dockBtn{display:block}
-  .fban{top:56px}
-}
-@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto} }
+/* VOICE work: an operator console for a three-tool training cell
+   IDEA the cell controller screen of a small fab line: one 3D bay view, one control rail
+   PICTURE the live 3D cell (prep station, flip-chip bonder, batch oven) moving through a lot
+   COLOUR ground #eef2f6, ink #13202f, violet #5b45e0 (activated surface / active step), amber #e0a21b rework, red #c62828 fault, green #1f9d5a ok
+   TYPE Noto Sans KR (UI), JetBrains Mono (values)
+   LAYOUT laptop: 3D left, 400 px rail right; phone: 3D on top (52vh), rail below */
+:root{--bg:#eef2f6;--panel:#ffffff;--ink:#13202f;--mute:#5d6b7c;--line:rgba(19,32,47,.12);--vi:#5b45e0;--vi2:#ece9ff;--am:#e0a21b;--am2:#fff4d6;--rd:#c62828;--rd2:#fde8e8;--gr:#1f9d5a;--gr2:#e3f5ea;--chip:#f3f5f8;--view:radial-gradient(ellipse at 50% 35%,#f6f9fc,#d6dee8)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--panel:#161d27;--ink:#e6edf5;--mute:#93a1b2;--line:rgba(230,237,245,.12);--vi:#8c7bff;--vi2:#262046;--am:#f2b632;--am2:#3a2e0e;--rd:#ff6b6b;--rd2:#3d1717;--gr:#4cc489;--gr2:#11301f;--chip:#1e2733;--view:radial-gradient(ellipse at 50% 35%,#2a3442,#121821)}}
+:root[data-theme="dark"]{--bg:#0f141b;--panel:#161d27;--ink:#e6edf5;--mute:#93a1b2;--line:rgba(230,237,245,.12);--vi:#8c7bff;--vi2:#262046;--am:#f2b632;--am2:#3a2e0e;--rd:#ff6b6b;--rd2:#3d1717;--gr:#4cc489;--gr2:#11301f;--chip:#1e2733;--view:radial-gradient(ellipse at 50% 35%,#2a3442,#121821)}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;font-size:14px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100%}
+.view{position:relative;min-width:0;background:var(--view);overflow:hidden;touch-action:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.rail{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:16px 18px 28px;min-width:0}
+h1{font-size:20px;line-height:1.2;margin:0;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:4px 0 0;font-size:13px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.lanes{display:grid;align-items:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 0}
+.lane{border:1px solid var(--line);border-radius:10px;padding:8px 9px;min-width:0}
+.lane .k{font-size:12px;color:var(--mute)}.lane .s{font-weight:700;font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane.on{border-color:var(--vi);background:var(--vi2)}.lane.hold{border-color:var(--am);background:var(--am2)}.lane.fault{border-color:var(--rd);background:var(--rd2)}.lane.done .s{color:var(--gr)}
+.now{margin-top:12px;border-radius:12px;padding:12px 14px;background:var(--chip)}
+.now .t{font-size:18px;font-weight:700}.now .d{color:var(--mute);font-size:13px;line-height:1.5;margin-top:3px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.qbar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}.qbar i{display:block;height:100%;width:0;background:var(--vi)}
+.sec{margin-top:16px}.sec>.h{font-size:12px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:start}
+.dmap{display:grid;grid-template-columns:repeat(3,34px);gap:4px}
+.dmap span{width:34px;height:34px;border-radius:6px;background:var(--chip);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mute)}
+.dmap span.fly{background:var(--vi2);border-color:var(--vi);color:var(--vi)}.dmap span.ok{background:var(--gr2);border-color:var(--gr);color:var(--gr)}
+.dmap span.ng{background:var(--rd2);border-color:var(--rd);color:var(--rd)}
+.legend{font-size:11px;color:var(--mute);margin-top:6px;line-height:1.5}
+.sig .n{font-size:12px;color:var(--mute)}.sig .v{font-size:22px;font-weight:700}
+#chart{width:100%;height:86px;display:block;margin-top:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--vi)}button.on{background:var(--vi);border-color:var(--vi);color:#fff}
+.faults{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.faults button{text-align:left;padding:6px 8px;line-height:1.25;min-width:0}
+.faults button b{display:block;font-size:12px}.faults button small{color:var(--mute);font-size:11px}
+.faults button.armed{border-color:var(--am);background:var(--am2)}.faults button.armed small{color:var(--ink)}
+#rst{width:100%;margin-top:8px;font-weight:700;display:none}
+#rst.hold{display:block;background:var(--am);border-color:var(--am);color:#1b1300}#rst.fault{display:block;background:var(--rd);border-color:var(--rd);color:#fff}
+.log{font-size:12px;line-height:1.55;max-height:170px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:6px 9px}
+.log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.log .w{color:#9a6a00}.log .f{color:var(--rd)}
+:root[data-theme="dark"] .log .w{color:var(--am)}
+.flow{display:flex;flex-wrap:wrap;gap:4px}.flow span{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--chip);color:var(--mute)}
+.flow span.on{background:var(--vi);color:#fff}.flow span.done{color:var(--ink)}.flow i{font-style:normal;color:var(--mute);font-size:11px;padding:2px 0}
+/* overlays in the 3D view */
+.tag{position:absolute;transform:translate(-50%,-100%);font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.88);color:#13202f;box-shadow:0 2px 10px rgba(10,20,40,.15);pointer-events:none;white-space:nowrap}
+.tag.on{background:#5b45e0;color:#fff}
+.ban{position:absolute;left:50%;top:56px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));background:rgba(255,255,255,.97);color:#13202f;border-left:6px solid #c62828;border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(10,20,40,.22)}
+.ban.rw{border-left-color:#e0a21b}.ban .k{font-size:12px;font-weight:700;color:#c62828}.ban.rw .k{color:#8a5a00}
+.ban .t{font-size:17px;font-weight:700;margin:1px 0 2px}.ban .d{font-size:13px;line-height:1.5}
+.cap{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(760px,calc(100% - 32px));background:rgba(19,32,47,.84);color:#fff;border-radius:12px;padding:9px 16px;font-size:15px;line-height:1.5;text-align:center}
+.vtools{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.vtools button{background:rgba(255,255,255,.9);color:#13202f;border-color:rgba(19,32,47,.15);font-size:12px;padding:5px 9px}
+.vtools button.on{background:#5b45e0;color:#fff}
+.card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at 50% 40%,#f6f9fc,#d6dee8);color:#13202f;padding:0 40px}
+.card[hidden]{display:none}.card h2{font-size:44px;margin:0;letter-spacing:-.02em;line-height:1.15}.card p{font-size:20px;color:#56667a;margin:14px 0 0;line-height:1.5}.card .tag2{font-size:16px;color:#5b45e0;font-weight:700;margin:0 0 12px}
+.clock{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.9);color:#13202f;border-radius:10px;padding:6px 10px;font-size:12px;text-align:right;box-shadow:0 2px 10px rgba(10,20,40,.12)}
+.clock b{font-size:16px}
+@media (max-width:900px){.app{grid-template-columns:1fr;grid-template-rows:52vh auto;height:auto}.view{height:52vh}.rail{border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}.cap{font-size:12px;bottom:8px;padding:6px 10px}}
 </style>
-</head>
-<body>
-<div id="app">
-  <canvas id="c" aria-label="교육용 하이브리드 본더 3D 모델"></canvas>
-  <div id="labels"></div>
-  <div id="err">이 브라우저에서 WebGL을 시작하지 못했습니다. 하드웨어 가속을 켜거나 다른 브라우저에서 열어 주세요.</div>
-  <aside id="panel">
-    <div class="head">
-      <div>
-        <h1>HB-EDU v3 디지털 트윈</h1>
-        <p class="sub">구역 분리 구조에서 로트 검증·8단계 공정·에러 핸들링을 한 화면에서 시연</p>
-      </div>
-      <button id="collapse" aria-label="패널 접기">▾</button>
-    </div>
-    <div class="body">
-      <div class="steps" id="steps"></div>
-      <div class="card">
-        <h2 id="stTitle"></h2>
-        <p id="stDesc"></p>
-        <div class="vars" id="stVars"></div>
-        <div class="insetWrap">
-          <canvas id="inset"></canvas>
-          <div id="insetCap"></div>
-        </div>
-      </div>
-      <div class="ctrl">
-        <button class="btn" id="prev">이전 단계</button>
-        <button class="btn primary" id="play">일시정지</button>
-        <button class="btn" id="next">다음 단계</button>
-      </div>
-      <div class="ctrl">
-        <button class="btn" id="overview">전체 보기</button>
-        <button class="btn primary" id="recBtn">녹화 모드 시작</button>
-      </div>
-      <div class="tgs">
-        <label class="tg"><input type="checkbox" id="tgLabel" checked>모듈 라벨</label>
-        <label class="tg"><input type="checkbox" id="tgCover" checked>전면 커버</label>
-        <label class="tg"><input type="checkbox" id="tgAir" checked>층류 기류</label>
-        <label class="tg"><input type="checkbox" id="tgFollow" checked>단계별 카메라 이동</label>
-      </div>
-      <div id="mod"><button id="modX" aria-label="닫기">×</button><h3 id="modT"></h3><p id="modP"></p></div>
-      <p class="foot">컨셉 렌더링입니다. 수치는 software/hbedu 시뮬레이터와 같은 모델의 예시값이며, 음성 설명은 브라우저 내장 한국어 음성을 씁니다.</p>
-    </div>
-  </aside>
 
-  <button id="dockBtn" aria-label="HMI 패널 열기">HMI</button>
-  <div id="fban" class="fban" role="alert" aria-live="assertive"></div>
-  <aside id="dock" aria-label="디지털 트윈 HMI">
-    <h2>HMI · 시퀀서 <span class="badge" id="runSt">RUN</span></h2>
-    <div class="dsec"><p class="h">상태 머신</p><div id="seqRow"></div></div>
-    <div class="dsec"><p class="h">실시간 값</p>
-      <dl class="ro">
-        <div><dt>헤드 XYZ</dt><dd id="roPos"></dd></div><div><dt>장비 시간</dt><dd id="roM"></dd></div>
-        <div><dt>하중 N</dt><dd id="roF"></dd></div><div><dt>Q-time s</dt><dd id="roQ"></dd></div>
-        <div><dt>정렬 µm</dt><dd id="roA"></dd></div><div><dt>핫플레이트 °C</dt><dd id="roT"></dd></div>
-      </dl>
-      <canvas id="chart" aria-label="현재 단계의 핵심 신호 그래프"></canvas>
+<div class="app">
+  <div class="view" id="view">
+    <canvas id="gl"></canvas>
+    <div id="tags"></div>
+    <div class="ban" id="ban" hidden><div class="k" id="bk"></div><div class="t" id="bt"></div><div class="d" id="bd"></div></div>
+    <div class="clock"><div>장비 시간</div><b class="mono" id="clk">0:00:00</b></div>
+    <div class="cap" id="cap" hidden></div>
+    <div class="card" id="card" hidden><p class="tag2" id="ctag"></p><h2 id="ch"></h2><p id="cp"></p></div>
+    <div class="vtools">
+      <button id="camAuto" class="on" type="button">카메라 자동</button>
+      <button data-cam="cell" type="button">셀 전체</button>
+      <button data-cam="A" type="button">A</button><button data-cam="B" type="button">B</button><button data-cam="C" type="button">C</button>
     </div>
-    <div class="dsec"><p class="h">고장 주입 (예약형은 해당 단계에서 발생)</p>
-      <div id="fltBtns"></div>
-      <button id="rstBtn" disabled>복구 대기 없음</button>
-      <button id="scnBtn">시연 시나리오 실행 (E01 → E02 자동 복구)</button>
+  </div>
+  <aside class="rail">
+    <h1>HB-EDU v3 beta 셀 디지털 트윈</h1>
+    <p class="sub">다이 준비 장비 → 플립칩 본더 → 일괄 열처리 오븐. 로트 하나 = 캐리어 1장(다이 9개) = 대상 웨이퍼 1장</p>
+    <div class="lanes">
+      <div class="lane" id="lA"><div class="k">A 다이 준비</div><div class="s" id="sA">대기</div></div>
+      <div class="lane" id="lB"><div class="k">B 본더</div><div class="s" id="sB">대기</div></div>
+      <div class="lane" id="lC"><div class="k">C 오븐</div><div class="s" id="sC">대기</div></div>
     </div>
-    <div class="dsec"><div class="opts">
-      <label class="tg"><input type="checkbox" id="voiceTg">음성 설명</label>
-      <label>속도 <select id="spdSel"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
-    </div></div>
-    <div class="dsec"><p class="h">이벤트 로그</p><ul id="evLog"></ul></div>
+    <div class="now">
+      <div class="row"><div class="t" id="nt">준비</div><span class="mono" id="nd" style="color:var(--mute);font-size:12px"></span></div>
+      <div class="d" id="ndesc"></div>
+    </div>
+    <div class="ctl">
+      <button id="play" type="button">❚❚ 일시정지</button>
+      <button data-sp="1" type="button">1×</button><button data-sp="2" class="on" type="button">2×</button><button data-sp="4" type="button">4×</button>
+      <button id="ff" class="on" type="button" title="다이 2–9는 빠르게 재생">다이 2–9 빠르게</button>
+      <button id="restart" type="button">처음부터</button>
+      <button id="voice" type="button">음성 설명</button>
+    </div>
+    <div class="sec">
+      <div class="row"><div class="h" style="margin:0">캐리어 Q-time (플라즈마 끝 → 마지막 다이 접합)</div><b class="mono" id="qt">—</b></div>
+      <div class="qbar"><i id="qb"></i></div>
+    </div>
+    <div class="sec grid2">
+      <div><div class="h">다이 지도 (캐리어 → 웨이퍼)</div><div class="dmap" id="dmap"></div>
+        <div class="legend">보라 이동 중 · 초록 접합 · 빨강 불량</div></div>
+      <div class="sig"><div class="h">지금 보는 값</div><div class="n" id="sn">—</div><div class="v mono" id="sv">—</div><canvas id="chart"></canvas></div>
+    </div>
+    <div class="sec"><div class="h">공정 흐름</div><div class="flow" id="flow"></div></div>
+    <div class="sec">
+      <div class="h">고장 넣어 보기 (단계에서 발생하도록 예약 · E05·E07은 즉시)</div>
+      <div class="faults" id="faults"></div>
+      <button id="rst" type="button"></button>
+      <div class="ctl" style="margin-top:8px"><button id="scn" type="button">시연 시나리오: E09 → 재활성화 → E01 → E08</button></div>
+    </div>
+    <div class="sec"><div class="h">이벤트 기록</div><div class="log" id="log"></div></div>
   </aside>
-  <div id="hint">드래그로 회전, 휠·핀치로 확대, 라벨을 누르면 모듈 설명</div>
-  <div id="recBar" aria-live="polite"><p class="rn" id="recN"></p><p class="rt" id="recT"></p><p class="rd" id="recD"></p><div id="recProg"></div></div>
-  <div id="recTitle"><h2></h2><p></p></div>
-  <button id="recExit">녹화 모드 끝내기 (Esc)</button>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
 <script>
-(function(){
 "use strict";
-if(typeof THREE==="undefined"){document.getElementById("err").style.display="flex";return;}
-const $=id=>document.getElementById(id);
-const canvas=$("c");
-let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});}
-catch(e){$("err").style.display="flex";return;}
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.05;
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.setClearColor(0x000000,0);
+const HB = {"parts":[{"n":"Lab_Bench_Top_2700x620","k":"box","m":"white","g":"static","a_":"01_Bench_Bonder_Base","c":[-50.0,0.0,-95.0],"s":[2700.0,620.0,30.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Lab_Bench_Leg_1F","k":"box","m":"alud","g":"static","a_":"01_Bench_Bonder_Base","c":[-1350.0,-270.0,-460.0],"s":[40.0,40.0,700.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Lab_Bench_Leg_1B","k":"box","m":"alud","g":"static","a_":"01_Bench_Bonder_Base","c":[-1350.0,270.0,-460.0],"s":[40.0,40.0,700.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Lab_Bench_Leg_2F","k":"box","m":"alud","g":"static","a_":"01_Bench_Bonder_Base","c":[-450.0,-270.0,-460.0],"s":[40.0,40.0,700.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Lab_Bench_Leg_2B","k":"box","m":"alud","g":"static","a_":"01_Bench_Bonder_Base","c":[-450.0,270.0,-460.0],"s":[40.0,40.0,700.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Lab_Bench_Leg_3F","k":"box","m":"alud","g":"static","a_":"01_Bench_Bonder_Base","c":[450.0,-270.0,-460.0],"s":[40.0,40.0,700.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Lab_Bench_Leg_3B","k":"box","m":"alud","g":"static","a_":"01_Bench_Bonder_Base","c":[450.0,270.0,-460.0],"s":[40.0,40.0,700.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Lab_Bench_Leg_4F","k":"box","m":"alud","g":"static","a_":"01_Bench_Bonder_Base","c":[1250.0,-270.0,-460.0],"s":[40.0,40.0,700.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Lab_Bench_Leg_4B","k":"box","m":"alud","g":"static","a_":"01_Bench_Bonder_Base","c":[1250.0,270.0,-460.0],"s":[40.0,40.0,700.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Granite_Base_640x520x50","k":"box","m":"granite","g":"static","a_":"01_Bench_Bonder_Base","c":[0.0,0.0,-25.0],"s":[640.0,520.0,50.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Isolator_1","k":"cyl","m":"rubber","g":"static","a_":"01_Bench_Bonder_Base","b":[-270.0,-210.0,-80.0],"a":[0.0,0.0,1.0],"h":30,"r":25},{"n":"Isolator_2","k":"cyl","m":"rubber","g":"static","a_":"01_Bench_Bonder_Base","b":[270.0,-210.0,-80.0],"a":[0.0,0.0,1.0],"h":30,"r":25},{"n":"Isolator_3","k":"cyl","m":"rubber","g":"static","a_":"01_Bench_Bonder_Base","b":[-270.0,210.0,-80.0],"a":[0.0,0.0,1.0],"h":30,"r":25},{"n":"Isolator_4","k":"cyl","m":"rubber","g":"static","a_":"01_Bench_Bonder_Base","b":[270.0,210.0,-80.0],"a":[0.0,0.0,1.0],"h":30,"r":25},{"n":"Profile_Post_1_20x20","k":"box","m":"alu","g":"static","a_":"01_Bench_Bonder_Base","c":[-300.0,-240.0,230.0],"s":[20.0,20.0,460.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Post_2_20x20","k":"box","m":"alu","g":"static","a_":"01_Bench_Bonder_Base","c":[300.0,-240.0,230.0],"s":[20.0,20.0,460.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Post_3_20x20","k":"box","m":"alu","g":"static","a_":"01_Bench_Bonder_Base","c":[-300.0,240.0,230.0],"s":[20.0,20.0,460.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Post_4_20x20","k":"box","m":"alu","g":"static","a_":"01_Bench_Bonder_Base","c":[300.0,240.0,230.0],"s":[20.0,20.0,460.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Top_Front","k":"box","m":"alu","g":"static","a_":"01_Bench_Bonder_Base","c":[0.0,-240.0,450.0],"s":[620.0,20.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Top_Back","k":"box","m":"alu","g":"static","a_":"01_Bench_Bonder_Base","c":[0.0,240.0,450.0],"s":[620.0,20.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Top_Left","k":"box","m":"alu","g":"static","a_":"01_Bench_Bonder_Base","c":[-300.0,0.0,450.0],"s":[20.0,500.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Top_Right","k":"box","m":"alu","g":"static","a_":"01_Bench_Bonder_Base","c":[300.0,0.0,450.0],"s":[20.0,500.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Bottom_Front","k":"box","m":"alu","g":"static","a_":"01_Bench_Bonder_Base","c":[0.0,-240.0,10.0],"s":[620.0,20.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Bottom_Back","k":"box","m":"alu","g":"static","a_":"01_Bench_Bonder_Base","c":[0.0,240.0,10.0],"s":[620.0,20.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Bottom_Left","k":"box","m":"alu","g":"static","a_":"01_Bench_Bonder_Base","c":[-300.0,0.0,10.0],"s":[20.0,500.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Bottom_Right","k":"box","m":"alu","g":"static","a_":"01_Bench_Bonder_Base","c":[300.0,0.0,10.0],"s":[20.0,500.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"PC_Panel_Back_t4","k":"box","m":"panel","g":"static","a_":"02_Bonder_Mini_Environment","c":[0.0,240.0,230.0],"s":[580.0,4.0,420.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"PC_Panel_Left_t4","k":"box","m":"panel","g":"static","a_":"02_Bonder_Mini_Environment","c":[-300.0,0.0,230.0],"s":[4.0,460.0,420.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"PC_Panel_Right_t4","k":"box","m":"panel","g":"static","a_":"02_Bonder_Mini_Environment","c":[300.0,0.0,230.0],"s":[4.0,460.0,420.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"PC_Door_Front_t4","k":"box","m":"panel","g":"door","a_":"02_Bonder_Mini_Environment","c":[0.0,-240.0,230.0],"s":[580.0,4.0,420.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Door_Handle","k":"box","m":"alu","g":"door","a_":"02_Bonder_Mini_Environment","c":[250.0,-245.0,230.0],"s":[6.0,5.0,80.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Carrier_Load_Hatch_Frame","k":"box","m":"alud","g":"door","a_":"02_Bonder_Mini_Environment","c":[-150.0,-241.0,40.0],"s":[130.0,6.0,40.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"HEPA_FFU_Housing","k":"box","m":"white","g":"static","a_":"02_Bonder_Mini_Environment","c":[0.0,0.0,485.0],"s":[640.0,520.0,50.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"FFU_Fan_Motor","k":"box","m":"white","g":"static","a_":"02_Bonder_Mini_Environment","c":[0.0,0.0,530.0],"s":[220.0,160.0,40.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Ionizer_Bar","k":"box","m":"black","g":"static","a_":"02_Bonder_Mini_Environment","c":[0.0,-215.0,430.0],"s":[560.0,12.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Signal_Tower_Pole","k":"cyl","m":"alu","g":"static","a_":"02_Bonder_Mini_Environment","b":[280.0,-215.0,510.0],"a":[0.0,0.0,1.0],"h":20,"r":6},{"n":"Signal_Tower_Green","k":"cyl","m":"green","g":"static","a_":"02_Bonder_Mini_Environment","b":[280.0,-215.0,530.0],"a":[0.0,0.0,1.0],"h":15,"r":9},{"n":"Signal_Tower_Yellow","k":"cyl","m":"yellow","g":"static","a_":"02_Bonder_Mini_Environment","b":[280.0,-215.0,545.0],"a":[0.0,0.0,1.0],"h":15,"r":9},{"n":"Signal_Tower_Red","k":"cyl","m":"red","g":"static","a_":"02_Bonder_Mini_Environment","b":[280.0,-215.0,560.0],"a":[0.0,0.0,1.0],"h":15,"r":9},{"n":"Indexer_Base","k":"box","m":"alud","g":"static","a_":"03_Die_Supply_Flipper","c":[-150.0,-130.0,5.0],"s":[170.0,170.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Indexer_XY_Table","k":"box","m":"alu","g":"carrier","a_":"03_Die_Supply_Flipper","c":[-150.0,-130.0,16.0],"s":[150.0,150.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Carrier_Vacuum_Chuck","k":"cyl","m":"ceramic","g":"carrier","a_":"03_Die_Supply_Flipper","b":[-150.0,-130.0,22.0],"a":[0.0,0.0,1.0],"h":12,"r":52},{"n":"Flipper_Post","k":"box","m":"alud","g":"static","a_":"03_Die_Supply_Flipper","c":[-90.0,-225.0,15.0],"s":[20.0,20.0,30.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Flipper_Rotary_Actuator","k":"box","m":"black","g":"static","a_":"03_Die_Supply_Flipper","c":[-90.0,-212.0,46.0],"s":[30.0,30.0,30.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Flipper_Shaft","k":"cyl","m":"steel","g":"static","a_":"03_Die_Supply_Flipper","b":[-90.0,-197.0,46.0],"a":[0.0,1.0,0.0],"h":61,"r":5},{"n":"Bernoulli_Pad","k":"cyl","m":"steel","g":"flipper","a_":"03_Die_Supply_Flipper","b":[-150.0,-130.0,35.575],"a":[0.0,0.0,1.0],"h":4,"r":12},{"n":"Bernoulli_Edge_Pin_1","k":"cyl","m":"black","g":"flipper","a_":"03_Die_Supply_Flipper","b":[-161.5,-130.0,34.675],"a":[0.0,0.0,1.0],"h":1.2,"r":1.0},{"n":"Bernoulli_Edge_Pin_2","k":"cyl","m":"black","g":"flipper","a_":"03_Die_Supply_Flipper","b":[-138.5,-130.0,34.675],"a":[0.0,0.0,1.0],"h":1.2,"r":1.0},{"n":"Bernoulli_Edge_Pin_3","k":"cyl","m":"black","g":"flipper","a_":"03_Die_Supply_Flipper","b":[-150.0,-141.5,34.675],"a":[0.0,0.0,1.0],"h":1.2,"r":1.0},{"n":"Bernoulli_Edge_Pin_4","k":"cyl","m":"black","g":"flipper","a_":"03_Die_Supply_Flipper","b":[-150.0,-118.5,34.675],"a":[0.0,0.0,1.0],"h":1.2,"r":1.0},{"n":"Bernoulli_Pad_Holder","k":"box","m":"alud","g":"flipper","a_":"03_Die_Supply_Flipper","c":[-150.0,-130.0,41.575],"s":[26.0,26.0,4.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Flipper_Arm","k":"box","m":"alu","g":"flipper","a_":"03_Die_Supply_Flipper","c":[-120.0,-130.0,46.575],"s":[64.0,12.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Flipper_Hub","k":"cyl","m":"alud","g":"flipper","a_":"03_Die_Supply_Flipper","b":[-90.0,-138.0,46.0],"a":[0.0,1.0,0.0],"h":16,"r":8},{"n":"Reject_Bin","k":"box","m":"tray","g":"static","a_":"03_Die_Supply_Flipper","c":[140.0,-130.0,15.0],"s":[50.0,50.0,30.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Y_Linear_Guide_L","k":"box","m":"steel","g":"static","a_":"04_Gantry_BondHead","c":[-270.0,0.0,5.0],"s":[15.0,440.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Y_Linear_Motor_Track_L","k":"box","m":"black","g":"static","a_":"04_Gantry_BondHead","c":[-248.0,0.0,7.0],"s":[10.0,420.0,14.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gantry_Carriage_L","k":"box","m":"alud","g":"gantry","a_":"04_Gantry_BondHead","c":[-270.0,146.5,16.0],"s":[30.0,50.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gantry_Pillar_L","k":"box","m":"alu","g":"gantry","a_":"04_Gantry_BondHead","c":[-270.0,146.5,166.0],"s":[40.0,60.0,288.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Y_Linear_Guide_R","k":"box","m":"steel","g":"static","a_":"04_Gantry_BondHead","c":[270.0,0.0,5.0],"s":[15.0,440.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Y_Linear_Motor_Track_R","k":"box","m":"black","g":"static","a_":"04_Gantry_BondHead","c":[248.0,0.0,7.0],"s":[10.0,420.0,14.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gantry_Carriage_R","k":"box","m":"alud","g":"gantry","a_":"04_Gantry_BondHead","c":[270.0,146.5,16.0],"s":[30.0,50.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gantry_Pillar_R","k":"box","m":"alu","g":"gantry","a_":"04_Gantry_BondHead","c":[270.0,146.5,166.0],"s":[40.0,60.0,288.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gantry_Beam","k":"box","m":"alu","g":"gantry","a_":"04_Gantry_BondHead","c":[0.0,146.5,340.0],"s":[580.0,50.0,60.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"X_Linear_Guide","k":"box","m":"steel","g":"gantry","a_":"04_Gantry_BondHead","c":[0.0,118.5,352.0],"s":[540.0,6.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"X_Linear_Motor_Track","k":"box","m":"black","g":"gantry","a_":"04_Gantry_BondHead","c":[0.0,118.5,328.0],"s":[520.0,6.0,16.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"X_Carriage_Plate","k":"box","m":"alud","g":"carriage","a_":"04_Gantry_BondHead","c":[0.0,110.5,340.0],"s":[110.0,10.0,120.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Z_Axis_Body","k":"box","m":"black","g":"carriage","a_":"04_Gantry_BondHead","c":[0.0,97.5,300.0],"s":[50.0,16.0,200.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Z_Slide_Plate","k":"box","m":"alud","g":"head","a_":"04_Gantry_BondHead","c":[0.0,85.5,280.0],"s":[44.0,8.0,120.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"BondHead_Top_Plate","k":"box","m":"alu","g":"head","a_":"04_Gantry_BondHead","c":[0.0,60.0,281.25],"s":[43.0,43.0,5.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"BondHead_VCM","k":"cyl","m":"black","g":"head","a_":"04_Gantry_BondHead","b":[0.0,60.0,242.75],"a":[0.0,0.0,1.0],"h":36,"r":18},{"n":"BondHead_VCM_Coil","k":"cyl","m":"copper","g":"head","a_":"04_Gantry_BondHead","b":[0.0,60.0,258.0],"a":[0.0,0.0,1.0],"h":5,"r":18.5},{"n":"BondHead_LoadCell_20N","k":"cyl","m":"blue","g":"head","a_":"04_Gantry_BondHead","b":[0.0,60.0,231.75],"a":[0.0,0.0,1.0],"h":11,"r":12},{"n":"BondHead_Gimbal","k":"cyl","m":"steel","g":"head","a_":"04_Gantry_BondHead","b":[0.0,60.0,219.75],"a":[0.0,0.0,1.0],"h":12,"r":7.5},{"n":"BondHead_Shank","k":"cyl","m":"steel","g":"head","a_":"04_Gantry_BondHead","b":[0.0,60.0,186.75],"a":[0.0,0.0,1.0],"h":33,"r":4.5},{"n":"BondHead_Backside_Vacuum_Collet","k":"box","m":"black","g":"head","a_":"04_Gantry_BondHead","c":[0.0,60.0,183.75],"s":[18.0,18.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Cable_Chain_Y","k":"box","m":"black","g":"static","a_":"04_Gantry_BondHead","c":[-200.0,30.0,427.5],"s":[40.0,300.0,15.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_Y_Guide_L","k":"box","m":"steel","g":"static","a_":"05_Align_Stage","c":[-69.0,60.0,3.5],"s":[10.0,224.0,7.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_Y_Guide_R","k":"box","m":"steel","g":"static","a_":"05_Align_Stage","c":[69.0,60.0,3.5],"s":[10.0,224.0,7.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_Y_Carriage","k":"box","m":"alu","g":"sy","a_":"05_Align_Stage","c":[0.0,60.0,12.0],"s":[206.0,172.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_X_Guide_F","k":"box","m":"steel","g":"sy","a_":"05_Align_Stage","c":[0.0,0.0,19.5],"s":[198.0,9.0,5.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_X_Guide_B","k":"box","m":"steel","g":"sy","a_":"05_Align_Stage","c":[0.0,120.0,19.5],"s":[198.0,9.0,5.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_X_Carriage","k":"box","m":"alu","g":"sxy","a_":"05_Align_Stage","c":[0.0,60.0,26.5],"s":[172.0,155.0,9.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Theta_Rotary_Stage","k":"cyl","m":"black","g":"sxy","a_":"05_Align_Stage","b":[0.0,60.0,31.0],"a":[0.0,0.0,1.0],"h":11,"r":67},{"n":"Piezo_Flexure_Stage","k":"box","m":"piezo","g":"sxy","a_":"05_Align_Stage","c":[0.0,60.0,45.5],"s":[129.0,129.0,7.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Vacuum_Chuck_Ceramic","k":"cyl","m":"ceramic","g":"sxy","a_":"05_Align_Stage","b":[0.0,60.0,49.0],"a":[0.0,0.0,1.0],"h":7,"r":47},{"n":"Probe_Column","k":"box","m":"alu","g":"static","a_":"05_Align_Stage","c":[-200.0,100.0,73.0],"s":[22.0,26.0,146.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Rail_Arm","k":"box","m":"alu","g":"static","a_":"05_Align_Stage","c":[-200.0,80.0,132.5],"s":[12.0,40.0,7.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Rail","k":"box","m":"steel","g":"static","a_":"05_Align_Stage","c":[-174.0,60.0,132.5],"s":[132.0,10.0,7.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Hanger","k":"box","m":"alud","g":"probe","a_":"05_Align_Stage","c":[-230.0,60.0,124.0],"s":[12.0,12.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Body","k":"box","m":"white","g":"probe","a_":"05_Align_Stage","c":[-170.0,60.0,112.0],"s":[138.0,22.0,14.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Optics","k":"box","m":"black","g":"probe","a_":"05_Align_Stage","c":[-112.0,60.0,112.0],"s":[31.0,26.0,17.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Lens_Up","k":"cyl","m":"lens","g":"probe","a_":"05_Align_Stage","b":[-112.0,60.0,120.5],"a":[0.0,0.0,1.0],"h":7,"r":6},{"n":"Probe_Lens_Down","k":"cyl","m":"lens","g":"probe","a_":"05_Align_Stage","b":[-112.0,60.0,103.5],"a":[0.0,0.0,-1.0],"h":7,"r":6},{"n":"Target_Wafer_100mm","k":"cyl","m":"silicon","g":"sxy","a_":"05_Align_Stage","b":[0.0,60.0,56.0],"a":[0.0,0.0,1.0],"h":0.525,"r":50},{"n":"DarkField_Base","k":"box","m":"alud","g":"static","a_":"06_Die_and_IR_Inspection","c":[40.0,-130.0,4.0],"s":[60.0,50.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_UpCamera","k":"box","m":"black","g":"static","a_":"06_Die_and_IR_Inspection","c":[40.0,-130.0,23.0],"s":[24.0,24.0,30.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_UpLens","k":"cyl","m":"lens","g":"static","a_":"06_Die_and_IR_Inspection","b":[40.0,-130.0,38.0],"a":[0.0,0.0,1.0],"h":10,"r":8},{"n":"DarkField_Laser_Post_L","k":"box","m":"alu","g":"static","a_":"06_Die_and_IR_Inspection","c":[8.0,-130.0,30.0],"s":[6.0,6.0,52.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_Laser_L","k":"box","m":"black","g":"static","a_":"06_Die_and_IR_Inspection","c":[12.0,-130.0,57.0],"s":[20.0,8.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_Laser_Post_R","k":"box","m":"alu","g":"static","a_":"06_Die_and_IR_Inspection","c":[72.0,-130.0,30.0],"s":[6.0,6.0,52.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_Laser_R","k":"box","m":"black","g":"static","a_":"06_Die_and_IR_Inspection","c":[68.0,-130.0,57.0],"s":[20.0,8.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"IR_Camera_Arm_X","k":"box","m":"alu","g":"carriage","a_":"06_Die_and_IR_Inspection","c":[-67.0,110.5,290.0],"s":[40.0,10.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"IR_Camera_Arm_Y","k":"box","m":"alu","g":"carriage","a_":"06_Die_and_IR_Inspection","c":[-80.0,85.0,290.0],"s":[12.0,50.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"IR_Camera_Body","k":"box","m":"black","g":"carriage","a_":"06_Die_and_IR_Inspection","c":[-80.0,60.0,262.5],"s":[30.0,30.0,45.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"IR_Camera_Band","k":"box","m":"irband","g":"carriage","a_":"06_Die_and_IR_Inspection","c":[-80.0,60.0,275.0],"s":[31.0,31.0,5.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"IR_Lens","k":"cyl","m":"black","g":"carriage","a_":"06_Die_and_IR_Inspection","b":[-80.0,60.0,220.0],"a":[0.0,0.0,1.0],"h":20,"r":9},{"n":"IR_Window_1300nm","k":"cyl","m":"irlens","g":"carriage","a_":"06_Die_and_IR_Inspection","b":[-80.0,60.0,218.0],"a":[0.0,0.0,1.0],"h":2,"r":8},{"n":"HMI_Arm","k":"box","m":"alu","g":"static","a_":"07_HMI","c":[327.0,-237.0,180.0],"s":[55.0,5.0,5.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"HMI_Touch_Panel_7in","k":"box","m":"black","g":"static","a_":"07_HMI","c":[365.0,-252.0,180.0],"s":[105.0,8.0,69.0],"R":[[0.906308,-0.422618,0.0],[0.422618,0.906308,0.0],[0.0,0.0,1.0]]},{"n":"Prep_Base_Plate","k":"box","m":"alud","g":"static","a_":"08_Die_Prep_Station","c":[-900.0,0.0,-74.0],"s":[620.0,440.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Prep_Hood_Post_1","k":"box","m":"alu","g":"static","a_":"08_Die_Prep_Station","c":[-1200.0,-210.0,142.0],"s":[20.0,20.0,420.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Prep_Hood_Post_2","k":"box","m":"alu","g":"static","a_":"08_Die_Prep_Station","c":[-600.0,-210.0,142.0],"s":[20.0,20.0,420.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Prep_Hood_Post_3","k":"box","m":"alu","g":"static","a_":"08_Die_Prep_Station","c":[-1200.0,210.0,142.0],"s":[20.0,20.0,420.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Prep_Hood_Post_4","k":"box","m":"alu","g":"static","a_":"08_Die_Prep_Station","c":[-600.0,210.0,142.0],"s":[20.0,20.0,420.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Prep_Hood_Back_Panel","k":"box","m":"panel","g":"static","a_":"08_Die_Prep_Station","c":[-900.0,210.0,142.0],"s":[580.0,4.0,400.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Prep_Hood_Top_Exhaust_Plenum","k":"box","m":"white","g":"static","a_":"08_Die_Prep_Station","c":[-900.0,0.0,372.0],"s":[620.0,440.0,40.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Prep_Exhaust_Duct","k":"cyl","m":"steel","g":"static","a_":"08_Die_Prep_Station","b":[-1050.0,120.0,392.0],"a":[0.0,0.0,1.0],"h":200,"r":45},{"n":"SRD_Motor","k":"cyl","m":"black","g":"static","a_":"08_Die_Prep_Station","b":[-1070.0,-20.0,-68.0],"a":[0.0,0.0,1.0],"h":50,"r":40},{"n":"SRD_Bowl","k":"tube","m":"plastic","g":"static","a_":"08_Die_Prep_Station","b":[-1070.0,-20.0,-68.0],"a":[0.0,0.0,1.0],"h":70,"ro":90,"ri":84},{"n":"SRD_Spin_Chuck","k":"cyl","m":"ceramic","g":"static","a_":"08_Die_Prep_Station","b":[-1070.0,-20.0,-18.0],"a":[0.0,0.0,1.0],"h":8,"r":48},{"n":"SRD_DI_Nozzle_Arm","k":"box","m":"steel","g":"static","a_":"08_Die_Prep_Station","c":[-1020.0,-80.0,30.0],"s":[90.0,10.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"SRD_DI_Nozzle","k":"cyl","m":"steel","g":"static","a_":"08_Die_Prep_Station","b":[-1064.0,-80.0,16.0],"a":[0.0,0.0,1.0],"h":14,"r":3},{"n":"SRD_N2_Nozzle_Arm","k":"box","m":"steel","g":"static","a_":"08_Die_Prep_Station","c":[-1120.0,40.0,30.0],"s":[90.0,10.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"SRD_Arm_Column_L","k":"box","m":"alu","g":"static","a_":"08_Die_Prep_Station","c":[-975.0,-80.0,-13.0],"s":[12.0,12.0,110.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"SRD_Arm_Column_R","k":"box","m":"alu","g":"static","a_":"08_Die_Prep_Station","c":[-1165.0,40.0,-13.0],"s":[12.0,12.0,110.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Chamber_Body","k":"box","m":"white","g":"static","a_":"08_Die_Prep_Station","c":[-840.0,20.0,27.0],"s":[240.0,240.0,190.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Chamber_Door","k":"box","m":"alud","g":"static","a_":"08_Die_Prep_Station","c":[-840.0,-103.0,27.0],"s":[160.0,6.0,120.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Chamber_Viewport","k":"cyl","m":"glass","g":"static","a_":"08_Die_Prep_Station","b":[-840.0,-106.0,32.0],"a":[0.0,-1.0,0.0],"h":4,"r":35},{"n":"Plasma_RF_Controller","k":"box","m":"black","g":"static","a_":"08_Die_Prep_Station","c":[-840.0,-70.0,142.0],"s":[240.0,60.0,40.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Vacuum_Pump","k":"box","m":"alud","g":"static","a_":"08_Die_Prep_Station","c":[-800.0,270.0,-20.0],"s":[160.0,120.0,120.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Vacuum_Line","k":"cyl","m":"steel","g":"static","a_":"08_Die_Prep_Station","b":[-800.0,140.0,60.0],"a":[0.0,1.0,0.0],"h":120,"r":12},{"n":"Plasma_Gas_MFC_N2_O2","k":"box","m":"alud","g":"static","a_":"08_Die_Prep_Station","c":[-950.0,150.0,-23.0],"s":[80.0,60.0,90.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Goniometer_Base","k":"box","m":"alud","g":"static","a_":"08_Die_Prep_Station","c":[-490.0,-110.0,-63.0],"s":[190.0,120.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Goniometer_Stage","k":"box","m":"alu","g":"static","a_":"08_Die_Prep_Station","c":[-490.0,-110.0,-52.0],"s":[50.0,50.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Goniometer_Dispenser","k":"box","m":"alu","g":"static","a_":"08_Die_Prep_Station","c":[-490.0,-110.0,-3.0],"s":[16.0,16.0,50.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Goniometer_Needle","k":"cyl","m":"steel","g":"static","a_":"08_Die_Prep_Station","b":[-490.0,-110.0,-38.0],"a":[0.0,0.0,1.0],"h":10,"r":1.0},{"n":"Goniometer_Column","k":"box","m":"alu","g":"static","a_":"08_Die_Prep_Station","c":[-490.0,-70.0,-13.0],"s":[12.0,12.0,90.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Goniometer_Backlight","k":"box","m":"white","g":"static","a_":"08_Die_Prep_Station","c":[-560.0,-110.0,-38.0],"s":[6.0,40.0,40.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Goniometer_Camera","k":"box","m":"black","g":"static","a_":"08_Die_Prep_Station","c":[-418.0,-110.0,-38.0],"s":[30.0,26.0,26.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Goniometer_Lens","k":"cyl","m":"lens","g":"static","a_":"08_Die_Prep_Station","b":[-433.0,-110.0,-38.0],"a":[-1.0,0.0,0.0],"h":16,"r":7},{"n":"Monitor_Coupon_20x20","k":"box","m":"violet","g":"coupon","a_":"08_Die_Prep_Station","c":[-490.0,-110.0,-45.625],"s":[20.0,20.0,0.75],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Prep_HMI_Panel","k":"box","m":"black","g":"static","a_":"08_Die_Prep_Station","c":[-1130.0,-232.0,80.0],"s":[105.0,8.0,69.0],"R":[[0.965926,-0.258819,0.0],[0.258819,0.965926,0.0],[0.0,0.0,1.0]]},{"n":"Oven_Body","k":"box","m":"white","g":"static","a_":"09_Anneal_Oven","c":[800.0,20.0,85.0],"s":[380.0,360.0,330.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Oven_Door","k":"box","m":"alud","g":"ovendoor","a_":"09_Anneal_Oven","c":[760.0,-164.0,80.0],"s":[260.0,8.0,230.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Oven_Door_Window","k":"box","m":"glass","g":"ovendoor","a_":"09_Anneal_Oven","c":[760.0,-170.0,90.0],"s":[140.0,4.0,110.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Oven_Door_Handle","k":"box","m":"alu","g":"ovendoor","a_":"09_Anneal_Oven","c":[875.0,-174.0,80.0],"s":[10.0,10.0,120.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Oven_Control_Panel","k":"box","m":"black","g":"static","a_":"09_Anneal_Oven","c":[940.0,-162.0,80.0],"s":[80.0,6.0,230.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Oven_N2_Flowmeter","k":"box","m":"glass","g":"static","a_":"09_Anneal_Oven","c":[940.0,-170.0,180.0],"s":[24.0,20.0,80.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Oven_Exhaust","k":"cyl","m":"steel","g":"static","a_":"09_Anneal_Oven","b":[900.0,120.0,250.0],"a":[0.0,0.0,1.0],"h":80,"r":25},{"n":"Oven_Wafer_Cassette_5slot","k":"box","m":"tray","g":"static","a_":"09_Anneal_Oven","c":[760.0,20.0,15.0],"s":[120.0,120.0,90.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Oven_Wafer_1","k":"cyl","m":"silicon","g":"static","a_":"09_Anneal_Oven","b":[760.0,20.0,-20.0],"a":[0.0,0.0,1.0],"h":0.525,"r":50},{"n":"Oven_Wafer_2","k":"cyl","m":"silicon","g":"static","a_":"09_Anneal_Oven","b":[760.0,20.0,-5.0],"a":[0.0,0.0,1.0],"h":0.525,"r":50},{"n":"Oven_Wafer_3","k":"cyl","m":"silicon","g":"static","a_":"09_Anneal_Oven","b":[760.0,20.0,10.0],"a":[0.0,0.0,1.0],"h":0.525,"r":50},{"n":"Oven_Wafer_4","k":"cyl","m":"silicon","g":"static","a_":"09_Anneal_Oven","b":[760.0,20.0,25.0],"a":[0.0,0.0,1.0],"h":0.525,"r":50},{"n":"Oven_Wafer_5","k":"cyl","m":"silicon","g":"static","a_":"09_Anneal_Oven","b":[760.0,20.0,40.0],"a":[0.0,0.0,1.0],"h":0.525,"r":50},{"n":"Oven_Cooling_Shelf","k":"box","m":"alud","g":"static","a_":"09_Anneal_Oven","c":[510.0,-60.0,-76.0],"s":[160.0,160.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Carrier_N2_Pod_Body","k":"box","m":"alud","g":"pod","a_":"10_Transfer_Pods","c":[-670.0,120.0,-62.0],"s":[140.0,140.0,36.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Carrier_N2_Pod_Lid","k":"box","m":"glass","g":"pod","a_":"10_Transfer_Pods","c":[-670.0,120.0,-41.0],"s":[144.0,144.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Carrier_N2_Pod_N2_Valve","k":"cyl","m":"steel","g":"pod","a_":"10_Transfer_Pods","b":[-610.0,60.0,-38.0],"a":[0.0,0.0,1.0],"h":10,"r":5},{"n":"Wafer_N2_Pod_Body","k":"box","m":"alud","g":"wpod","a_":"10_Transfer_Pods","c":[510.0,110.0,-62.0],"s":[140.0,140.0,36.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Wafer_N2_Pod_Lid","k":"box","m":"glass","g":"wpod","a_":"10_Transfer_Pods","c":[510.0,110.0,-41.0],"s":[144.0,144.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Wafer_N2_Pod_N2_Valve","k":"cyl","m":"steel","g":"wpod","a_":"10_Transfer_Pods","b":[570.0,50.0,-38.0],"a":[0.0,0.0,1.0],"h":10,"r":5}],"mat":{"alu":["c6ccd4","metal"],"alud":["6c7480","metal"],"steel":["e2e6ea","metal"],"black":["1e232b","plastic"],"granite":["2f3339","plastic"],"blue":["2a64c8","metal"],"ceramic":["f0eee8","plastic"],"white":["f2f4f7","plastic"],"copper":["c77b44","metal"],"rubber":["22252a","plastic"],"silicon":["4a5670","plastic"],"piezo":["2f4f8f","metal"],"panel":["d2eaff","glass"],"glass":["dff0ff","glass"],"plastic":["e9edf2","plastic"],"lens":["10151c","plastic"],"irlens":["2a0808","plastic"],"irband":["8a1c1c","plastic"],"tray":["2b3038","plastic"],"green":["1d8f4a","plastic"],"yellow":["9c7a12","plastic"],"red":["7a1d1d","plastic"],"violet":["5a48c8","metal"],"orange":["c9772e","plastic"]},"k":{"HOME":[0.0,60.0,180.0],"TD":0.75,"DIE":20.0,"PITCH":24.0,"SITES":[[-24.0,-24.0],[0,-24.0],[24.0,-24.0],[-24.0,0],[0,0],[24.0,0],[-24.0,24.0],[0,24.0],[24.0,24.0]],"ZT":180.0,"IRX":-80.0,"PRX":-170.0,"CAR":[-150.0,-130.0],"CAR_TOP":34.0,"WT":0.525,"WAFER_TOP":56.525,"PIVOT":[-90.0,-130.0,46.0],"PAD_GAP":0.3,"FLIP":[-30.0,-130.0],"FLIP_TIP_Z":56.725,"ST":{"carrier":[-150.0,-130.0,35.275],"handover":[-30.0,-130.0,56.725],"inspect":[40.0,-130.0,60.0],"stage":[0.0,60.0,56.525],"reject":[140.0,-130.0,40.0]},"AX":-900.0,"CX":800.0,"GONIO":[-490.0,-110.0],"HMI_C":[365.0,-252.0,180.0],"HMI_ROT":25.0,"BENCH_Z":-80.0,"KEYS":{"PICK":[[0,0.0,60.0,180.0],[1.6,-30.0,-130.0,180.0],[2.4,-30.0,-130.0,180.0],[3.0,-30.0,-130.0,56.725],[3.5,-30.0,-130.0,56.725],[4.3,-30.0,-130.0,180.0]],"DIE_INSPECT":[[0,-30.0,-130.0,180.0],[1.3,40.0,-130.0,180.0],[2.2,40.0,-130.0,60]],"ALIGN":[[0,40.0,-130.0,60],[0.7,40.0,-130.0,180.0],[2.3,0.0,60.0,180.0],[3.0,0.0,60.0,140]],"BOND":[[0,0.0,60.0,140],[1.0,0.0,60.0,140],[2.2,0.0,60.0,56.525],[4.4,0.0,60.0,56.525],[5.3,0.0,60.0,120]],"IR_INSPECT":[[0,0.0,60.0,120],[1.2,80.0,60.0,120],[3.0,80.0,60.0,120],[4.2,0.0,60.0,180.0]],"REJECT":[[0,40.0,-130.0,60],[0.6,40.0,-130.0,180.0],[1.6,140.0,-130.0,180.0],[2.2,140.0,-130.0,40],[2.6,140.0,-130.0,40],[3.4,140.0,-130.0,180.0],[4.6,0.0,60.0,180.0]],"REALIGN":[[0,0.0,60.0,140],[2.8,0.0,60.0,140]],"BOND_TRIP":[[0,0.0,60.0,140],[1.0,0.0,60.0,140],[2.2,0.0,60.0,56.525],[3.2,0.0,60.0,56.525],[3.6,0.0,60.0,58.525],[5.0,0.0,60.0,58.525]]},"DUR":{"PICK":5.0,"DIE_INSPECT":4.0,"ALIGN":5.8,"BOND":5.8,"IR_INSPECT":4.6,"REJECT":5.0,"REALIGN":2.8,"BOND_TRIP":5.0},"STEPS":["PICK","DIE_INSPECT","ALIGN","BOND","IR_INSPECT"]}};
+const K = HB.k, ST = K.ST, S = 0.01, DIE = K.DIE, TD = K.TD, B = K.BENCH_Z;
+const $ = id => document.getElementById(id);
+const lerp = (a, b, k) => a + (b - a) * k, sat = x => x < 0 ? 0 : x > 1 ? 1 : x, ease = x => { x = sat(x); return x * x * (3 - 2 * x); };
+const seg = (t, a, b) => ease((t - a) / (b - a));
+const V3 = { add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul: (a, k) => a.map(x => x * k),
+  lerp: (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)] };
 
-const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(36,1,0.1,200);
+// ================================================================= WebGL
+const cv = $("gl");
+const gl = cv.getContext("webgl", { antialias: true, alpha: true, preserveDrawingBuffer: true });
+const VS = `attribute vec3 p;attribute vec3 n;uniform mat4 vp;uniform mat4 M;varying vec3 vn;varying vec3 wp;
+void main(){vec4 w=M*vec4(p,1.);wp=w.xyz;vn=mat3(M)*n;gl_Position=vp*w;}`;
+const FS = `precision mediump float;varying vec3 vn;varying vec3 wp;uniform vec3 col;uniform vec3 em;uniform float a;uniform float spec;uniform vec3 eye;
+void main(){vec3 N=normalize(vn);if(!gl_FrontFacing)N=-N;vec3 L1=normalize(vec3(.5,.9,.45)),L2=normalize(vec3(-.6,.4,-.5));vec3 V=normalize(eye-wp);
+float d=max(dot(N,L1),0.)*.75+max(dot(N,L2),0.)*.25;float hemi=.5+.5*N.y;vec3 c=col*(.30+.22*hemi+d*.78);
+c+=spec*pow(max(dot(N,normalize(L1+V)),0.),40.)*.55;c+=em;c=c/(1.+c*.12);gl_FragColor=vec4(pow(c,vec3(1./1.12)),a);}`;
+function sh(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; }
+const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+const U = {}; ["vp", "M", "col", "em", "a", "spec", "eye"].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+const aP = gl.getAttribLocation(prog, "p"), aN = gl.getAttribLocation(prog, "n");
+// CAD mm (x, y, z up) -> GL (x, z, -y) * S
+const T3 = v => [v[0] * S, v[2] * S, -v[1] * S], N3 = v => [v[0], v[2], -v[1]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); };
+function mkMesh(P, N) { const b1 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b1); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW);
+  const b2 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b2); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(N), gl.STATIC_DRAW); return { b1, b2, n: P.length / 3 }; }
+function quad(P, N, a, b, c, d, nn) { [a, b, c, a, c, d].forEach(v => { P.push(...v); N.push(...nn); }); }
+function boxGeo(c, s, R) {
+  R = R || [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const P = [], N = [], rot = v => [0, 1, 2].map(i => R[i][0] * v[0] + R[i][1] * v[1] + R[i][2] * v[2]), h = s.map(x => x / 2);
+  for (const [ax, sg] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) {
+    const u = (ax + 1) % 3, w = (ax + 2) % 3, pt = (du, dw) => { const v = [0, 0, 0]; v[ax] = sg * h[ax]; v[u] = du * h[u]; v[w] = dw * h[w]; return T3(V3.add(rot(v), c)); };
+    const nn = [0, 0, 0]; nn[ax] = sg;
+    const q = sg > 0 ? [pt(-1, -1), pt(1, -1), pt(1, 1), pt(-1, 1)] : [pt(-1, -1), pt(-1, 1), pt(1, 1), pt(1, -1)];
+    quad(P, N, ...q, N3(rot(nn)));
+  }
+  return mkMesh(P, N);
+}
+function cylGeo(b, a, r, h, ri, r2) {
+  a = norm(a); r2 = r2 === undefined ? r : r2;
+  const t = Math.abs(a[2]) < .9 ? [0, 0, 1] : [1, 0, 0], u = norm(cross(a, t)), v = cross(a, u), M = 36, P = [], N = [];
+  const pt = (rr, ang, z) => T3(V3.add(V3.add(b, V3.mul(a, z)), V3.add(V3.mul(u, rr * Math.cos(ang)), V3.mul(v, rr * Math.sin(ang)))));
+  const rd = ang => N3(V3.add(V3.mul(u, Math.cos(ang)), V3.mul(v, Math.sin(ang))));
+  for (let i = 0; i < M; i++) {
+    const a0 = i / M * 2 * Math.PI, a1 = (i + 1) / M * 2 * Math.PI, am = (a0 + a1) / 2;
+    quad(P, N, pt(r, a0, 0), pt(r, a1, 0), pt(r2, a1, h), pt(r2, a0, h), rd(am));
+    if (ri) { quad(P, N, pt(ri, a1, 0), pt(ri, a0, 0), pt(ri, a0, h), pt(ri, a1, h), V3.mul(rd(am), -1));
+      quad(P, N, pt(ri, a0, h), pt(r2, a0, h), pt(r2, a1, h), pt(ri, a1, h), N3(a)); quad(P, N, pt(ri, a1, 0), pt(r, a1, 0), pt(r, a0, 0), pt(ri, a0, 0), N3(V3.mul(a, -1))); }
+    else { [pt(0, 0, h), pt(r2, a0, h), pt(r2, a1, h)].forEach(p => { P.push(...p); N.push(...N3(a)); });
+      [pt(0, 0, 0), pt(r, a1, 0), pt(r, a0, 0)].forEach(p => { P.push(...p); N.push(...N3(V3.mul(a, -1))); }); }
+  }
+  return mkMesh(P, N);
+}
+const hex = h => [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255].map(c => Math.pow(c, 1.1));
+const OBJ = [], byName = {};
+function addObj(o) { o.em = o.em || [0, 0, 0]; o.vis = o.vis !== false; OBJ.push(o); byName[o.n] = o; return o; }
+for (const p of HB.parts) {
+  const [hx, fin] = HB.mat[p.m];
+  const geo = p.k === "box" ? boxGeo(p.c, p.s, p.R) : p.k === "cyl" ? cylGeo(p.b, p.a, p.r, p.h) : cylGeo(p.b, p.a, p.ro, p.h, p.ri);
+  let g = p.g;
+  if (p.n === "Target_Wafer_100mm") g = "twaf";
+  if (p.n === "SRD_Spin_Chuck") g = "spin";
+  addObj({ n: p.n, g, geo, col: hex(hx), spec: fin === "metal" ? 1 : .25, a: p.m === "panel" ? .14 : p.m === "glass" ? .35 : 1 });
+}
+byName.Oven_Wafer_5.vis = false;                       // slot 5 is where this lot's wafer goes
+// ---------------------------------------------------------------- generated work pieces
+const SITES = K.SITES, CAR = K.CAR, SRD = [K.AX - 170, -20, B + 70], CHAMBER = [K.AX + 60, 20, B + 60];
+const POD_A = [K.AX + 230, 120, B], WPOD0 = [K.CX - 290, 110, B];
+const lot = {   // the lot's carrier: drawn at the SRD position, moved as one group "lot"
+  wafer: addObj({ n: "lot_carrier", g: "lot", geo: cylGeo(SRD, [0, 0, 1], 50, K.WT), col: hex("4a5670"), spec: 1, a: 1 }),
+  dies: SITES.map((d, i) => addObj({ n: "lot_die_" + i, g: "lot", geo: boxGeo([SRD[0] + d[0], SRD[1] + d[1], SRD[2] + K.WT + TD / 2], [DIE, DIE, TD]), col: hex("5a48c8"), spec: 1, a: 1 })) };
+const wafDies = SITES.map((d, i) => addObj({ n: "w_die_" + i, g: "twaf", geo: boxGeo([d[0], 60 + d[1], K.WAFER_TOP + TD / 2], [DIE, DIE, TD]), col: hex("5a48c8"), spec: 1, a: 1, vis: false }));
+const fly = addObj({ n: "fly_die", g: "fly", geo: boxGeo([0, 0, 0], [DIE, DIE, TD]), col: hex("5a48c8"), spec: 1, a: 1, vis: false });
+const binDies = [0, 1, 2].map(i => addObj({ n: "bin_die_" + i, g: "static", geo: boxGeo([ST.reject[0] - 12 + i * 12, ST.reject[1] + (i % 2 ? 6 : -6), 30 + TD / 2 + i * .8], [DIE, DIE, TD]), col: hex("5a48c8"), spec: 1, a: 1, vis: false }));
+// ---------------------------------------------------------------- effects
+const FX = {};
+function fx(name, geo, col, a, em, g) { FX[name] = addObj({ n: name, g: g || "fx", geo, col, spec: 0, a, em: em || col, vis: false }); }
+fx("srdWater", cylGeo([SRD[0] + 6, SRD[1] - 60, B + 74], [0, 0, 1], 1.6, 22, 0, 2.6), [.4, .7, 1], .55, [.1, .25, .45]);
+fx("srdSpray", cylGeo([SRD[0], SRD[1], B + 70.6], [0, 0, 1], 52, 1.2, 0, 50), [.55, .8, 1], .28, [.15, .3, .5]);
+fx("glow", boxGeo([CHAMBER[0], CHAMBER[1], B + 100], [200, 200, 150]), [.55, .4, 1], .28, [.55, .35, 1]);
+fx("drop", cylGeo([K.GONIO[0], K.GONIO[1], B + 34 + TD], [0, 0, 1], 3.2, 1.2, 0, 1.6), [.4, .7, 1], .85, [.1, .2, .35]);
+fx("laserL", cylGeo([ST.inspect[0] - 45, ST.inspect[1], 38], [45, 0, 21.5], .6, Math.hypot(45, 21.5)), [1, .2, .2], .9, [1, .1, .1]);
+fx("laserR", cylGeo([ST.inspect[0] + 45, ST.inspect[1], 38], [-45, 0, 21.5], .6, Math.hypot(45, 21.5)), [1, .2, .2], .9, [1, .1, .1]);
+const SPK = [[-5, 3], [6, -4], [2, 7]].map((d, i) => { fx("spark" + i, boxGeo([ST.inspect[0] + d[0], ST.inspect[1] + d[1], 59.4], [1.6, 1.6, .6]), [1, 1, .8], 1, [1.4, 1.4, 1]); return FX["spark" + i]; });
+fx("ircone", cylGeo([ST.stage[0], ST.stage[1], K.WAFER_TOP], [0, 0, 1], 14, 158, 0, 4), [1, .3, .2], .18, [.6, .1, .05]);
+fx("airfilm", cylGeo([0, 0, -K.PAD_GAP], [0, 0, 1], 12.5, K.PAD_GAP + .05), [.7, .85, 1], .45, [.3, .45, .7], "flipper");
+fx("ovenGlow", boxGeo([K.CX - 40, 20 - 175, B + 170], [130, 2, 100]), [1, .45, .15], .0, [1, .4, .1]);
 
-/* ---------- helpers ---------- */
-const V=(x,y,z)=>new THREE.Vector3(x,y,z);
-const lerp=(a,b,k)=>a+(b-a)*k;
-const sat=x=>x<0?0:x>1?1:x;
-const ease=x=>{x=sat(x);return x*x*(3-2*x);};
-const seg=(t,a,b)=>ease((t-a)/(b-a));
-function mesh(geo,mat,x,y,z,parent,noShadow){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(!noShadow){m.castShadow=true;m.receiveShadow=true;}(parent||scene).add(m);return m;}
-function box(w,h,d,mat,x,y,z,p,ns){return mesh(new THREE.BoxGeometry(w,h,d),mat,x,y,z,p,ns);}
-function cyl(r,h,mat,x,y,z,p,segs,ns,rt){return mesh(new THREE.CylinderGeometry(rt==null?r:rt,r,h,segs||32),mat,x,y,z,p,ns);}
-function canvasTex(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");draw(g,w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;}
+// ================================================================= transforms
+const I4 = () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+function rigid(R, t) {     // CAD rotation R (3x3 rows) + CAD translation t (mm) -> GL column-major 4x4
+  // GL = Q * CAD with Q = [[1,0,0],[0,0,1],[0,-1,0]] (plus scale S on translation only, vertices are already in GL units)
+  const Q = [[1, 0, 0], [0, 0, 1], [0, -1, 0]];
+  const Rg = [0, 1, 2].map(i => [0, 1, 2].map(j => { let s = 0; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) s += Q[i][a] * R[a][b] * Q[j][b]; return s; }));
+  const tg = T3(t);
+  return [Rg[0][0], Rg[1][0], Rg[2][0], 0, Rg[0][1], Rg[1][1], Rg[2][1], 0, Rg[0][2], Rg[1][2], Rg[2][2], 0, tg[0], tg[1], tg[2], 1];
+}
+const Iden = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+const trans = t => rigid(Iden, t);
+function rotAbout(R, pivot, t) { // rotate about pivot, then translate by t
+  const Rp = [0, 1, 2].map(i => R[i][0] * pivot[0] + R[i][1] * pivot[1] + R[i][2] * pivot[2]);
+  return rigid(R, V3.add(V3.sub(pivot, Rp), t || [0, 0, 0]));
+}
+const rotY = deg => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; };
+const rotZ = deg => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [[c, -s, 0], [s, c, 0], [0, 0, 1]]; };
+const applyR = (R, v) => [0, 1, 2].map(i => R[i][0] * v[0] + R[i][1] * v[1] + R[i][2] * v[2]);
 
-/* ---------- environment for reflections ---------- */
-const pmrem=new THREE.PMREMGenerator(renderer);
-const envScene=new THREE.Scene();
-const envGeo=new THREE.SphereGeometry(50,32,16);
-const ep=envGeo.attributes.position,cols=[];
-const cLow=new THREE.Color(0x39414d),cHigh=new THREE.Color(0xf2f6fb),tmpC=new THREE.Color();
-for(let i=0;i<ep.count;i++){const k=(ep.getY(i)/50+1)/2;tmpC.copy(cLow).lerp(cHigh,k);cols.push(tmpC.r,tmpC.g,tmpC.b);}
-envGeo.setAttribute("color",new THREE.Float32BufferAttribute(cols,3));
-envScene.add(new THREE.Mesh(envGeo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
-function envPanel(x,y,z,w,h,k){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(k,k,k),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);envScene.add(m);}
-envPanel(0,40,0,40,22,3.2);envPanel(32,14,22,16,10,2.2);envPanel(-30,12,-14,16,10,1.6);
-scene.environment=pmrem.fromScene(envScene,0.04).texture;
-
-/* ---------- lights ---------- */
-scene.add(new THREE.HemisphereLight(0xffffff,0x40506a,0.45));
-const sun=new THREE.DirectionalLight(0xffffff,1.5);
-sun.position.set(7,13,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:45});
-sun.shadow.bias=-0.0004;sun.shadow.camera.updateProjectionMatrix();scene.add(sun);
-
-/* ---------- materials ---------- */
-const graniteTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle="#2f3339";g.fillRect(0,0,w,h);for(let i=0;i<5200;i++){const v=Math.random();g.fillStyle=v>.93?"rgba(235,235,235,.55)":v>.6?"rgba(90,96,104,.6)":"rgba(15,17,20,.6)";const r=Math.random()*2.2+.4;g.fillRect(Math.random()*w,Math.random()*h,r,r);}});
-const M={
-  alu:new THREE.MeshStandardMaterial({color:0xc6ccd4,metalness:.78,roughness:.3}),
-  aluDark:new THREE.MeshStandardMaterial({color:0x6c7480,metalness:.7,roughness:.38}),
-  steel:new THREE.MeshStandardMaterial({color:0xe2e6ea,metalness:.92,roughness:.2}),
-  black:new THREE.MeshStandardMaterial({color:0x1e232b,metalness:.3,roughness:.48}),
-  granite:new THREE.MeshStandardMaterial({map:graniteTex,metalness:.1,roughness:.42}),
-  blue:new THREE.MeshStandardMaterial({color:0x2a64c8,metalness:.55,roughness:.33}),
-  violet:new THREE.MeshStandardMaterial({color:0x5a48c8,metalness:.55,roughness:.35}),
-  ceramic:new THREE.MeshStandardMaterial({color:0xf0eee8,metalness:0,roughness:.55}),
-  white:new THREE.MeshStandardMaterial({color:0xf2f4f7,metalness:.08,roughness:.45}),
-  copper:new THREE.MeshStandardMaterial({color:0xc77b44,metalness:.9,roughness:.3}),
-  rubber:new THREE.MeshStandardMaterial({color:0x22252a,metalness:0,roughness:.9}),
-  silicon:new THREE.MeshStandardMaterial({color:0x4a5670,metalness:.65,roughness:.22}),
-  table:new THREE.MeshStandardMaterial({color:0xd8d2c6,metalness:0,roughness:.75}),
-  panel:new THREE.MeshStandardMaterial({color:0xd2eaff,transparent:true,opacity:.13,metalness:.1,roughness:.05,depthWrite:false,side:THREE.DoubleSide}),
-  glass:new THREE.MeshStandardMaterial({color:0xdff0ff,transparent:true,opacity:.22,metalness:.1,roughness:.05,depthWrite:false,side:THREE.DoubleSide}),
-  plastic:new THREE.MeshStandardMaterial({color:0xe9edf2,metalness:0,roughness:.4,side:THREE.DoubleSide}),
-  lens:new THREE.MeshStandardMaterial({color:0x10151c,metalness:.2,roughness:.1,emissive:0x2ad1ff,emissiveIntensity:0}),
-  irLens:new THREE.MeshStandardMaterial({color:0x2a0808,metalness:.3,roughness:.1,emissive:0xff2a2a,emissiveIntensity:.15}),
-  led:new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1.2}),
+// ================================================================= process model (same steps and codes as software/hbedu/sequencer.py)
+const DEF = {
+  PRECLEAN:   { tool: "A", ko: "사전 세정", anim: 6, mt: 180, cam: "srd", d: "스핀 린스 건조기(SRD)에서 캐리어째 순수(DI water)로 헹구고 질소로 돌려 말립니다. 다이싱(dicing) 찌꺼기를 없앱니다." },
+  PLASMA:     { tool: "A", ko: "플라즈마 활성화", anim: 9, mt: 300, cam: "plasma", d: "진공 챔버를 배기하고 N₂/O₂ 플라즈마(plasma)를 60초 켭니다. 캐리어 위 다이 9개와 모니터 쿠폰을 한 번에 처리합니다. 끝나는 순간 Q-time 시작." },
+  HYDRATE:    { tool: "A", ko: "수화·건조", anim: 6, mt: 180, cam: "srd", d: "다시 SRD에서 순수로 적셔 표면을 Si-OH로 만들고 돌려 말립니다." },
+  COUPON_CA:  { tool: "A", ko: "모니터 쿠폰 접촉각", anim: 6, mt: 120, cam: "gonio", d: "같이 처리한 쿠폰에만 물방울을 올려 접촉각을 잽니다. 10° 이하여야 캐리어를 본더로 보냅니다(E09)." },
+  TRANSFER:   { tool: "A→B", ko: "N₂ 포드로 이송", anim: 7, mt: 120, cam: "pod", d: "질소를 채운 포드(pod)에 캐리어를 넣어 본더로 옮깁니다." },
+  LOAD:       { tool: "B", ko: "캐리어 장착", anim: 4, mt: 60, cam: "pick", d: "캐리어를 본더의 인덱서(indexer)에 올립니다. 대상 웨이퍼는 정렬 스테이지에 있습니다." },
+  PICK:       { tool: "B", ko: "플립 + 뒷면 수취", anim: 5, mt: 4.6, key: "PICK", cam: "pick", d: "베르누이(Bernoulli) 패드가 공기막으로 다이 면을 띄워 잡고(가장자리 핀만 닿음) 뒤집습니다. 헤드는 다이 뒷면을 진공으로 잡습니다." },
+  DIE_INSPECT:{ tool: "B", ko: "다이 면 검사", anim: 4, mt: 4.5, key: "DIE_INSPECT", cam: "inspect", d: "아래를 보는 다크필드(dark-field) 카메라로 접합 면의 먼지를 셉니다. 먼지가 있으면 그 다이만 불량함으로(E01)." },
+  ALIGN:      { tool: "B", ko: "정렬", anim: 5.8, mt: 7.5, key: "ALIGN", cam: "stage", d: "스테이지가 웨이퍼의 다음 자리를 헤드 아래로 옮기고, 듀얼 비전 프로브가 두 표식을 동시에 봅니다. 0.5 µm 이하까지 피에조로 맞춥니다." },
+  BOND:       { tool: "B", ko: "접합", anim: 5.8, mt: 9, key: "BOND", cam: "stage", d: "가운데부터 닿게 해서 2 N으로 눌러 붙입니다. 6 N을 넘으면 즉시 멈춤(E04)." },
+  IR_INSPECT: { tool: "B", ko: "IR 오버레이 검사", anim: 4.6, mt: 6.8, key: "IR_INSPECT", cam: "ir", d: "적외선 카메라로 빈틈(void)과 어긋남(overlay)을 봅니다. 불합격이면 그 다이만 불량 표시(E08)." },
+  REJECT:     { tool: "B", ko: "불량함으로", anim: 5, mt: 5, key: "REJECT", cam: "inspect", d: "먼지가 있는 다이는 본더에서 씻지 않고 불량함에 버립니다. 다음 다이로 계속." },
+  REALIGN:    { tool: "B", ko: "재정렬", anim: 2.8, mt: 6, key: "REALIGN", cam: "stage", d: "피에조를 원점으로 돌리고 표식을 다시 찾아 정렬합니다(E03 재작업)." },
+  SCRAP:      { tool: "B", ko: "다이 폐기", anim: 5.2, mt: 6, key: "SCRAP", cam: "stage", d: "하중 초과로 멈춘 다이는 폐기하고 다음 다이로 갑니다." },
+  BACK:       { tool: "B→A", ko: "A로 반송", anim: 7, mt: 120, cam: "pod", d: "Q-time이 지나 남은 다이를 붙일 수 없습니다. 캐리어를 포드에 담아 A로 돌려보냅니다(E02)." },
+  UNLOAD:     { tool: "B→C", ko: "웨이퍼 반출·이송", anim: 9, mt: 180, cam: "wpod", d: "다 붙인 웨이퍼를 N₂ 포드에 담아 오븐으로 옮깁니다." },
+  ANNEAL:     { tool: "C", ko: "일괄 열처리", anim: 14, mt: 20 * 60 + 267.5 * 60, cam: "oven", d: "웨이퍼 5장을 한꺼번에 N₂ 분위기에서 5 °C/분으로 300 °C까지 올려 2시간 유지합니다. 구리가 서로 자라 붙습니다." },
+  DONE:       { tool: "", ko: "로트 완료", anim: 1e9, mt: 0, cam: "cell", d: "다이 결과와 공정 기록이 로트 기록에 남았습니다." },
 };
-const glowMat=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
-
-const HB = {"parts":[{"n":"Granite_Base_900x540x50","k":"box","m":"granite","g":"static","c":[0.0,0.0,-25.0],"s":[900.0,540.0,50.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Isolator_1","k":"cyl","m":"rubber","g":"static","b":[-400.0,-230.0,-80.0],"a":[0.0,0.0,1.0],"h":30,"r":25},{"n":"Isolator_2","k":"cyl","m":"rubber","g":"static","b":[400.0,-230.0,-80.0],"a":[0.0,0.0,1.0],"h":30,"r":25},{"n":"Isolator_3","k":"cyl","m":"rubber","g":"static","b":[-400.0,230.0,-80.0],"a":[0.0,0.0,1.0],"h":30,"r":25},{"n":"Isolator_4","k":"cyl","m":"rubber","g":"static","b":[400.0,230.0,-80.0],"a":[0.0,0.0,1.0],"h":30,"r":25},{"n":"Profile_Post_1_20x20","k":"box","m":"alu","g":"static","c":[-440.0,-260.0,230.0],"s":[20.0,20.0,460.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Post_2_20x20","k":"box","m":"alu","g":"static","c":[440.0,-260.0,230.0],"s":[20.0,20.0,460.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Post_3_20x20","k":"box","m":"alu","g":"static","c":[-440.0,260.0,230.0],"s":[20.0,20.0,460.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Post_4_20x20","k":"box","m":"alu","g":"static","c":[440.0,260.0,230.0],"s":[20.0,20.0,460.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Top_Front","k":"box","m":"alu","g":"static","c":[0.0,-260.0,450.0],"s":[900.0,20.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Top_Back","k":"box","m":"alu","g":"static","c":[0.0,260.0,450.0],"s":[900.0,20.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Top_Left","k":"box","m":"alu","g":"static","c":[-440.0,0.0,450.0],"s":[20.0,540.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Top_Right","k":"box","m":"alu","g":"static","c":[440.0,0.0,450.0],"s":[20.0,540.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Bottom_Front","k":"box","m":"alu","g":"static","c":[0.0,-260.0,10.0],"s":[900.0,20.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Bottom_Back","k":"box","m":"alu","g":"static","c":[0.0,260.0,10.0],"s":[900.0,20.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Bottom_Left","k":"box","m":"alu","g":"static","c":[-440.0,0.0,10.0],"s":[20.0,540.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Profile_Bottom_Right","k":"box","m":"alu","g":"static","c":[440.0,0.0,10.0],"s":[20.0,540.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"PC_Panel_Back_t4","k":"box","m":"panel","g":"static","c":[0.0,260.0,230.0],"s":[860.0,4.0,420.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"PC_Panel_Left_t4","k":"box","m":"panel","g":"static","c":[-440.0,0.0,230.0],"s":[4.0,500.0,420.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"PC_Panel_Right_t4","k":"box","m":"panel","g":"static","c":[440.0,0.0,230.0],"s":[4.0,500.0,420.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"PC_Door_Front_t4","k":"box","m":"panel","g":"door","c":[0.0,-260.0,230.0],"s":[860.0,4.0,420.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Door_Handle","k":"box","m":"alu","g":"door","c":[380.0,-265.0,230.0],"s":[6.0,5.0,80.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Witness_Hatch_Frame","k":"box","m":"alud","g":"door","c":[-268.0,-261.0,45.0],"s":[70.0,6.0,60.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"HEPA_FFU_Housing","k":"box","m":"white","g":"static","c":[0.0,0.0,485.0],"s":[900.0,540.0,50.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"FFU_Fan_Motor_L","k":"box","m":"white","g":"static","c":[-220.0,0.0,530.0],"s":[200.0,150.0,40.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"FFU_Fan_Motor_R","k":"box","m":"white","g":"static","c":[220.0,0.0,530.0],"s":[200.0,150.0,40.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Ionizer_Bar","k":"box","m":"black","g":"static","c":[0.0,-235.0,430.0],"s":[840.0,12.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Signal_Tower_Pole","k":"cyl","m":"alu","g":"static","b":[420.0,-235.0,510.0],"a":[0.0,0.0,1.0],"h":20,"r":6},{"n":"Signal_Tower_Green","k":"cyl","m":"green","g":"static","b":[420.0,-235.0,530.0],"a":[0.0,0.0,1.0],"h":15,"r":9},{"n":"Signal_Tower_Yellow","k":"cyl","m":"yellow","g":"static","b":[420.0,-235.0,545.0],"a":[0.0,0.0,1.0],"h":15,"r":9},{"n":"Signal_Tower_Red","k":"cyl","m":"red","g":"static","b":[420.0,-235.0,560.0],"a":[0.0,0.0,1.0],"h":15,"r":9},{"n":"Bay_Partition_Front_Rear","k":"box","m":"panel","g":"static","c":[0.0,-80.0,52.5],"s":[720.0,6.0,105.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Die_Tray_Holder","k":"box","m":"alud","g":"static","c":[-268.0,-140.0,4.0],"s":[90.0,70.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Edge_Support_Tray_2in","k":"box","m":"tray","g":"static","c":[-268.0,-140.0,11.0],"s":[51.0,51.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Spare_Die_1","k":"box","m":"silicon","g":"static","c":[-280.0,-152.0,14.375],"s":[20.0,20.0,0.75],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Spare_Die_2","k":"box","m":"silicon","g":"static","c":[-256.0,-128.0,14.375],"s":[20.0,20.0,0.75],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Witness_Outbox","k":"box","m":"alud","g":"static","c":[-268.0,-196.0,4.0],"s":[44.0,34.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Witness_Outbox_Pad","k":"box","m":"tray","g":"static","c":[-268.0,-196.0,11.0],"s":[30.0,26.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_Base","k":"box","m":"alud","g":"static","c":[-170.0,-150.0,4.0],"s":[60.0,50.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_UpCamera","k":"box","m":"black","g":"static","c":[-170.0,-150.0,23.0],"s":[24.0,24.0,30.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_UpLens","k":"cyl","m":"lens","g":"static","b":[-170.0,-150.0,38.0],"a":[0.0,0.0,1.0],"h":10,"r":8},{"n":"DarkField_Laser_Post_L","k":"box","m":"alu","g":"static","c":[-202.0,-150.0,30.0],"s":[6.0,6.0,52.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_Laser_L","k":"box","m":"black","g":"static","c":[-198.0,-150.0,57.0],"s":[20.0,8.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_Laser_Post_R","k":"box","m":"alu","g":"static","c":[-138.0,-150.0,30.0],"s":[6.0,6.0,52.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DarkField_Laser_R","k":"box","m":"black","g":"static","c":[-142.0,-150.0,57.0],"s":[20.0,8.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Nozzle_Base","k":"box","m":"alud","g":"static","c":[-30.0,-150.0,5.0],"s":[50.0,50.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Nozzle_Body","k":"cyl","m":"white","g":"static","b":[-30.0,-150.0,10.0],"a":[0.0,0.0,1.0],"h":45,"r":15},{"n":"Plasma_Nozzle_Tip","k":"cyl","m":"copper","g":"static","b":[-30.0,-150.0,55.0],"a":[0.0,0.0,1.0],"h":7,"r":8},{"n":"Plasma_Hood_Wall_F","k":"box","m":"alud","g":"static","c":[-30.0,-203.0,41.0],"s":[140.0,4.0,82.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Hood_Wall_B","k":"box","m":"alud","g":"static","c":[-30.0,-97.0,41.0],"s":[140.0,4.0,82.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Hood_Wall_L","k":"box","m":"alud","g":"static","c":[-98.0,-150.0,41.0],"s":[4.0,102.0,82.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Hood_Wall_R","k":"box","m":"alud","g":"static","c":[38.0,-150.0,41.0],"s":[4.0,102.0,82.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Hood_Lip_F","k":"box","m":"alud","g":"static","c":[-30.0,-191.5,84.0],"s":[140.0,27.0,4.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Hood_Lip_B","k":"box","m":"alud","g":"static","c":[-30.0,-108.5,84.0],"s":[140.0,27.0,4.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Hood_Lip_L","k":"box","m":"alud","g":"static","c":[-90.0,-150.0,84.0],"s":[20.0,56.0,4.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Hood_Lip_R","k":"box","m":"alud","g":"static","c":[30.0,-150.0,84.0],"s":[20.0,56.0,4.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Exhaust_Duct","k":"cyl","m":"steel","g":"static","b":[10.0,-120.0,-130.0],"a":[0.0,0.0,1.0],"h":130,"r":14},{"n":"Plasma_Gas_Line","k":"cyl","m":"steel","g":"static","b":[-70.0,-120.0,-130.0],"a":[0.0,0.0,1.0],"h":140,"r":3},{"n":"Wet_Module_Wall_F","k":"box","m":"plastic","g":"static","c":[150.0,-208.0,48.0],"s":[150.0,4.0,96.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Wet_Module_Wall_B","k":"box","m":"plastic","g":"static","c":[150.0,-92.0,48.0],"s":[150.0,4.0,96.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Wet_Module_Wall_L","k":"box","m":"plastic","g":"static","c":[77.0,-150.0,48.0],"s":[4.0,112.0,96.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Wet_Module_Wall_R","k":"box","m":"plastic","g":"static","c":[223.0,-150.0,48.0],"s":[4.0,112.0,96.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Wet_Module_Lid_F","k":"box","m":"plastic","g":"static","c":[150.0,-195.5,98.0],"s":[150.0,21.0,4.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Wet_Module_Lid_B","k":"box","m":"plastic","g":"static","c":[150.0,-104.5,98.0],"s":[150.0,21.0,4.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Wet_Module_Lid_L","k":"box","m":"plastic","g":"static","c":[95.0,-150.0,98.0],"s":[40.0,70.0,4.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Wet_Module_Lid_R","k":"box","m":"plastic","g":"static","c":[205.0,-150.0,98.0],"s":[40.0,70.0,4.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Rinse_Cup_Base","k":"cyl","m":"white","g":"static","b":[150.0,-150.0,0.0],"a":[0.0,0.0,1.0],"h":8,"r":39},{"n":"Rinse_Cup_Wall","k":"tube","m":"plastic","g":"static","b":[150.0,-150.0,8.0],"a":[0.0,0.0,1.0],"h":40,"ro":36,"ri":33},{"n":"DI_Up_Nozzle","k":"cyl","m":"steel","g":"static","b":[150.0,-150.0,8.0],"a":[0.0,0.0,1.0],"h":22,"r":2.5},{"n":"N2_Air_Knife","k":"box","m":"black","g":"static","c":[150.0,-128.0,44.0],"s":[50.0,6.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Wet_Drain","k":"cyl","m":"steel","g":"static","b":[150.0,-180.0,-130.0],"a":[0.0,0.0,1.0],"h":130,"r":10},{"n":"Wet_Exhaust_Duct","k":"cyl","m":"steel","g":"static","b":[200.0,-115.0,-130.0],"a":[0.0,0.0,1.0],"h":130,"r":12},{"n":"Y_Linear_Guide_L","k":"box","m":"steel","g":"static","c":[-400.0,0.0,5.0],"s":[15.0,500.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Y_Linear_Motor_Track_L","k":"box","m":"black","g":"static","c":[-378.0,0.0,7.0],"s":[10.0,480.0,14.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gantry_Carriage_L","k":"box","m":"alud","g":"gantry","c":[-400.0,156.5,16.0],"s":[30.0,50.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gantry_Pillar_L","k":"box","m":"alu","g":"gantry","c":[-400.0,156.5,158.5],"s":[40.0,60.0,273.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Y_Linear_Guide_R","k":"box","m":"steel","g":"static","c":[400.0,0.0,5.0],"s":[15.0,500.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Y_Linear_Motor_Track_R","k":"box","m":"black","g":"static","c":[378.0,0.0,7.0],"s":[10.0,480.0,14.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gantry_Carriage_R","k":"box","m":"alud","g":"gantry","c":[400.0,156.5,16.0],"s":[30.0,50.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gantry_Pillar_R","k":"box","m":"alu","g":"gantry","c":[400.0,156.5,158.5],"s":[40.0,60.0,273.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gantry_Beam","k":"box","m":"alu","g":"gantry","c":[0.0,171.5,340.0],"s":[840.0,80.0,90.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"X_Linear_Guide","k":"box","m":"steel","g":"gantry","c":[0.0,128.5,352.0],"s":[780.0,6.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"X_Linear_Motor_Track","k":"box","m":"black","g":"gantry","c":[0.0,128.5,328.0],"s":[760.0,6.0,16.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"X_Carriage_Plate","k":"box","m":"alud","g":"carriage","c":[0.0,120.5,340.0],"s":[110.0,10.0,120.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Z_Axis_Body","k":"box","m":"black","g":"carriage","c":[0.0,107.5,300.0],"s":[50.0,16.0,200.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Z_Slide_Plate","k":"box","m":"alud","g":"head","c":[0.0,95.5,280.0],"s":[44.0,8.0,120.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"BondHead_Top_Plate","k":"box","m":"alu","g":"head","c":[0.0,70.0,281.25],"s":[43.0,43.0,5.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"BondHead_VCM","k":"cyl","m":"black","g":"head","b":[0.0,70.0,242.75],"a":[0.0,0.0,1.0],"h":36,"r":18},{"n":"BondHead_VCM_Coil","k":"cyl","m":"copper","g":"head","b":[0.0,70.0,258.0],"a":[0.0,0.0,1.0],"h":5,"r":18.5},{"n":"BondHead_LoadCell_20N","k":"cyl","m":"blue","g":"head","b":[0.0,70.0,231.75],"a":[0.0,0.0,1.0],"h":11,"r":12},{"n":"BondHead_Gimbal","k":"cyl","m":"steel","g":"head","b":[0.0,70.0,219.75],"a":[0.0,0.0,1.0],"h":12,"r":7.5},{"n":"BondHead_Shank","k":"cyl","m":"steel","g":"head","b":[0.0,70.0,186.75],"a":[0.0,0.0,1.0],"h":33,"r":4.5},{"n":"BondHead_Die_Bowing_Chuck","k":"box","m":"black","g":"head","c":[0.0,70.0,183.75],"s":[22.0,22.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Cable_Chain_Y","k":"box","m":"black","g":"static","c":[-300.0,40.0,427.5],"s":[40.0,300.0,15.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_Y_Guide_L","k":"box","m":"steel","g":"static","c":[-69.0,70.0,3.5],"s":[10.0,224.0,7.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_Y_Guide_R","k":"box","m":"steel","g":"static","c":[69.0,70.0,3.5],"s":[10.0,224.0,7.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_Y_Carriage","k":"box","m":"alu","g":"static","c":[0.0,70.0,12.0],"s":[206.0,172.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_X_Guide_F","k":"box","m":"steel","g":"static","c":[0.0,10.0,19.5],"s":[198.0,9.0,5.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_X_Guide_B","k":"box","m":"steel","g":"static","c":[0.0,130.0,19.5],"s":[198.0,9.0,5.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Stage_X_Carriage","k":"box","m":"alu","g":"static","c":[0.0,70.0,26.5],"s":[172.0,155.0,9.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Theta_Rotary_Stage","k":"cyl","m":"black","g":"static","b":[0.0,70.0,31.0],"a":[0.0,0.0,1.0],"h":11,"r":67},{"n":"Piezo_Flexure_Stage","k":"box","m":"piezo","g":"fine","c":[0.0,70.0,45.5],"s":[129.0,129.0,7.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Vacuum_Chuck_Ceramic","k":"cyl","m":"ceramic","g":"fine","b":[0.0,70.0,49.0],"a":[0.0,0.0,1.0],"h":7,"r":47},{"n":"Probe_Column","k":"box","m":"alu","g":"static","c":[-200.0,110.0,73.0],"s":[22.0,26.0,146.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Rail_Arm","k":"box","m":"alu","g":"static","c":[-200.0,90.0,132.5],"s":[12.0,40.0,7.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Rail","k":"box","m":"steel","g":"static","c":[-174.0,70.0,132.5],"s":[132.0,10.0,7.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Hanger","k":"box","m":"alud","g":"probe","c":[-230.0,70.0,124.0],"s":[12.0,12.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Body","k":"box","m":"white","g":"probe","c":[-170.0,70.0,112.0],"s":[138.0,22.0,14.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Optics","k":"box","m":"black","g":"probe","c":[-112.0,70.0,112.0],"s":[31.0,26.0,17.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Probe_Lens_Up","k":"cyl","m":"lens","g":"probe","b":[-112.0,70.0,120.5],"a":[0.0,0.0,1.0],"h":7,"r":6},{"n":"Probe_Lens_Down","k":"cyl","m":"lens","g":"probe","b":[-112.0,70.0,103.5],"a":[0.0,0.0,-1.0],"h":7,"r":6},{"n":"IR_Camera_Arm_X","k":"box","m":"alu","g":"carriage","c":[-67.0,120.5,290.0],"s":[40.0,10.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"IR_Camera_Arm_Y","k":"box","m":"alu","g":"carriage","c":[-80.0,95.0,290.0],"s":[12.0,50.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"IR_Camera_Body","k":"box","m":"black","g":"carriage","c":[-80.0,70.0,262.5],"s":[30.0,30.0,45.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"IR_Camera_Band","k":"box","m":"irband","g":"carriage","c":[-80.0,70.0,275.0],"s":[31.0,31.0,5.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"IR_Lens","k":"cyl","m":"black","g":"carriage","b":[-80.0,70.0,220.0],"a":[0.0,0.0,1.0],"h":20,"r":9},{"n":"IR_Window_1300nm","k":"cyl","m":"irlens","g":"carriage","b":[-80.0,70.0,218.0],"a":[0.0,0.0,1.0],"h":2,"r":8},{"n":"HMI_Arm","k":"box","m":"alu","g":"static","c":[467.0,-257.0,180.0],"s":[55.0,5.0,5.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"HMI_Touch_Panel_7in","k":"box","m":"black","g":"static","c":[505.0,-272.0,180.0],"s":[105.0,8.0,69.0],"R":[[0.906308,-0.422618,0.0],[0.422618,0.906308,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Chamber_Base","k":"box","m":"white","g":"static","c":[240.0,70.0,20.0],"s":[126.0,120.0,40.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Hot_Plate","k":"cyl","m":"ceramic","g":"static","b":[240.0,70.0,40.0],"a":[0.0,0.0,1.0],"h":4,"r":47},{"n":"Anneal_Water_Jacket_L","k":"box","m":"blue","g":"static","c":[174.0,70.0,18.0],"s":[6.0,120.0,36.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Water_Jacket_R","k":"box","m":"blue","g":"static","c":[306.0,70.0,18.0],"s":[6.0,120.0,36.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Thermal_Shield_Wall","k":"box","m":"alud","g":"static","c":[140.0,70.0,50.0],"s":[8.0,150.0,100.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Window","k":"box","m":"glass","g":"lid","c":[240.0,70.0,66.0],"s":[110.0,110.0,4.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Wall_F","k":"box","m":"alu","g":"lid","c":[240.0,17.0,54.0],"s":[110.0,4.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Wall_B","k":"box","m":"alu","g":"lid","c":[240.0,123.0,54.0],"s":[110.0,4.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Wall_L","k":"box","m":"alu","g":"lid","c":[187.0,70.0,54.0],"s":[4.0,102.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Wall_R","k":"box","m":"alu","g":"lid","c":[293.0,70.0,54.0],"s":[4.0,102.0,20.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Rail_L","k":"box","m":"steel","g":"static","c":[180.0,130.0,48.0],"s":[6.0,230.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Rail_Post_L","k":"box","m":"alud","g":"static","c":[180.0,230.0,22.0],"s":[6.0,6.0,44.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Slider_L","k":"box","m":"alud","g":"lid","c":[180.0,70.0,57.0],"s":[8.0,20.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Rail_R","k":"box","m":"steel","g":"static","c":[300.0,130.0,48.0],"s":[6.0,230.0,8.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Rail_Post_R","k":"box","m":"alud","g":"static","c":[300.0,230.0,22.0],"s":[6.0,6.0,44.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Anneal_Lid_Slider_R","k":"box","m":"alud","g":"lid","c":[300.0,70.0,57.0],"s":[8.0,20.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gripper_Arm_X","k":"box","m":"alu","g":"carriage","c":[67.0,120.5,290.0],"s":[40.0,10.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gripper_Arm_Y","k":"box","m":"alu","g":"carriage","c":[80.0,95.0,290.0],"s":[12.0,50.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gripper_Z_Cylinder","k":"box","m":"black","g":"carriage","c":[80.0,70.0,255.0],"s":[24.0,24.0,70.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gripper_Rod","k":"cyl","m":"steel","g":"gripper","b":[80.0,70.0,137.0],"a":[0.0,0.0,1.0],"h":143,"r":5},{"n":"Gripper_Crossbar","k":"box","m":"alud","g":"gripper","c":[80.0,70.0,134.0],"s":[100.0,8.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gripper_Ring","k":"tube","m":"alu","g":"gripper","b":[80.0,70.0,125.0],"a":[0.0,0.0,1.0],"h":6,"ro":55,"ri":49},{"n":"Gripper_Finger_1","k":"box","m":"black","g":"gripper","c":[80.0,122.0,122.0],"s":[4.0,4.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gripper_Finger_2","k":"box","m":"black","g":"gripper","c":[34.966679003209194,43.99999999999999,122.0],"s":[4.0,4.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Gripper_Finger_3","k":"box","m":"black","g":"gripper","c":[125.03332099679079,43.99999999999998,122.0],"s":[4.0,4.0,6.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Bench_Goniometer_Base","k":"box","m":"alud","g":"static","c":[600.0,-120.0,-75.0],"s":[190.0,120.0,10.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Bench_Goniometer_Stage","k":"box","m":"alu","g":"static","c":[600.0,-120.0,-64.0],"s":[50.0,50.0,12.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Bench_Goniometer_Dispenser","k":"box","m":"alu","g":"static","c":[600.0,-120.0,-15.0],"s":[16.0,16.0,50.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Bench_Goniometer_Needle","k":"cyl","m":"steel","g":"static","b":[600.0,-120.0,-50.0],"a":[0.0,0.0,1.0],"h":10,"r":1.0},{"n":"Bench_Goniometer_Column","k":"box","m":"alu","g":"static","c":[600.0,-80.0,-25.0],"s":[12.0,12.0,90.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Bench_Goniometer_Backlight","k":"box","m":"white","g":"static","c":[530.0,-120.0,-50.0],"s":[6.0,40.0,40.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Bench_Goniometer_Camera","k":"box","m":"black","g":"static","c":[672.0,-120.0,-50.0],"s":[30.0,26.0,26.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Bench_Goniometer_Lens","k":"cyl","m":"lens","g":"static","b":[657.0,-120.0,-50.0],"a":[-1.0,0.0,0.0],"h":16,"r":7},{"n":"Plasma_Generator_Cabinet","k":"box","m":"white","g":"static","c":[-540.0,-60.0,-5.0],"s":[120.0,170.0,150.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Plasma_Gas_Panel_MFC","k":"box","m":"alud","g":"static","c":[-540.0,110.0,-35.0],"s":[120.0,110.0,90.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Exhaust_Blower","k":"box","m":"alud","g":"static","c":[0.0,340.0,-25.0],"s":[120.0,120.0,110.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"DI_N2_Utility_Box","k":"box","m":"white","g":"static","c":[540.0,140.0,-20.0],"s":[120.0,150.0,120.0],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Test_Die_20x20_FaceDown","k":"box","m":"silicon","g":"die","c":[-256.0,-152.0,14.375],"s":[20.0,20.0,0.75],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Substrate_Wafer_100mm","k":"cyl","m":"silicon","g":"wafer","b":[0.0,70.0,56.0],"a":[0.0,0.0,1.0],"h":0.525,"r":50},{"n":"Bonded_Die_1","k":"box","m":"silicon","g":"wafer","c":[-24.0,70.0,56.9],"s":[20.0,20.0,0.75],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]},{"n":"Bonded_Die_2","k":"box","m":"silicon","g":"wafer","c":[24.0,70.0,56.9],"s":[20.0,20.0,0.75],"R":[[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]]}],"mat":{"alu":["c6ccd4","metal"],"alud":["6c7480","metal"],"steel":["e2e6ea","metal"],"black":["1e232b","plastic"],"granite":["2f3339","plastic"],"blue":["2a64c8","metal"],"ceramic":["f0eee8","plastic"],"white":["f2f4f7","plastic"],"copper":["c77b44","metal"],"rubber":["22252a","plastic"],"silicon":["4a5670","plastic"],"piezo":["2f4f8f","metal"],"panel":["d2eaff","glass"],"glass":["dff0ff","glass"],"plastic":["e9edf2","plastic"],"lens":["10151c","plastic"],"irlens":["2a0808","plastic"],"irband":["8a1c1c","plastic"],"tray":["2b3038","plastic"],"green":["1d8f4a","plastic"],"yellow":["9c7a12","plastic"],"red":["7a1d1d","plastic"],"violet":["5a48c8","metal"],"orange":["c9772e","plastic"]},"k":{"IRX":-80.0,"LID":115.0,"GRX":80.0,"GS":65.0,"GO":77.0,"GF":119.0,"DIE":20.0,"TD":0.75,"HOME":[0.0,70.0,180.0],"YG0":156.5,"PRX":-170.0,"COUPON_TOP":56.525,"ST":{"tray":[-256.0,-152.0,14.0],"witness":[-280.0,-128.0,14.0],"outbox":[-268.0,-196.0,14.0],"particle":[-170,-150,60.0],"plasma":[-30,-150,66.0],"rinse":[150,-150,58.0],"stage":[0,70,56.525],"anneal":[240,70,44.0]},"HMI_C":[505.0,-272.0,180.0],"HMI_ROT":25.0,"GONIO":[600.0,-120.0],"KEYS":{"QUAL":[[0,0.0,70.0,180.0],[1.6,-280.0,-128.0,180.0],[2.4,-280.0,-128.0,14],[2.9,-280.0,-128.0,14],[3.6,-280.0,-128.0,180.0],[4.8,-30,-150,120.0],[5.4,-30,-150,66],[6.2,-15,-150,66],[7.0,-45,-150,66],[7.800000000000001,-15,-150,66],[8.4,-30,-150,66],[9.0,-30,-150,120.0],[9.8,150,-150,120.0],[10.4,150,-150,58],[12.4,150,-150,58],[13.0,150,-150,180.0],[14.6,-268.0,-196.0,180.0],[15.4,-268.0,-196.0,14],[15.9,-268.0,-196.0,14],[16.6,-268.0,-196.0,180.0],[18.0,0.0,70.0,180.0]],"PICK":[[0,0.0,70.0,180.0],[1.6,-256.0,-152.0,180.0],[2.6,-256.0,-152.0,14],[3.2,-256.0,-152.0,14],[4.3,-256.0,-152.0,180.0]],"PARTICLE":[[0,-256.0,-152.0,180.0],[1.3,-170,-150,180.0],[2.2,-170,-150,60]],"PLASMA":[[0,-170,-150,60],[0.6,-170,-150,120.0],[1.3,-30,-150,120.0],[2.0,-30,-150,66],[2.8,-15,-150,66],[3.6,-45,-150,66],[4.4,-15,-150,66],[5.0,-30,-150,66]],"HYDRATE":[[0,-30,-150,66],[0.6,-30,-150,120.0],[1.4,150,-150,120.0],[2.0,150,-150,58]],"ALIGN":[[0,150,-150,58],[0.7,150,-150,180.0],[2.3,0,70,180.0],[3.0,0,70,140]],"BOND":[[0,0,70,140],[1.0,0,70,140],[2.2,0,70,56.525],[4.4,0,70,56.525],[5.3,0,70,120]],"INSPECT":[[0,0,70,120],[1.2,80.0,70,120]],"ANNEAL":[[0,80.0,70,120],[1.0,-80.0,70,120],[3.6,-80.0,70,120],[5.0,160.0,70,120]]},"DUR":{"QUAL":18.6,"PICK":5.0,"PARTICLE":4.0,"PLASMA":5.6,"HYDRATE":5.2,"ALIGN":5.8,"BOND":5.8,"INSPECT":4.0,"ANNEAL":9.5},"STEPS":["PICK","PARTICLE","PLASMA","HYDRATE","ALIGN","BOND","INSPECT","ANNEAL"]}};
-/* ---------- v2 scene: built from the shared CAD part list (mm, Z up, front -Y) ---------- */
-const S = 0.01;
-const C3 = (x, y, z) => new THREE.Vector3(x * S, z * S, -y * S);
-const D3 = (x, y, z) => new THREE.Vector3(x, z, -y);
-const K = HB.k;   // key coordinates from the CAD script
-
-const matCache = {};
-function matFor(key, name) {
-  const [hex, fin] = HB.mat[key];
-  if (key === 'granite') return M.granite;
-  if (key === 'panel') return M.panel;
-  if (key === 'glass') return M.glass;
-  if (name.startsWith('Probe_Lens')) return M.lens;
-  if (name === 'DarkField_UpLens') return dfLensMat;
-  if (name === 'IR_Window_1300nm') return M.irLens;
-  if (name === 'Anneal_Hot_Plate') return hotMat;
-  if (name === 'Signal_Tower_Green') return towerGMat;
-  if (name === 'Signal_Tower_Yellow') return towerYMat;
-  if (name === 'Signal_Tower_Red') return towerRMat;
-  const k = key + fin;
-  if (!matCache[k]) {
-    matCache[k] = new THREE.MeshStandardMaterial({ color: new THREE.Color('#' + hex),
-      metalness: fin === 'metal' ? 0.72 : 0.08, roughness: fin === 'metal' ? 0.3 : 0.45 });
-  }
-  return matCache[k];
-}
-const dfLensMat = new THREE.MeshStandardMaterial({ color: 0x10151c, metalness: .2, roughness: .1, emissive: 0x2ad1ff, emissiveIntensity: 0 });
-const hotMat = new THREE.MeshStandardMaterial({ color: 0xf0eee8, roughness: .5, emissive: 0xff6a1a, emissiveIntensity: 0 });
-const towerGMat = new THREE.MeshStandardMaterial({ color: 0x1d8f4a, emissive: 0x2bff7a, emissiveIntensity: .9 });
-const towerYMat = new THREE.MeshStandardMaterial({ color: 0x9c7a12, emissive: 0xffc21a, emissiveIntensity: 0 });
-const towerRMat = new THREE.MeshStandardMaterial({ color: 0x8f1d1d, emissive: 0xff2b2b, emissiveIntensity: 0 });
-
-const gantryG = new THREE.Group(), carriageG = new THREE.Group(), headG = new THREE.Group();
-const probeG = new THREE.Group(), fineG = new THREE.Group(), lidG = new THREE.Group(), door = new THREE.Group();
-const gripperG = new THREE.Group(), waferG = new THREE.Group();
-scene.add(gantryG); gantryG.add(carriageG); carriageG.add(headG); carriageG.add(gripperG); scene.add(probeG, fineG, lidG, door, waferG);
-const GROUP = { gantry: gantryG, carriage: carriageG, head: headG, gripper: gripperG, wafer: waferG, probe: probeG, fine: fineG, lid: lidG, door: door, static: scene };
-const PT = [[1, 0, 0], [0, 0, 1], [0, -1, 0]];  // cad -> three axes
-
-function addPart(p) {
-  if (p.g === 'die') return;
-  const mat = matFor(p.m, p.n), parent = GROUP[p.g] || scene;
-  let mesh;
-  if (p.k === 'box') {
-    mesh = new THREE.Mesh(new THREE.BoxGeometry(p.s[0] * S, p.s[1] * S, p.s[2] * S), mat);
-    const R = p.R, Mx = [0, 1, 2].map(i => [0, 1, 2].map(j => PT[i][0] * R[0][j] + PT[i][1] * R[1][j] + PT[i][2] * R[2][j]));
-    const c = C3(p.c[0], p.c[1], p.c[2]);
-    mesh.matrixAutoUpdate = false;
-    mesh.matrix.set(Mx[0][0], Mx[0][1], Mx[0][2], c.x, Mx[1][0], Mx[1][1], Mx[1][2], c.y, Mx[2][0], Mx[2][1], Mx[2][2], c.z, 0, 0, 0, 1);
-  } else if (p.k === 'cyl') {
-    mesh = new THREE.Mesh(new THREE.CylinderGeometry(p.r * S, p.r * S, p.h * S, 40), mat);
-    const a = D3(p.a[0], p.a[1], p.a[2]).normalize();
-    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), a);
-    mesh.position.copy(C3(p.b[0], p.b[1], p.b[2])).addScaledVector(a, p.h * S / 2);
-  } else {
-    const sh = new THREE.Shape(); sh.absarc(0, 0, p.ro * S, 0, Math.PI * 2, false);
-    const hole = new THREE.Path(); hole.absarc(0, 0, p.ri * S, 0, Math.PI * 2, true); sh.holes.push(hole);
-    mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: p.h * S, bevelEnabled: false, curveSegments: 48 }), mat);
-    const a = D3(p.a[0], p.a[1], p.a[2]).normalize();
-    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), a);
-    mesh.position.copy(C3(p.b[0], p.b[1], p.b[2]));
-  }
-  if (p.m !== 'panel' && p.m !== 'glass') { mesh.castShadow = true; mesh.receiveShadow = true; }
-  parent.add(mesh);
-}
-HB.parts.forEach(addPart);
-
-// bench under the machine + name plate
-box(19, .3, 11, M.table, 0.3, -0.95, 0.4);
-const plateTex = canvasTex(1024, 128, (g, w, h) => { g.fillStyle = "#1d222a"; g.fillRect(0, 0, w, h); g.fillStyle = "#e6edf6"; g.font = "700 54px 'IBM Plex Sans KR',sans-serif"; g.textBaseline = "middle"; g.fillText("HB-EDU v3", 40, h / 2); g.fillStyle = "#a28cff"; g.font = "500 32px 'IBM Plex Sans KR',sans-serif"; g.fillText("Head-carried hybrid bonding", 360, h / 2 + 2); });
-mesh(new THREE.PlaneGeometry(2.4, .3), new THREE.MeshBasicMaterial({ map: plateTex, toneMapped: false }), -2.6, -.25, 2.705, null, true);
-
-// work pieces (dynamic)
-const siMat = new THREE.MeshStandardMaterial({ color: 0x5b6a8a, metalness: .7, roughness: .18 });
-const dieM = new THREE.Mesh(new THREE.BoxGeometry(K.DIE * S, K.TD * S, K.DIE * S), siMat); dieM.castShadow = true; scene.add(dieM);
-
-// airflow
-const AIR = 240, airPos = new Float32Array(AIR * 3);
-for (let i = 0; i < AIR; i++) { airPos[i * 3] = (Math.random() - .5) * 8.6; airPos[i * 3 + 1] = Math.random() * 4.5; airPos[i * 3 + 2] = (Math.random() - .5) * 5.2; }
-const airGeo = new THREE.BufferGeometry(); airGeo.setAttribute("position", new THREE.BufferAttribute(airPos, 3));
-const air = new THREE.Points(airGeo, new THREE.PointsMaterial({ color: 0x8fd2ff, size: .04, transparent: true, opacity: .55, depthWrite: false }));
-scene.add(air);
-
-// effects
-const ST = K.ST;
-function beamBetween(a, b, r, mat) {
-  const len = a.distanceTo(b), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat);
-  m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-  scene.add(m); return m;
-}
-const laserMat = glowMat(0xff3b3b, .95);
-const lasers = [-1, 1].map(s => beamBetween(C3(ST.particle[0] + 18 * s, ST.particle[1], 58.2), C3(ST.particle[0] + 2 * s, ST.particle[1], 59.6), .0035, laserMat));
-const spkPos = new Float32Array(6 * 3); [[-4, 3], [5, -6], [2, 6], [-7, -2], [6, 2], [0, -3]].forEach(([x, z], i) => { spkPos[i * 3] = x * S; spkPos[i * 3 + 1] = -K.TD * S / 2 - .001; spkPos[i * 3 + 2] = z * S; });
-const spkGeo = new THREE.BufferGeometry(); spkGeo.setAttribute("position", new THREE.BufferAttribute(spkPos, 3));
-const sparkles = new THREE.Points(spkGeo, new THREE.PointsMaterial({ color: 0xff7070, size: .035, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-dieM.add(sparkles);
-const plume = mesh(new THREE.CylinderGeometry(.11, .07, .05, 32, 1, true), glowMat(0xb08cff, .0), 0, 0, 0, null, true);
-plume.position.copy(C3(ST.plasma[0], ST.plasma[1], 64));
-const plasmaLight = new THREE.PointLight(0x9b6bff, 0, 1.2); plasmaLight.position.copy(C3(ST.plasma[0], ST.plasma[1], 70)); scene.add(plasmaLight);
-const stream = beamBetween(C3(ST.rinse[0], ST.rinse[1], 30), C3(ST.rinse[0], ST.rinse[1], 58), .012, new THREE.MeshBasicMaterial({ color: 0x7cc6ff, transparent: true, opacity: .7, depthWrite: false }));
-const knife = mesh(new THREE.PlaneGeometry(.5, .16), new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: .35, side: THREE.DoubleSide, depthWrite: false }), 0, 0, 0, null, true);
-knife.position.copy(C3(ST.rinse[0], ST.rinse[1] + 12, 52)); knife.rotation.x = -0.9;
-const droplet = mesh(new THREE.SphereGeometry(.03, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xa9dbff, transparent: true, opacity: .8, roughness: .03 }), 0, 0, 0, null, true);
-droplet.position.copy(C3(K.GONIO[0], K.GONIO[1], -58 + K.TD));
-const witM = new THREE.Mesh(new THREE.BoxGeometry(K.DIE * S, K.TD * S, K.DIE * S), new THREE.MeshStandardMaterial({ color: 0x6a5cd8, metalness: .6, roughness: .25 }));
-witM.castShadow = true; scene.add(witM);
-const irCone = new THREE.Mesh(new THREE.ConeGeometry(.24, (218 - K.COUPON_TOP) * S, 32, 1, true), glowMat(0xff3030, 0));
-irCone.position.copy(C3(K.IRX, K.HOME[1], (218 + K.COUPON_TOP) / 2)); carriageG.add(irCone);
-const ovenLight = new THREE.PointLight(0xff8a2a, 0, 1.5); ovenLight.position.copy(C3(ST.anneal[0], ST.anneal[1], 60)); scene.add(ovenLight);
-
-// HMI screen texture on the rotated panel
-const hmiC = document.createElement("canvas"); hmiC.width = 640; hmiC.height = 400;
-const hctx = hmiC.getContext("2d"); const hmiTex = new THREE.CanvasTexture(hmiC); hmiTex.encoding = THREE.sRGBEncoding;
-const hmiScreen = mesh(new THREE.PlaneGeometry(1.0, .62), new THREE.MeshBasicMaterial({ map: hmiTex, toneMapped: false }), 0, 0, 0, null, true);
-hmiScreen.position.copy(C3(K.HMI_C[0] + 4.3 * Math.sin(K.HMI_ROT * Math.PI / 180), K.HMI_C[1] - 4.3 * Math.cos(K.HMI_ROT * Math.PI / 180), K.HMI_C[2]));
-hmiScreen.rotation.y = K.HMI_ROT * Math.PI / 180;
-
-const headAnchor = new THREE.Object3D(); headAnchor.position.copy(C3(0, K.HOME[1], K.HOME[2] + 115)); headG.add(headAnchor);
-const probeAnchor = new THREE.Object3D(); probeAnchor.position.copy(C3(K.PRX + 20, 70, 135)); probeG.add(probeAnchor);
-const gripperAnchor = new THREE.Object3D(); gripperAnchor.position.copy(C3(K.GRX, K.HOME[1], 150)); gripperG.add(gripperAnchor);
-const irAnchor = new THREE.Object3D(); irAnchor.position.copy(C3(K.IRX, K.HOME[1], 300)); carriageG.add(irAnchor);
-const gantryAnchor = new THREE.Object3D(); gantryAnchor.position.copy(C3(-200, K.YG0, 375)); gantryG.add(gantryAnchor);
-
-/* ---------- content ---------- */
-const STEPS = [
- {n: "로트 시작: 표면 확인", d: "로트를 시작할 때 헤드가 위트니스(witness) 쿠폰을 집어 제품 다이와 똑같이 플라즈마 후드와 습식 모듈을 거치게 한 뒤, 앞문 작은 해치 안쪽 반출함에 내려놓습니다. 작업자가 꺼내 장비 오른쪽 탁상 접촉각 측정기로 재고 HMI에 입력해야 다이 공정이 시작됩니다. 제품 다이에는 물방울을 떨어뜨리지 않습니다.", v: ["접촉각(°) ≤ 10", "활성화 후 측정까지 시간"], f: [K.GONIO[0] - 300, K.GONIO[1], 20], r: 6.0,
-  h: ["Witness coupon → hood → wet", "Bench goniometer", "Lot gate: CA ≤ 10°"], cap: "같은 처리를 거친 쿠폰의 물방울이 얇게 퍼질수록(접촉각이 작을수록) 표면이 충분히 활성화된 것입니다."},
- {n: "다이 픽업", d: "본드 헤드가 트레이 위로 이동해 내려간 뒤, 접합면이 아래로 놓인 다이의 뒷면을 진공으로 잡습니다. 이 순간부터 어닐링 챔버에 내려놓을 때까지 다이는 한 번도 헤드에서 떨어지지 않고 접합면도 아무것에도 닿지 않습니다.", v: ["픽업 진공도"], f: ST.tray, r: 4.2,
-  h: ["XYZ 갠트리 → 트레이", "Pick vacuum −80 kPa", "Face-down, edge support"], cap: "CMP 직후 표면. 거칠기 0.5 nm 이하, Cu 패드는 수 nm 오목한 상태를 전제합니다."},
- {n: "상향 다크필드 검사", d: "헤드가 다이를 아래로 향한 채 상향 카메라 위에 멈추면, 양옆의 저각 레이저가 접합면을 스치듯 비춥니다. 이 카메라는 물과 플라즈마에서 가장 먼 건식 자리에 있어 렌즈가 젖거나 노이즈를 받지 않습니다.", v: ["검출 파티클 수", "레이저 입사각"], f: ST.particle, r: 3.6,
-  h: ["Up-looking camera (dry zone)", "Grazing laser 650 nm", "Particles ≥1 µm: 0"], cap: "저각 조명에서 파티클만 빛을 흩뿌리는 원리. 접합 계면에서는 이 한 점이 넓은 비접합 영역을 만듭니다."},
- {n: "대기압 플라즈마 활성화", d: "N₂ 대기압 플라즈마 노즐은 접지된 알루미늄 배기 후드 안에 있습니다. 헤드는 후드 윗면의 개구부로 다이를 내려 노즐 4 mm 위에서 좌우로 스캔하고, 오존과 가스는 바닥 덕트로 장비 밖 배기 장치에 빠집니다. 고전압 발생기와 가스 패널은 장비 밖 왼쪽에 있습니다.", v: ["플라즈마 전력", "스캔 속도·횟수", "배기 유량"], f: ST.plasma, r: 3.8,
-  h: ["N₂ plasma in grounded hood", "Gap 4 mm, 3 passes", "Q-time start"], cap: "이온 충격으로 표면 결합이 끊기며 반응성 높은 자리가 생깁니다."},
- {n: "DI 수화와 N₂ 건조", d: "린스 컵과 에어나이프는 뚜껑이 있는 습식 모듈 안에 있습니다. 헤드가 윗면 개구부로 다이를 내리면 아래에서 DI water를 뿜어 –OH로 덮고, 에어나이프로 말립니다. 물보라는 모듈 안에서 배수구와 전용 배기로 빠져 다른 구역으로 나가지 않습니다.", v: ["린스 시간", "N₂ 유량"], f: ST.rinse, r: 3.8,
-  h: ["Closed wet module", "DI up-spray + N₂ knife", "Drain + own exhaust"], cap: "수산기(–OH)로 종단된 친수성 표면. 두 표면이 닿는 순간 수소 결합이 형성됩니다."},
- {n: "듀얼 비전 정렬", d: "갠트리가 다이를 앞쪽 공정 구역에서 칸막이 너머 정밀 구역으로 넘겨, 100 mm 기판 웨이퍼의 접합 위치 위 140 mm 높이에 세우면 왼쪽에서 듀얼 비전 프로브가 사이로 들어가 두 마크를 동시에 찍습니다. 프로브 레일은 헤드가 내려오는 길을 막지 않도록 왼쪽에만 있습니다. 갠트리는 수 µm까지, 남은 오차는 웨이퍼 아래 피에조 스테이지가 0.5 µm 이하로 보정합니다.", v: ["Δx, Δy, Δθ", "정렬 반복 횟수"], f: [0, 70, 120], r: 4.2,
-  h: ["Gantry coarse: ±5 µm", "Piezo fine: Δ 0.28 µm", "Δθ 1 µrad"], cap: "상부 다이와 하부 기판 패드의 위치 오차가 피에조 미세 보정으로 수렴하는 모습."},
- {n: "센터 개시 본딩", d: "프로브가 빠지면 헤드의 Z축이 내려와 VCM 힘 제어로 바뀝니다. 보잉 척이 다이 중앙을 먼저 닿게 하고 핀을 거두면 본드 웨이브가 바깥으로 퍼집니다. 접합 후 다이 진공을 끄고 헤드만 올라갑니다.", v: ["접촉 하중(N)", "보잉량(µm)", "핀 후퇴 속도"], f: [0, 70, 80], r: 3.4,
-  h: ["Contact force 2.0 N", "Bow 15 µm, center-first", "Stage 23 °C (상온)"], cap: "과장된 단면도. 중앙 접촉 후 접합 영역이 바깥으로 퍼지며, Cu 패드 사이에는 아직 미세한 틈이 남아 있습니다."},
- {n: "IR 투과 검사", d: "IR 카메라는 X 캐리지에서 헤드 왼쪽 80 mm에 달려 있습니다. 갠트리가 오른쪽으로 80 mm만 움직이면 카메라가 접합된 스택 바로 위에 오고, 실리콘을 투과해 보이드와 오버레이를 잽니다.", v: ["보이드 면적(%)", "오버레이 오차(µm)"], f: [0, 70, 110], r: 4.0,
-  h: ["IR 1300 nm on X carriage", "Void area 0.4 %", "Overlay 0.31 µm"], cap: "IR 투과 영상 예시. 밝은 동심 무늬가 보이드, 오른쪽 아래가 버니어 오버레이 마크입니다."},
- {n: "웨이퍼 이송과 어닐링", d: "D2W에서는 한 웨이퍼에 다이를 여러 개 접합한 뒤 웨이퍼째 어닐링합니다. 어닐 챔버는 열 차폐벽과 수랭 재킷 뒤에 있어 정렬 스테이지를 데우지 않습니다. 헤드 오른쪽 80 mm의 웨이퍼 그리퍼가 내려가 손가락 3개로 웨이퍼 가장자리 아래를 받쳐 들어 올리고, 덮개가 뒤로 미끄러져 열린 챔버의 핫플레이트에 내려놓습니다. 덮개가 닫히면 N₂ 분위기에서 가열합니다.", v: ["어닐 온도·시간", "이송 가속도", "접합 에너지(J/m²)"], f: ST.anneal, r: 4.6,
-  h: ["Wafer edge gripper", "Anneal 300 °C, 1 h, N₂", "γ ≈ 2.1 J/m² (계산값)"], cap: "Cu의 열팽창이 SiO₂보다 커서, 가열하면 패드 사이 틈이 닫히며 Cu–Cu 접합이 완성됩니다."},
-].map(s => Object.assign(s, { f: [s.f[0] * S, (s.f[2] + 20) * S, -s.f[1] * S] }));
-const ORDER = ["QUAL", ...K.STEPS];
-const DUR = ORDER.map(n => K.DUR[n]);
-const MODS = {
- ffu: ["HEPA FFU 미니 인바이런먼트", "장비 내부만 국부적으로 ISO 5급 수준의 하강 층류로 유지합니다. 갠트리가 움직여도 위에서 아래로 흐르는 공기가 파티클을 바닥 쪽으로 밀어냅니다."],
- ion: ["이오나이저 바", "정전기로 파티클이 접합면에 끌려 붙는 것을 막습니다."],
- gantry: ["XYZ 갠트리", "좌우 Y 리니어 모터와 빔 위 X 리니어 모터로 헤드를 모든 스테이션에 옮깁니다. 반복 정밀도는 수 µm이고, 서브마이크론 정렬은 쿠폰 아래 피에조 스테이지가 맡습니다."],
- head: ["본드 헤드", "Z축, VCM 힘 제어, 20 N 로드셀, 짐벌, 다이 보잉 척으로 구성됩니다. 처음 픽업부터 어닐링 챔버에 내려놓을 때까지 다이 뒷면을 진공으로 잡고 다닙니다."],
- tray: ["엣지 지지 다이 트레이", "다이를 접합면이 아래로 향하게 가장자리만 받쳐 보관합니다. 헤드가 뒷면을 바로 집을 수 있고 접합면은 어디에도 닿지 않습니다."],
- dark: ["상향 다크필드 검사", "위를 보는 카메라와 양옆의 저각 레이저로, 헤드에 매달린 다이의 접합면에서 파티클을 셉니다."],
- gonio: ["탁상 접촉각 측정기 (장비 밖)", "로트를 시작할 때만 씁니다. 장비가 처리해 반출한 위트니스 쿠폰에 물방울을 올려 측면에서 촬영합니다. 제품 다이는 측정하지 않으므로 오염되지 않습니다."],
- hood: ["플라즈마 배기 후드", "접지된 알루미늄 상자로 노즐을 감쌉니다. 고전압 노이즈를 가두고, 오존과 가스는 바닥 덕트로 장비 밖에 배기합니다."],
- wet: ["습식 모듈", "린스 컵과 에어나이프를 뚜껑 있는 상자에 넣었습니다. 물보라는 배수구와 전용 배기로 빠져 건식 구역의 렌즈와 정렬 광학계에 닿지 않습니다."],
- zone: ["구역 칸막이", "앞쪽 공정 구역(물·플라즈마)과 뒤쪽 정밀 구역(정렬·본딩·IR)을 나눕니다. 높이 105 mm라 헤드와 그리퍼는 그 위로 지나갑니다."],
- util: ["장비 밖 유틸리티", "플라즈마 고전압 발생기, 가스 패널(MFC), 배기 블로어, DI·N₂ 공급 상자를 인클로저 밖에 두어 안쪽 공간과 열·노이즈를 줄였습니다."],
- stage: ["정렬 스테이지", "XYθ 코스 스테이지 위의 피에조 스테이지가 100 mm 기판 웨이퍼를 잡고 서브마이크론 보정을 합니다. 진공 척은 웨이퍼보다 작아(Ø94) 가장자리 3 mm가 그리퍼용으로 떠 있습니다."],
- probe: ["듀얼 비전 프로브", "다이와 웨이퍼 사이로 들어가 위아래 마크를 동시에 찍고 빠집니다."],
- ir: ["IR 카메라 (X 캐리지 탑재)", "헤드 왼쪽 80 mm에 달려 갠트리가 옮겨 줍니다. 실리콘을 투과해 보이드와 오버레이를 잽니다."],
- anneal: ["내장 어닐링 챔버", "100 mm 웨이퍼용 N₂ 퍼지 핫플레이트와 뒤로 미끄러지는 슬라이드 덮개입니다. 열 차폐벽과 양옆 수랭 재킷이 정렬 스테이지 쪽으로 가는 열을 막습니다. 그리퍼가 웨이퍼를 바로 넣을 수 있도록 장비 안에 두었고, 정렬부로 열이 가지 않게 단열·수랭 외벽이 필요합니다."],
- gripper: ["웨이퍼 엣지 그리퍼", "X 캐리지에서 헤드 오른쪽 80 mm에 달린 공압 Z축과 링입니다. 손가락 3개가 웨이퍼 가장자리 아래 2 mm를 받쳐, 다이가 붙은 윗면에는 닿지 않고 웨이퍼를 챔버로 옮깁니다."],
- hmi: ["HMI 터치 패널", "단계별 레시피, Q-time 타이머, 갠트리 위치, 정렬 오차, 하중 곡선을 보여 줍니다."],
- base: ["그라나이트 베이스와 제진", "화강암 베이스와 패시브 제진 마운트가 갠트리 가감속 진동과 열변형을 줄입니다."],
+K.KEYS.SCRAP = [[0, ST.stage[0], ST.stage[1], K.WAFER_TOP + 2], [0.8, ST.stage[0], ST.stage[1], K.ZT], [2.2, ST.reject[0], ST.reject[1], K.ZT], [2.8, ST.reject[0], ST.reject[1], 40], [3.2, ST.reject[0], ST.reject[1], 40], [4.0, ST.reject[0], ST.reject[1], K.ZT], [5.2, ...K.HOME]];
+const FAULTS = {
+  E09: { t: "모니터 쿠폰 접촉각 불합격", sev: "hold", arm: true, tool: "A", at: "A 접촉각 측정", react: "캐리어를 A에 보류, 본더로 보내지 않음", rec: "점검 완료 · 캐리어와 새 쿠폰 재활성화" },
+  E02: { t: "캐리어 Q-time 초과", sev: "rework", arm: true, tool: "A/B", at: "포드 60분 대기", react: "남은 다이 본딩 중단, 캐리어를 A로 반송", rec: "" },
+  E01: { t: "다이 면 파티클", sev: "reject", arm: true, tool: "B", at: "다음 다이 면 검사", react: "그 다이를 불량함에 버리고 다음 다이로", rec: "" },
+  E03: { t: "정렬 미수렴", sev: "rework", arm: true, tool: "B", at: "다음 정렬", react: "피에조 원점 복귀, 표식 재탐색", rec: "" },
+  E04: { t: "접촉 하중 초과", sev: "fault", arm: true, tool: "B", at: "다음 접합", react: "VCM 전류 0, Z축 2 mm 후퇴", rec: "로드셀·평행도 점검 후 리셋" },
+  E08: { t: "IR 검사 불합격", sev: "reject", arm: true, tool: "B", at: "다음 IR 검사", react: "그 다이만 불량 표시, EWMA 보정 갱신", rec: "" },
+  E05: { t: "본더 도어 열림", sev: "hold", arm: false, tool: "B", at: "즉시", react: "갠트리 정지, FFU 유지", rec: "도어 닫고 재개" },
+  E07: { t: "비상정지", sev: "fault", arm: false, tool: "B", at: "즉시", react: "안전 릴레이가 구동 전원 차단", rec: "E-stop 해제 → 리셋 → 현재 단계부터" },
+  E06: { t: "오븐 과열", sev: "fault", arm: true, tool: "C", at: "다음 열처리", react: "히터 SSR·접촉기 차단, N₂ 퍼지 유지", rec: "냉각 확인 후 리셋 · 열처리 다시" },
 };
-const LABELS = [
- ["ffu", V(0, 5.62, 1.2)], ["ion", C3(-160, -215, 445)], ["gantry", gantryAnchor], ["head", headAnchor],
- ["tray", C3(ST.tray[0], ST.tray[1], 30)], ["dark", C3(ST.particle[0], ST.particle[1], 80)], ["hood", C3(ST.plasma[0], ST.plasma[1], 100)], ["wet", C3(ST.rinse[0], ST.rinse[1], 112)],
- ["zone", C3(-300, -80, 115)], ["gonio", C3(K.GONIO[0], K.GONIO[1], 0)], ["util", C3(-540, -60, 80)], ["stage", C3(80, 20, 40)], ["probe", probeAnchor], ["ir", irAnchor],
- ["anneal", C3(ST.anneal[0], ST.anneal[1], 100)], ["gripper", gripperAnchor], ["hmi", C3(K.HMI_C[0], K.HMI_C[1], 230)], ["base", C3(-400, -270, -15)],
-];
-
-/* ---------- UI ---------- */
-const stepsEl=$("steps");
-STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="st";b.innerHTML="<b>"+(i?i+"단계":"로트 시작")+"</b>"+s.n;b.onclick=()=>{goStep(i);};stepsEl.appendChild(b);});
-const labelsEl=$("labels");
-const labelEls=LABELS.map(([id])=>{const b=document.createElement("button");b.className="lb";b.textContent=MODS[id][0];b.onclick=()=>showMod(id);labelsEl.appendChild(b);return b;});
-let activeMod=null;
-function showMod(id){activeMod=id;$("modT").textContent=MODS[id][0];$("modP").textContent=MODS[id][1];$("mod").style.display="block";
-  labelEls.forEach((el,i)=>el.classList.toggle("on",LABELS[i][0]===id));
-  const p=$("panel");if(p.classList.contains("collapsed")){p.classList.remove("collapsed");$("collapse").textContent="▾";resize();}
-  $("mod").scrollIntoView({block:"nearest",behavior:"smooth"});}
-$("modX").onclick=()=>{$("mod").style.display="none";activeMod=null;labelEls.forEach(el=>el.classList.remove("on"));};
-
-let step=0,stepT=0,playing=true,follow=true;
-const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-if(reduced)playing=false;
-function updateUI(){
-  [...stepsEl.children].forEach((b,i)=>b.classList.toggle("on",i===step));
-  $("stTitle").textContent=(step?step+". ":"")+STEPS[step].n;
-  $("stDesc").textContent=STEPS[step].d;
-  $("stVars").innerHTML=STEPS[step].v.map(v=>"<span>"+v+"</span>").join("");
-  $("insetCap").textContent=STEPS[step].cap;
-  $("play").textContent=playing?"일시정지":"재생";
-  drawHMI(step);
-  if(rec)updateRec();
+const Q_LIMIT = 3600;
+const sim = {};
+function buildLot() {
+  const q = ["PRECLEAN", "PLASMA", "HYDRATE", "COUPON_CA", "TRANSFER", "LOAD"].map(s => ({ s }));
+  for (let k = 0; k < 9; k++) ["PICK", "DIE_INSPECT", "ALIGN", "BOND", "IR_INSPECT"].forEach(s => q.push({ s, die: k }));
+  q.push({ s: "UNLOAD" }, { s: "ANNEAL" }, { s: "DONE" });
+  return q;
 }
-function goStep(i){step=(i+STEPS.length)%STEPS.length;stepT=0;updateUI();if(follow)setGoal(STEPS[step].f,STEPS[step].r);onEnterStep();}
-$("prev").onclick=()=>goStep(step-1);
-$("next").onclick=()=>goStep(step+1);
-$("play").onclick=()=>{playing=!playing;updateUI();updateSeq();};
-$("overview").onclick=()=>{$("tgFollow").checked=false;follow=false;setGoal([0,1.9,0],isNarrow()?24:16);};
-$("tgLabel").onchange=e=>{labelsEl.style.display=e.target.checked?"block":"none";};
-$("tgCover").onchange=e=>{door.visible=e.target.checked;};
-$("tgAir").onchange=e=>{air.visible=e.target.checked;};
-$("tgFollow").onchange=e=>{follow=e.target.checked;if(follow)setGoal(STEPS[step].f,STEPS[step].r);};
-$("collapse").onclick=()=>{const p=$("panel");p.classList.toggle("collapsed");$("collapse").textContent=p.classList.contains("collapsed")?"▴":"▾";resize();};
-
-let rec=false,recPhase="",recTimer=0;
-const recBar=$("recBar"),recTitle=$("recTitle");
-$("recProg").innerHTML=STEPS.map(()=>"<i></i>").join("");
-function updateRec(){
-  $("recN").textContent=step?step+" / 8 단계":"로트 시작";
-  $("recT").textContent=STEPS[step].n;
-  $("recD").textContent=STEPS[step].d;
-  [...$("recProg").children].forEach((e,i)=>e.classList.toggle("on",i<=step));
+function reset() {
+  Object.assign(sim, { q: buildLot(), qi: 0, t: 0, mt: 0, mt0: 0, tAct: null, halt: null, armed: new Set(), dies: SITES.map(() => "wait"),
+    car: "A", idx: [0, 0], idxFrom: [0, 0], stageOff: [0, 0], stageFrom: [0, 0], bin: 0, ca: null, log: [], ban: null, banT: 0,
+    door: 0, doorTarget: 0, qFinal: null, extraMt: 0, curDie: null, done: false, trip: false, waf: "stage", lane: { A: "대기", B: "대기", C: "대기" }, oven: 23, anT: null, buf: [], bufKey: "" });
+  sim.lane = { A: "대기", B: "대기", C: "대기" };
+  logEv("info", "로트 LOT-2612-07 시작 · 캐리어 C07 (다이 9개) · 레시피 default_cu_sio2_d2w_v4");
+  enter();
 }
-function showCard(h,p){recTitle.querySelector("h2").textContent=h;recTitle.querySelector("p").textContent=p;recTitle.style.display="flex";recTitle.style.opacity="0";requestAnimationFrame(()=>requestAnimationFrame(()=>{recTitle.style.opacity="1";}));}
-function startRec(){
-  rec=true;document.body.classList.add("rec");labelsEl.style.display="none";
-  playing=true;follow=true;$("tgFollow").checked=true;$("tgCover").checked=true;door.visible=true;
-  showCard("HB-EDU 교육용 하이브리드 본더","Cu/SiO₂ 다이-투-웨이퍼 하이브리드 본딩 디지털 트윈 시연"); speak("HB-EDU 교육용 하이브리드 본더 디지털 트윈 시연을 시작합니다.", true);
-  recTitle.style.opacity="1";
-  recPhase="intro";recTimer=0;step=0;stepT=0;updateUI();
-  th=.62;ph=1.05;target.set(0,1.9,0);rad=isNarrow()?24:16;goalR=rad;goalActive=false;
-  if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{});}
-  resize();setTimeout(resize,80);
-}
-function stopRec(){
-  if(!rec)return;rec=false;recPhase="";document.body.classList.remove("rec");recTitle.style.display="none";
-  labelsEl.style.display=$("tgLabel").checked?"block":"none";
-  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
-  resize();updateUI();
-}
-$("recBtn").onclick=startRec;
-$("recExit").onclick=stopRec;
-window.addEventListener("keydown",e=>{if(e.key==="Escape")stopRec();});
-document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&rec)stopRec();setTimeout(resize,80);});
-
-function drawHMI(s){
-  const g=hctx,W=640,H=400;
-  g.fillStyle="#0b1520";g.fillRect(0,0,W,H);
-  g.fillStyle="#1a2c44";g.fillRect(0,0,W,58);
-  g.textBaseline="alphabetic";g.textAlign="left";
-  g.fillStyle="#b9a8ff";g.font="700 28px 'IBM Plex Sans KR',sans-serif";g.fillText("HB-EDU",22,39);
-  g.textAlign="right";g.fillStyle="#d4e4f7";g.font="500 22px 'IBM Plex Sans KR',sans-serif";g.fillText("STEP "+(s+1)+" / "+STEPS.length,W-22,38);
-  g.textAlign="left";g.fillStyle="#ffffff";g.font="700 36px 'IBM Plex Sans KR',sans-serif";g.fillText(STEPS[s].n,22,112);
-  g.font="500 24px 'IBM Plex Sans KR',sans-serif";
-  STEPS[s].h.forEach((l,i)=>{g.fillStyle=i===STEPS[s].h.length-1?"#ffd08a":"#9fd3ff";g.fillText(l,24,168+i*46);});
-  const bw=(W-44)/STEPS.length;
-  for(let i=0;i<STEPS.length;i++){g.fillStyle=i<s?"#6a5cff":i===s?"#b9a8ff":"#22344a";g.fillRect(22+i*bw,H-40,bw-6,14);}
-  if(typeof FLT!=="undefined"&&FLT.cur){g.fillStyle=FT[FLT.cur].sev==="hold"?"#f2b632":"#c62828";g.fillRect(0,58,W,70);g.fillStyle=FT[FLT.cur].sev==="hold"?"#1b1300":"#fff";g.font="700 34px 'IBM Plex Sans KR',sans-serif";g.textAlign="left";g.fillText(FLT.cur+" "+FT[FLT.cur].t,22,106);}
-  hmiTex.needsUpdate=true;
-}
-
-/* ---------- inset cross-section ---------- */
-const inset=$("inset"),ictx=inset.getContext("2d");
-let IW=330,IH=150,C={};
-function readColors(){
-  const cs=getComputedStyle(document.documentElement);
-  const dark=cs.getPropertyValue("color-scheme").trim()==="dark";
-  C={ink:cs.getPropertyValue("--ink").trim(),muted:cs.getPropertyValue("--muted").trim(),plasma:cs.getPropertyValue("--plasma").trim(),
-    ir:cs.getPropertyValue("--ir").trim(),ox:dark?"#4a5d78":"#c7d4e4",si:dark?"#6e7889":"#8c96a5",cu:"#c8793f",cuHot:"#ff9c52",
-    water:dark?"rgba(120,190,255,.55)":"rgba(70,150,235,.42)",gap:dark?"rgba(0,0,0,.7)":"rgba(20,30,45,.75)"};
-}
-function sizeInset(){const r=inset.getBoundingClientRect();if(!r.width)return;const d=Math.min(window.devicePixelRatio||1,2);inset.width=Math.round(r.width*d);inset.height=Math.round(r.height*d);ictx.setTransform(d,0,0,d,0,0);IW=r.width;IH=r.height;}
-function drawInset(s,t,time){
-  const g=ictx,W=IW,H=IH,cx=W/2,L=Math.min(W*.42,150),PP=34;
-  g.clearRect(0,0,W,H);
-  g.font="500 11px 'IBM Plex Sans KR',sans-serif";g.textBaseline="top";g.textAlign="left";
-  const pads=[];for(let k=-4;k<=4;k++){const x=cx+k*PP;if(Math.abs(x-cx)<L-12)pads.push(x);}
-  const txt=(s0,x,y,col,al)=>{g.textAlign=al||"left";g.fillStyle=col||C.muted;g.fillText(s0,x,y);g.textAlign="left";};
-  function sub(sy,rec,cu){g.fillStyle=C.si;g.fillRect(cx-L,sy+12,2*L,14);g.fillStyle=C.ox;g.fillRect(cx-L,sy,2*L,12);g.fillStyle=cu||C.cu;pads.forEach(x=>g.fillRect(x-8,sy+rec,16,12-rec));}
-  function dieAt(yb,ox,rec,cu){
-    const N=48;
-    const band=(o1,o2,col)=>{g.beginPath();for(let i=0;i<=N;i++){const xl=cx-L+2*L*i/N;const y=yb(xl)-o1;i?g.lineTo(xl+ox,y):g.moveTo(xl+ox,y);}for(let i=N;i>=0;i--){const xl=cx-L+2*L*i/N;g.lineTo(xl+ox,yb(xl)-o2);}g.closePath();g.fillStyle=col;g.fill();};
-    band(26,12,C.si);band(12,0,C.ox);
-    g.fillStyle=cu||C.cu;pads.forEach(px=>{const y=yb(px);g.fillRect(px+ox-8,y-12,16,12-rec);});
+const cur = () => sim.q[sim.qi];
+function logEv(kind, msg) { sim.log.push({ kind, msg, mt: sim.mt || 0 }); if (sim.log.length > 120) sim.log.shift(); dirtyLog = true; }
+function banner(k, t, d, rw, auto) { sim.ban = { k, t, d, rw }; sim.banT = auto ? 3.2 : 1e9; }
+function enter() {
+  const it = cur(), d = DEF[it.s];
+  sim.t = 0; sim.mt0 = sim.mt; sim.buf = []; sim.trip = false;
+  if (it.die !== undefined) sim.curDie = it.die;
+  if (it.s === "PICK") {
+    sim.idxFrom = sim.idx.slice(); sim.dies[it.die] = "fly";
+    if (sim.tAct !== null && sim.mt - sim.tAct > Q_LIMIT) { e02(); return; }
   }
-  if(s<=4){
-    const sy=H*.62;sub(sy,1.5);
-    if(s===1){txt("CMP 표면 (Ra < 0.5 nm)",12,10,C.ink);txt("Cu 패드: 수 nm dishing",12,26);}
-    if(s===2){
-      const px=cx+38,on=t>.8;
-      g.fillStyle=C.muted;g.beginPath();g.arc(px,sy-5,5,0,6.283);g.fill();
-      if(on){g.strokeStyle=C.ir;g.lineWidth=1.6;g.beginPath();g.moveTo(8,sy-26);g.lineTo(px-4,sy-6);g.stroke();
-        const a=.5+.5*Math.sin(time*12);g.globalAlpha=.4+.6*a;for(let i=0;i<7;i++){const ang=-Math.PI*(.15+.7*i/6);g.beginPath();g.moveTo(px,sy-6);g.lineTo(px+Math.cos(ang)*26,sy-6+Math.sin(ang)*26);g.stroke();}g.globalAlpha=1;}
-      txt("저각 레이저 → 파티클만 산란",12,10,C.ink);txt("1 µm 입자 → 수 mm 보이드",12,26);
-    }
-    if(s===3){
-      const k=seg(t,.6,3.2);
-      g.strokeStyle=C.plasma;g.fillStyle=C.plasma;g.lineWidth=1.4;
-      if(t>.6)for(let i=0;i<11;i++){const x=cx-L+12+i*(2*L-24)/10;const y=12+((time*70+i*37)%(sy-30));g.beginPath();g.moveTo(x,y);g.lineTo(x,y+12);g.stroke();g.beginPath();g.moveTo(x-3,y+9);g.lineTo(x,y+14);g.lineTo(x+3,y+9);g.fill();}
-      const n=Math.floor(k*26);for(let i=0;i<n;i++){const x=cx-L+6+((i*53)%(2*L-12));g.beginPath();g.arc(x,sy-2,2,0,6.283);g.fill();}
-      txt("N₂ 플라즈마: 오염 제거, 결합 활성화",W-10,10,C.ink,"right");
-    }
-    if(s===4){
-      const n=Math.floor(seg(t,.8,3.2)*28);
-      for(let i=0;i<n;i++){const x=cx-L+6+i*(2*L-12)/27;g.strokeStyle=C.muted;g.lineWidth=1.2;g.beginPath();g.moveTo(x,sy);g.lineTo(x,sy-9);g.stroke();g.fillStyle="#e2574c";g.beginPath();g.arc(x,sy-10,2.6,0,6.283);g.fill();g.fillStyle="#f2f4f7";g.beginPath();g.arc(x+3,sy-13,1.6,0,6.283);g.fill();}
-      txt("–OH 종단 친수성 표면",12,10,C.ink);
-    }
-    if(s===0){
-      const th=lerp(62,4,seg(t,17.2,18.4))*Math.PI/180;
-      const A0=560,R=Math.sqrt(A0/(th-Math.sin(th)*Math.cos(th)));let a=R*Math.sin(th);
-      const cyy=sy+R*Math.cos(th);
-      if(t>17.0&&a<W/2-6){g.fillStyle=C.water;g.beginPath();g.arc(cx,cyy,R,-Math.PI/2-th,-Math.PI/2+th);g.closePath();g.fill();}
-      else if(t>17.0){g.fillStyle=C.water;g.fillRect(6,sy-2,W-12,2);}
-      txt(t<17?"위트니스 쿠폰 처리 중":"접촉각 "+Math.round(th*180/Math.PI)+"°",12,10,C.ink);txt(th<10*Math.PI/180?"충분히 활성화됨":"활성화 전",12,26);
-    }
-    return;
+  if (it.s === "ALIGN") sim.stageFrom = sim.stageOff.slice();
+  if (it.s === "TRANSFER" && sim.armed.has("E02")) { sim.armed.delete("E02"); sim.extraMt = 3600; logEv("warn", "포드가 본더 앞에서 60분 대기 (다른 로트 진행 중)"); }
+  if (it.s === "BOND" && sim.armed.has("E04")) { sim.trip = true; }
+  if (it.s === "DONE") finish();
+  if (it.s === "UNLOAD" && sim.tAct !== null) { sim.qFinal = sim.mt - sim.tAct; logEv("info", `마지막 다이 접합 · 캐리어 Q-time ${fmtMS(sim.qFinal)} / 60:00`); }
+  const tool = d.tool;
+  if (tool) logEv("info", `→ ${it.s} [${tool}]` + (it.die !== undefined ? ` 다이 ${it.die + 1}` : ""));
+  narrate();
+  dirtyFlow = true;
+}
+function e02() {
+  const q = Math.round(sim.mt - sim.tAct);
+  logEv("warn", `E02 캐리어 Q-time ${fmtMS(q)} > 60:00 → 남은 다이 본딩 중단, 캐리어를 A로 반송`);
+  banner("E02 · 재작업", FAULTS.E02.t, "Q-time이 60분을 넘었습니다. 남은 다이는 A에서 다시 활성화한 뒤 이어서 붙입니다.", true, true);
+  sim.dies[cur().die] = "wait"; sim.tAct = null; sim.ca = null;
+  sim.q.splice(sim.qi, 0, { s: "BACK" }, { s: "PLASMA" }, { s: "HYDRATE" }, { s: "COUPON_CA" }, { s: "TRANSFER" }, { s: "LOAD" });
+  enter();
+}
+function finish() {
+  const good = sim.dies.filter(x => x === "ok").length;
+  sim.done = true;
+  logEv("info", `로트 완료: 접합 ${good}/9, 불량 ${9 - good} · 오븐 최고 ${sim.oven.toFixed(1)} °C`);
+}
+function nextStep() {
+  const it = cur();
+  if (it.s === "PLASMA") { /* activation end is at 240 s into the step; set when crossed */ }
+  if (it.s === "BOND" && sim.dies[it.die] === "fly") sim.dies[it.die] = "ok";
+  if (it.s === "REJECT" || it.s === "SCRAP") { sim.bin = Math.min(3, sim.bin + 1); }
+  if (it.s === "IR_INSPECT" && sim.dies[it.die] !== "ng") sim.dies[it.die] = "ok";
+  sim.mt = sim.mt0 + DEF[it.s].mt + (it.s === "TRANSFER" ? sim.extraMt : 0);
+  if (it.s === "TRANSFER") sim.extraMt = 0;
+  sim.qi++; enter();
+}
+function stepMt(it) { return DEF[it.s].mt + (it.s === "TRANSFER" ? sim.extraMt : 0); }
+function triggers(it, t) {
+  const d = it.die;
+  if (it.s === "PLASMA" && sim.tAct === null && t >= DEF.PLASMA.anim * (240 / 300)) { sim.tAct = sim.mt; logEv("info", "플라즈마 끝 → 캐리어 Q-time 시작"); }
+  if (it.s === "COUPON_CA" && sim.ca === null && t >= 4.0) {
+    const bad = sim.armed.has("E09"); sim.ca = bad ? 14.2 : 4.1;
+    if (bad) { sim.armed.delete("E09"); raise("E09", `접촉각 ${sim.ca.toFixed(1)}° > 10°`); }
+    else logEv("info", `모니터 쿠폰 접촉각 ${sim.ca.toFixed(1)}° → 캐리어 출하 승인`);
   }
-  if(s===5){
-    const sy=H*.72,k=seg(t,1.6,3.6);
-    const ox=lerp(26,2.5,k)+(t>1.6?Math.sin(time*22)*1.5*(1-k):0);
-    sub(sy,2);dieAt(()=>sy-30,ox,2);
-    const mx=pads[Math.floor(pads.length/2)];
-    g.strokeStyle=C.plasma;g.setLineDash([3,3]);g.lineWidth=1.2;g.beginPath();g.moveTo(mx,sy-26);g.lineTo(mx,sy+30);g.moveTo(mx+ox,sy-62);g.lineTo(mx+ox,sy-6);g.stroke();g.setLineDash([]);
-    txt("Δx = "+(ox/10).toFixed(2)+" µm",12,10,C.ink);txt(t<1.6?"코스 정렬 중":"피에조 미세 보정",12,26);
-    return;
+  if (it.s === "DIE_INSPECT" && t >= 2.4 && !it.done) {
+    it.done = true;
+    if (sim.armed.has("E01")) {
+      sim.armed.delete("E01"); sim.dies[d] = "ng";
+      logEv("warn", `E01 다이 ${d + 1} 면에 파티클 3개 → 불량함으로, 다음 다이로`);
+      banner("E01 · 다이 불량", FAULTS.E01.t, `다이 ${d + 1}의 접합 면에 먼지 3개. 본더는 씻지 않습니다 — 이 다이만 버리고 다음 다이로 갑니다.`, true, true);
+      // replace this die's remaining steps by REJECT
+      let j = sim.qi + 1; while (j < sim.q.length && sim.q[j].die === d) sim.q.splice(j, 1);
+      sim.q.splice(sim.qi + 1, 0, { s: "REJECT", die: d });
+    } else logEv("info", `다이 ${d + 1} 면 파티클 0개`);
   }
-  if(s===6){
-    const sy=H*.72,bow=13;let yb,r=0;
-    if(t<2.0){const d=lerp(30,0,seg(t,.9,2.0));yb=x=>sy-d-bow*Math.pow((x-cx)/L,2);}
-    else{r=L*seg(t,2.0,3.6);yb=x=>{const u=Math.abs(x-cx);return u<=r?sy:sy-bow*Math.pow((u-r)/(L-r+1e-6),2);};}
-    sub(sy,2.5);dieAt(yb,0,2.5);
-    pads.forEach(px=>{if(Math.abs(px-cx)<=r+8){g.fillStyle=C.gap;g.fillRect(px-8,sy-2.5,16,5);}});
-    if(r>0){g.fillStyle=C.plasma;g.fillRect(cx-r,sy-1.5,2*r,3);
-      if(r<L-4){g.strokeStyle=C.plasma;g.lineWidth=1.4;[-1,1].forEach(sg=>{const x=cx+sg*(r+6);g.beginPath();g.moveTo(x,sy-6);g.lineTo(x+sg*14,sy-6);g.lineTo(x+sg*10,sy-9);g.moveTo(x+sg*14,sy-6);g.lineTo(x+sg*10,sy-3);g.stroke();});}}
-    g.fillStyle=C.ink;const ay=yb(cx)-48;g.fillRect(cx-1.5,ay,3,14);g.beginPath();g.moveTo(cx-6,ay+12);g.lineTo(cx,ay+20);g.lineTo(cx+6,ay+12);g.fill();
-    txt(t<2.0?"중앙 볼록 다이 하강":"본드 웨이브 전파, 공기 배출",12,10,C.ink);
-    return;
+  if (it.s === "ALIGN" && t >= 4.6 && !it.done) {
+    it.done = true;
+    if (sim.armed.has("E03")) {
+      sim.armed.delete("E03"); logEv("warn", "E03 정렬 잔차 0.62 µm에서 수렴 안 함 → 재정렬 1/2");
+      banner("E03 · 재작업", FAULTS.E03.t, "피에조를 원점으로 돌리고 표식을 다시 찾습니다.", true, true);
+      sim.q.splice(sim.qi + 1, 0, { s: "REALIGN", die: d });
+    } else logEv("info", `다이 ${d + 1} 정렬 잔차 ${(0.05 + 0.03 * ((d * 7) % 5)).toFixed(3)} µm`);
   }
-  if(s===7){
-    const S=Math.min(H-20,W*.46),x0=14,y0=(H-S)/2;
-    const gr=g.createLinearGradient(x0,y0,x0+S,y0+S);gr.addColorStop(0,"#2a2f36");gr.addColorStop(1,"#3c434d");g.fillStyle=gr;g.fillRect(x0,y0,S,S);
-    g.fillStyle="rgba(200,210,220,.35)";for(let i=0;i<8;i++)for(let j=0;j<8;j++)g.fillRect(x0+8+i*(S-16)/8,y0+8+j*(S-16)/8,4,4);
-    const vk=seg(t,1.9,2.6);
-    if(vk>0){const vx=x0+S*.62,vy=y0+S*.34;for(let i=5;i>0;i--){g.fillStyle=i%2?"rgba(235,240,245,"+(.75*vk)+")":"rgba(60,66,74,"+(.8*vk)+")";g.beginPath();g.ellipse(vx,vy,i*3.2,i*2.6,0,0,6.283);g.fill();}}
-    g.strokeStyle="rgba(230,235,240,.85)";g.lineWidth=1;const bx=x0+S-36,by=y0+S-16;
-    for(let i=0;i<7;i++){g.beginPath();g.moveTo(bx+i*4,by);g.lineTo(bx+i*4,by-6);g.stroke();g.beginPath();g.moveTo(bx+i*4.3+.6,by+2);g.lineTo(bx+i*4.3+.6,by+8);g.stroke();}
-    const sl=y0+((time*40)%S);g.fillStyle="rgba(255,90,90,.35)";g.fillRect(x0,sl,S,2);
-    const tx=x0+S+14;txt("IR 1300 nm 투과",tx,y0+2,C.ink);
-    txt("보이드 면적 "+(vk>0?"0.4 %":"측정 중"),tx,y0+22);txt("오버레이 "+(t>2.4?"0.31 µm":"측정 중"),tx,y0+40);txt("동심 무늬 = 보이드",tx,y0+66,C.ir);
-    return;
+  if (it.s === "REALIGN" && t >= 2.4 && !it.done) { it.done = true; logEv("info", `다이 ${d + 1} 재정렬 잔차 0.081 µm → 계속`); }
+  if (it.s === "BOND" && sim.trip && t >= 3.2 && !it.done) {
+    it.done = true; sim.armed.delete("E04");
+    raise("E04", "하중 14.2 N > 6 N");
   }
-  if(s===8){
-    const sy=H*.6,k=seg(t,.9,3.2),rec=lerp(3,0,k);
-    const cuCol=k>.05&&k<1?C.cuHot:C.cu;
-    sub(sy,rec,cuCol);dieAt(()=>sy,0,rec,cuCol);
-    pads.forEach(px=>{if(rec>.2){g.fillStyle=C.gap;g.fillRect(px-8,sy-rec,16,2*rec);}});
-    txt("T = "+Math.round(lerp(25,300,seg(t,.2,1.6)))+" °C",12,10,C.ink);
-    txt(k<1?"Cu 열팽창 → 틈 축소":"Cu–Cu 확산 접합 완료",12,26);
+  if (it.s === "BOND" && !sim.trip && t >= 4.4 && !it.done) { it.done = true; logEv("info", `다이 ${d + 1} 접합 2.006 N · Q-time ${fmtMS(sim.mt - sim.tAct)}`); }
+  if (it.s === "IR_INSPECT" && t >= 3.0 && !it.done) {
+    it.done = true;
+    if (sim.armed.has("E08")) {
+      sim.armed.delete("E08"); sim.dies[d] = "ng";
+      logEv("warn", `E08 다이 ${d + 1} 보이드 2.4 % > 1 % → 불량 표시, EWMA 갱신`);
+      banner("E08 · 다이 불량", FAULTS.E08.t, `다이 ${d + 1}은 불량으로 표시합니다. 웨이퍼는 계속 진행해 열처리합니다.`, true, true);
+    } else logEv("info", `다이 ${d + 1} IR 보이드 0.3 % · 오버레이 ${(0.08 + 0.02 * (d % 4)).toFixed(3)} µm`);
   }
+  if (it.s === "ANNEAL" && t >= 7 && sim.armed.has("E06") && !it.done) { it.done = true; sim.armed.delete("E06"); raise("E06", "오븐 316 °C → 320 °C 차단"); }
 }
-
-/* ---------- orbit camera ---------- */
-let th=.62,ph=1.08,rad=16;const target=V(0,1.9,0);
-let goalT=target.clone(),goalR=rad,goalActive=false;
-function isNarrow(){return window.innerWidth<=760;}
-function setGoal(f,r){goalT.set(f[0],f[1],f[2]);goalR=r*(isNarrow()?1.45:1);goalActive=true;}
-const ptrs=new Map();let pinch0=0,rad0=rad;
-canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);rad0=rad;}});
-canvas.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
-  if(ptrs.size===1){th-=dx*.006;ph=Math.min(1.5,Math.max(.22,ph-dy*.006));}
-  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0>0){rad=Math.min(32,Math.max(4,rad0*pinch0/d));goalR=rad;}}});
-const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;};
-canvas.addEventListener("pointerup",endPtr);canvas.addEventListener("pointercancel",endPtr);
-canvas.addEventListener("wheel",e=>{e.preventDefault();rad=Math.min(32,Math.max(4,rad*Math.exp(e.deltaY*.0012)));goalR=rad;},{passive:false});
-
-/* ---------- resize ---------- */
-function resize(){
-  const W=window.innerWidth,H=window.innerHeight;
-  renderer.setSize(W,H,false);camera.aspect=W/H;
-  const p=$("panel").getBoundingClientRect();
-  if(rec){const rb=recBar.getBoundingClientRect();camera.setViewOffset(W,H,0,Math.round((rb.height+26)/2),W,H);}
-  else if(isNarrow())camera.setViewOffset(W,H,0,Math.round(p.height/2),W,H);
-  else{const d=$("dock").getBoundingClientRect();const rr=d.width?W-d.left+8:0;camera.setViewOffset(W,H,-Math.round((p.right+8-rr)/2),0,W,H);}
-  camera.updateProjectionMatrix();sizeInset();
-}
-window.addEventListener("resize",resize);
-const mq=window.matchMedia("(prefers-color-scheme: dark)");
-(mq.addEventListener?mq.addEventListener("change",readColors):mq.addListener(readColors));
-
-/* ---------- head keyframes: [t, tip x, tip y, tip z] in mm (tip = die-bottom level) ---------- */
-const TR = ST.tray, AN = ST.anneal, CT = K.COUPON_TOP, WI = ST.witness, OB = ST.outbox;
-const KEYS = ORDER.map(n => K.KEYS[n]);
-function tipAt(s, t) {
-  const k = KEYS[s];
-  if (t <= k[0][0]) return k[0].slice(1);
-  for (let i = 1; i < k.length; i++) {
-    if (t <= k[i][0]) { const e = ease((t - k[i - 1][0]) / (k[i][0] - k[i - 1][0])); return [1, 2, 3].map(j => lerp(k[i - 1][j], k[i][j], e)); }
+function raise(code, why) {
+  const f = FAULTS[code];
+  logEv(f.sev === "fault" ? "fault" : "warn", `${code} ${f.t}: ${why} → ${f.react}`);
+  if (f.sev === "hold" || f.sev === "fault") {
+    sim.halt = { code, sev: f.sev };
+    banner(`${code} · ${f.sev === "hold" ? "일시정지" : "고장"} · ${f.tool}`, f.t, `${why}. ${f.react}. 조치: ${f.rec}`, false, false);
+    if (code === "E05") sim.doorTarget = 1;
+    speak(`${f.t}. ${f.react}.`, true);
   }
-  return k[k.length - 1].slice(1);
-}
-function dieMode(s, t) {
-  if (s === 0) return 'tray';
-  if (s === 1) return t < 2.9 ? 'tray' : 'head';
-  if (s <= 5) return 'head';
-  if (s === 6) return t < 4.2 ? 'head' : 'wafer';
-  return 'wafer';
-}
-// wafer edge gripper stroke (mm, downward) and the wafer offset from its home on the chuck
-function gripAt(s, t) {
-  if (s !== 8) return 0;
-  return K.GS * (seg(t, 1.2, 2.2) - seg(t, 2.6, 3.4)) + K.GO * (seg(t, 5.2, 6.0) - seg(t, 6.3, 7.0));
-}
-function waferDelta(s, t, tip, gz) {          // CAD mm
-  if (s !== 8 || t < 2.4) return [0, 0, 0];
-  if (t < 6.1) return [tip[0] + K.GRX - 0, tip[1] - 70, (K.GF - gz) + 2 - 56];
-  return [AN[0] - 0, AN[1] - 70, 44 - 56];
-}
-
-/* ================= DIGITAL TWIN HMI: sequencer states, live signals, fault injection, voice ================= */
-const SEQ = ["LOT_QUAL", "PICK", "PARTICLE", "PLASMA", "HYDRATE", "ALIGN", "BOND", "INSPECT", "ANNEAL"];
-const PROC_S = [126, 5, 10, 30, 40, 20, 15, 10, 25];         // machine seconds per step (LOT_QUAL incl. bench measurement, then the 8-step die cycle)
-const QT_LIMIT = 120;
-const FT = {
-  E01: { t: "파티클 검출", sev: "rework", arm: true, at: "2단계 다크필드", react: "다이를 습식 모듈로 되돌려 DI 재세정·N₂ 건조", rec: "다크필드 재검사 후 플라즈마부터 계속 (최대 2회)" },
-  E02: { t: "Q-time 초과", sev: "rework", arm: true, at: "5단계 정렬", react: "활성 표면 수명 120 s 초과, 정렬 중단", rec: "플라즈마부터 재활성화 (1회)" },
-  E03: { t: "정렬 미수렴", sev: "rework", arm: true, at: "5단계 정렬", react: "피에조 원점 복귀, 마크 재탐색", rec: "정렬 재시도 (2회), 실패 시 FAULT" },
-  E04: { t: "접촉 하중 초과", sev: "fault", arm: true, at: "6단계 본딩", react: "VCM 전류 0, Z축 2 mm 후퇴", rec: "로드셀 영점·헤드 평행도 점검 → 리셋 → 새 다이로 픽업부터" },
-  E05: { t: "도어 열림", sev: "hold", arm: false, react: "갠트리 감속 정지, 플라즈마·히터 차단", rec: "도어를 닫고 재개하면 같은 단계부터 계속" },
-  E06: { t: "어닐 과열", sev: "fault", arm: true, at: "8단계 어닐", react: "320 °C에서 SSR·메인 접촉기 차단, N₂ 퍼지 유지", rec: "300 °C 이하 냉각 확인 → 리셋 (330 °C 열퓨즈는 하드웨어 백업)" },
-  E07: { t: "비상정지", sev: "fault", arm: false, react: "안전 릴레이가 모든 구동 전원 차단 (하드와이어)", rec: "E-stop 해제 → 리셋 → 전 축 원점 복귀 후 픽업부터" },
-  E09: { t: "로트 표면 검증 불합격", sev: "hold", arm: true, at: "로트 시작 접촉각 입력", react: "다이 투입 차단, 로트 보류 (기준 10° 이하)", rec: "플라즈마 파워·가스·DI 수질 점검 → 새 쿠폰으로 로트 검증 재실행" },
-};
-const FLT = { armed: new Set(), cur: null, rework: 0, retry: {}, reclean: false, qtExtra: 0, cool: 0 };
-const LOT = { ok: false, deg: null };
-let halted = false, mtime = 0, qStart = null, voiceOn = false, speaking = false, speed = 1;
-
-/* ---- dock DOM ---- */
-const dock = $("dock");
-$("seqRow").innerHTML = SEQ.map((n, i) => `<span class="sq" data-i="${i}">${n.replace("_", " ")}</span>`).join("") +
-  `<span class="sq side" id="sqRW">REWORK</span><span class="sq side bad" id="sqFT">FAULT</span>`;
-$("fltBtns").innerHTML = Object.entries(FT).map(([c, f]) =>
-  `<button class="fb ${f.sev}" data-c="${c}"><b>${c}</b>${f.t}<small>${f.arm ? f.at + "에서 발생" : "즉시"}</small></button>`).join("");
-[...$("fltBtns").children].forEach(b => b.onclick = () => injectFault(b.dataset.c));
-$("rstBtn").onclick = recover;
-$("scnBtn").onclick = () => { FLT.armed = new Set(["E01", "E02"]); syncFaultBtns(); logEv("info", "시연 시나리오: 정상 흐름 + E01 파티클 재작업 + E02 Q-time 재활성화"); hardReset(); };
-$("voiceTg").onchange = e => { voiceOn = e.target.checked; if (!voiceOn && window.speechSynthesis) speechSynthesis.cancel(); else narrateStep(); };
-$("spdSel").onchange = e => { speed = parseFloat(e.target.value); };
-$("dockBtn").onclick = () => { dock.classList.toggle("open"); resize(); };
-
-function syncFaultBtns() {
-  [...$("fltBtns").children].forEach(b => b.classList.toggle("armed", FLT.armed.has(b.dataset.c)));
-}
-function logEv(kind, msg) {
-  const li = document.createElement("li"); li.className = kind;
-  const mm = Math.floor(mtime / 60), ss = Math.floor(mtime % 60);
-  li.innerHTML = `<time>${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}</time>${msg}`;
-  const ul = $("evLog"); ul.prepend(li); while (ul.children.length > 40) ul.lastChild.remove();
-}
-function speak(text, interrupt) {
-  if (!voiceOn || !window.speechSynthesis) return;
-  if (interrupt) speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.lang = "ko-KR"; u.rate = 1.05;
-  const v = speechSynthesis.getVoices().find(v => /^ko/i.test(v.lang)); if (v) u.voice = v;
-  u.onstart = () => { speaking = true; }; u.onend = u.onerror = () => { speaking = false; };
-  speaking = true; speechSynthesis.speak(u);
-}
-function narrateStep() { speak((step === 0 ? "로트 시작, " : step + "단계, ") + STEPS[step].n + ". " + STEPS[step].d, true); }
-
-function injectFault(c) {
-  const f = FT[c];
-  if (FLT.cur) return;
-  if (f.arm) {
-    if (FLT.armed.has(c)) FLT.armed.delete(c); else FLT.armed.add(c);
-    syncFaultBtns(); logEv("info", `${c} ${f.t} ${FLT.armed.has(c) ? "예약 (" + f.at + ")" : "예약 취소"}`); return;
-  }
-  raise(c);
-}
-function raise(c, note) {
-  const f = FT[c];
-  FLT.armed.delete(c); syncFaultBtns();
-  if (f.sev === "rework") {
-    const n = FLT.retry[c] || 0; FLT.retry[c] = n + 1;
-    logEv("warn", `<b>${c} ${f.t}</b> ${note || ""} → REWORK: ${f.react}`);
-    speak(`경고. ${f.t}. ${f.react}. ${f.rec}.`, true);
-    FLT.rework = 1;
-    showBanner(c, "REWORK");
-    if (c === "E01") { FLT.reclean = true; jump(4); }
-    else if (c === "E02") { qStart = null; FLT.qtExtra = 0; jump(3); }
-    else if (c === "E03") { jump(5); }
-    return;
-  }
-  FLT.cur = c; halted = true;
-  if (window.speechSynthesis) speechSynthesis.cancel();
-  logEv(f.sev === "hold" ? "warn" : "fault", `<b>${c} ${f.t}</b> ${note || ""} → ${f.react}`);
-  speak(`${f.sev === "hold" ? "일시 정지" : "고장"}. ${f.t}. ${f.react}.`, true);
-  showBanner(c, f.sev === "hold" ? "HOLD" : "FAULT");
-  $("rstBtn").disabled = false;
-  $("rstBtn").textContent = c === "E09" ? "점검 완료 · 새 쿠폰으로 재검증" : c === "E05" ? "도어 닫고 재개" : c === "E06" ? "냉각 후 리셋" : c === "E07" ? "E-stop 해제 · 리셋 · 원점 복귀" : "점검 완료 · 리셋";
-  updateSeq();
-}
-function showBanner(c, kind) {
-  const f = FT[c], b = $("fban");
-  b.className = "fban " + kind.toLowerCase(); b.style.display = "block";
-  b.innerHTML = `<p class="k">${kind} · ${c}</p><p class="t">${f.t}</p><p class="d"><b>자동 조치</b> ${f.react}</p><p class="d"><b>복구</b> ${f.rec}</p>`;
-  if (kind === "REWORK") setTimeout(() => { if (!FLT.cur) b.style.display = "none"; }, 5200);
+  dirtyFaults = true;
 }
 function recover() {
-  const c = FLT.cur; if (!c) return;
-  if (c === "E06" && FLT.cool === 0) { FLT.cool = 1; $("rstBtn").disabled = true; $("rstBtn").textContent = "냉각 중…"; logEv("info", "히터 차단 상태로 냉각 대기"); return; }
-  logEv("info", `${c} 복구: ${FT[c].rec}`);
-  $("fban").style.display = "none"; $("rstBtn").disabled = true; $("rstBtn").textContent = "복구 대기 없음";
-  FLT.cur = null; halted = false; FLT.cool = 0;
-  if (c === "E05") { speak("도어 닫힘. 같은 단계부터 재개합니다.", true); updateSeq(); return; }
-  if (c === "E09") { speak("점검 완료. 새 위트니스 쿠폰으로 로트 검증을 다시 실행합니다.", true); LOT.ok = false; jump(0); return; }
-  speak("리셋. 원점 복귀 후 새 다이를 픽업합니다.", true);
-  hardReset(true);
+  const h = sim.halt; if (!h) return;
+  const c = h.code; sim.halt = null; sim.ban = null;
+  logEv("info", `${c} 조치 완료 → ${FAULTS[c].rec}`);
+  if (c === "E05") { sim.doorTarget = 0; }
+  else if (c === "E09") { sim.ca = null; sim.tAct = null; sim.q.splice(sim.qi + 1, 0, { s: "PLASMA" }, { s: "HYDRATE" }, { s: "COUPON_CA" }); nextStep(); }
+  else if (c === "E04") { const d = cur().die; sim.dies[d] = "ng"; let j = sim.qi + 1; while (j < sim.q.length && sim.q[j].die === d) sim.q.splice(j, 1); sim.q.splice(sim.qi + 1, 0, { s: "SCRAP", die: d }); nextStep(); }
+  else if (c === "E06") { sim.t = 0; sim.mt0 = sim.mt + 1800; sim.mt = sim.mt0; cur().done = false; sim.oven = 23; }   // 30 min cool-down, then the batch is re-run
+  else if (c === "E07") { sim.t = 0; sim.mt0 = sim.mt + 300; sim.mt = sim.mt0; const it = cur(); it.done = false; }   // reset + homing
+  dirtyFaults = true;
 }
-function hardReset(keepLot) { FLT.rework = 0; FLT.retry = {}; FLT.reclean = false; qStart = null; FLT.qtExtra = 0; if (!keepLot) LOT.ok = false; jump(LOT.ok ? 1 : 0); }
-let jumping = false;
-function jump(i) { jumping = true; goStep(i); jumping = false; }
+function advance(dtReal) {
+  if (sim.banT < 1e8) { sim.banT -= dtReal; if (sim.banT <= 0) sim.ban = null; }
+  sim.door = lerp(sim.door, sim.doorTarget, 1 - Math.exp(-dtReal * 4));
+  if (sim.halt || sim.done || paused) return;
+  const it = cur();
+  const fast = ffOn && it.die !== undefined && it.die >= 1 && it.die <= 8 ? 2.8 : 1;
+  sim.t += dtReal * speed * fast;
+  const d = DEF[it.s];
+  sim.mt = sim.mt0 + Math.min(1, sim.t / d.anim) * stepMt(it);
+  triggers(it, sim.t);
+  if (sim.halt) return;
+  if (sim.t >= d.anim) nextStep();
+}
+// ================================================================= poses for rendering
+function tipAt(key, t) { const K2 = K.KEYS[key]; if (t <= K2[0][0]) return K2[0].slice(1);
+  for (let i = 1; i < K2.length; i++) if (t <= K2[i][0]) { const e = ease((t - K2[i - 1][0]) / (K2[i][0] - K2[i - 1][0])); return [1, 2, 3].map(j => lerp(K2[i - 1][j], K2[i][j], e)); }
+  return K2[K2.length - 1].slice(1); }
+let lastTip = K.HOME.slice();
+function pose() {
+  const it = cur(), s = it.s, t = sim.t, d = it.die;
+  const P = { tip: lastTip, flip: 0, probe: 0, idx: sim.idx, stage: sim.stageOff, lot: null, lotSpin: 0, pod: POD_A, wpod: WPOD0, waf: null, oven: 0, fly: null };
+  const key = DEF[s].key === "BOND" && sim.trip ? "BOND_TRIP" : DEF[s].key;
+  if (key) P.tip = tipAt(key, t); else if (s === "LOAD" || s === "UNLOAD" || s === "BACK" || s === "DONE") P.tip = K.HOME;
+  lastTip = P.tip;
+  if (s === "PICK") P.flip = 180 * (seg(t, .6, 1.8) - seg(t, 3.8, 4.8));
+  if (s === "ALIGN") P.probe = seg(t, 3.0, 3.8); if (s === "REALIGN") P.probe = 1; if (s === "BOND" || s === "SCRAP") P.probe = 1 - seg(t, 0, .8);
+  // indexer: bring the next site to the pick point
+  if (s === "PICK") { const tg = SITES[d].map(v => -v); sim.idx = V3.lerp([...sim.idxFrom, 0], [...tg, 0], seg(t, 0, .55)).slice(0, 2); P.idx = sim.idx; }
+  if (s === "ALIGN") { const tg = SITES[d].map(v => -v); sim.stageOff = V3.lerp([...sim.stageFrom, 0], [...tg, 0], seg(t, 0.3, 2.3)).slice(0, 2); P.stage = sim.stageOff; }
+  // carrier (lot) location: SRD / chamber / pod / bonder
+  const toCh = V3.sub(CHAMBER, SRD), inPodA = V3.sub([POD_A[0], POD_A[1], B + 14], SRD);
+  const dock = [CAR[0], -305, 0], inDock = V3.sub([dock[0], dock[1], 14], SRD), atBonder = V3.add(V3.sub([CAR[0], CAR[1], K.CAR_TOP], SRD), [P.idx[0], P.idx[1], 0]);
+  const podPath = (k, rev) => { // pod A -> bonder dock (k 0..1)
+    const pts = [POD_A, [POD_A[0], POD_A[1], B + 150], [POD_A[0], -305, B + 150], [dock[0], -305, B + 150], [dock[0], -305, 0]];
+    if (rev) pts.reverse();
+    const n = pts.length - 1, x = sat(k) * n, i = Math.min(n - 1, Math.floor(x)); return V3.lerp(pts[i], pts[i + 1], ease(x - i)); };
+  let lotOff = [0, 0, 0], podPos = sim.car === "A" ? POD_A : [dock[0], -305, 0];
+  if (s === "PRECLEAN" || s === "HYDRATE") { P.lotSpin = (s === "PRECLEAN" ? 1 : 1) * t * 900 * seg(t, .5, 1.2) * (1 - seg(t, 5.2, 5.8)); }
+  if (s === "PLASMA") { const k = seg(t, 0, 1.2) * (1 - seg(t, 7.6, 8.8)); lotOff = V3.mul(toCh, k); }
+  if (s === "COUPON_CA") lotOff = V3.lerp([0, 0, 0], inPodA, seg(t, 4.6, 5.8));
+  if (s === "TRANSFER") { podPos = podPath(seg(t, .4, 6.4)); lotOff = V3.add(inPodA, V3.sub(podPos, POD_A)); sim.car = "B"; }
+  if (s === "LOAD") { podPos = [dock[0], -305, 0]; lotOff = V3.lerp(inDock, atBonder, seg(t, .5, 3.2)); }
+  if (s === "BACK") { const k1 = seg(t, 0, 1.6); const pp = podPath(seg(t, 1.8, 6.6), true); podPos = k1 < 1 ? [dock[0], -305, 0] : pp;
+    lotOff = k1 < 1 ? V3.lerp(atBonder, inDock, k1) : V3.add(inDock, V3.sub(pp, [dock[0], -305, 0])); sim.car = "A"; }
+  const atB = ["PICK", "DIE_INSPECT", "ALIGN", "BOND", "IR_INSPECT", "REJECT", "REALIGN", "SCRAP", "UNLOAD", "ANNEAL", "DONE"].includes(s);
+  if (atB) { lotOff = atBonder; podPos = [dock[0], -305, 0]; }
+  if (s === "PRECLEAN" || s === "HYDRATE" || (s === "PLASMA")) podPos = POD_A;
+  if (s === "PLASMA" && sim.car === "A") podPos = POD_A;
+  P.lot = lotOff; P.pod = podPos;
+  // wafer: stage -> wafer pod -> oven slot 5
+  const slot = [K.CX - 40, 20, B + 60 + 15 * 4], wDock = [180, -305, 0];
+  const wpPath = k => { const pts = [WPOD0, [WPOD0[0], WPOD0[1], B + 150], [WPOD0[0], -305, B + 150], [wDock[0], -305, B + 150], wDock];
+    const n = pts.length - 1, x = sat(k) * n, i = Math.min(n - 1, Math.floor(x)); return V3.lerp(pts[i], pts[i + 1], ease(x - i)); };
+  const wpToOven = k => { const pts = [wDock, [wDock[0], -305, B + 150], [K.CX - 40, -305, B + 150], [K.CX - 40, -260, B + 40]];
+    const n = pts.length - 1, x = sat(k) * n, i = Math.min(n - 1, Math.floor(x)); return V3.lerp(pts[i], pts[i + 1], ease(x - i)); };
+  const onStage = [sim.stageOff[0], sim.stageOff[1], 0];
+  P.waf = onStage;
+  if (s === "UNLOAD") {
+    P.wpod = t < 3 ? wpPath(seg(t, 0, 2.6)) : wpToOven(seg(t, 5.2, 8.6));
+    sim.doorTarget = t > 2.2 && t < 5.0 ? 1 : (sim.halt && sim.halt.code === "E05" ? 1 : 0);
+    const inPod = V3.sub(V3.add(P.wpod, [0, 0, 14]), [0, 60, 56]);
+    if (t < 2.6) P.waf = onStage; else if (t < 4.8) P.waf = V3.lerp(onStage, V3.sub([wDock[0], wDock[1], 14], [0, 60, 56]), seg(t, 2.8, 4.6)); else P.waf = inPod;
+  }
+  if (s === "ANNEAL" || s === "DONE") { P.wpod = [K.CX - 40, -260, B + 40]; P.waf = V3.sub(slot, [0, 60, 56]); P.oven = s === "ANNEAL" ? 1 - seg(t, 0, 1.2) + seg(t, 12.6, 13.8) : 1; P.oven = sat(P.oven); }
+  if (s === "UNLOAD") P.oven = seg(t, 7.0, 8.0);
+  // flying die
+  const tip = P.tip, dieC = tp => [tp[0], tp[1], tp[2] + TD / 2];
+  if (s === "PICK") {
+    const pick = [CAR[0], CAR[1], K.CAR_TOP + K.WT + TD / 2];
+    if (t < .6) P.fly = { pos: pick };
+    else if (t < 1.8) { const R = rotY(180 * seg(t, .6, 1.8)); P.fly = { pos: V3.add(applyR(R, V3.sub(pick, K.PIVOT)), K.PIVOT), R }; }
+    else if (t < 3.5) P.fly = { pos: [K.FLIP[0], K.FLIP[1], K.FLIP_TIP_Z + TD / 2] };
+    else P.fly = { pos: dieC(tip) };
+  }
+  if (["DIE_INSPECT", "ALIGN", "REALIGN"].includes(s)) P.fly = { pos: dieC(tip) };
+  if (s === "BOND") { if (sim.trip || t < 2.2) P.fly = { pos: dieC(tip) }; }
+  if (s === "SCRAP") P.fly = t < 3.0 ? { pos: dieC(tip) } : null;
+  if (s === "REJECT") P.fly = t < 2.6 ? { pos: dieC(tip) } : null;
+  if (s === "BOND" && !sim.trip && t >= 2.2 && sim.dies[d] === "fly") sim.dies[d] = "ok";
+  return P;
+}
+// ================================================================= camera
+const VIEWS = {
+  cell: [[-60, 0, 20], 34, .12, 1.12], A: [[K.AX, 0, B + 80], 11, .32, 1.0], B: [[0, -20, 160], 11.5, .5, 1.02], C: [[K.CX - 100, 0, B + 120], 10.5, -.25, 1.05],
+  srd: [[SRD[0], SRD[1], B + 60], 5.2, .45, .92], plasma: [[CHAMBER[0] - 40, CHAMBER[1] - 60, B + 100], 6.2, .35, 1.0], gonio: [[K.GONIO[0], K.GONIO[1], B + 40], 4.2, .25, 1.0],
+  pod: null, wpod: null, pick: [[-90, -130, 50], 4.8, .55, .98], inspect: [[30, -130, 70], 4.4, .3, 1.02], stage: [[0, 60, 80], 4.6, .5, 1.0], ir: [[30, 60, 130], 5.4, .55, 1.0],
+  oven: [[K.CX - 60, 0, B + 140], 8.0, -.2, 1.05] };
+let autoCam = true, manual = { th: 0, ph: 0, z: 1 }, camS = null, userView = null;
+function camTarget(P) {
+  if (!autoCam && userView) return VIEWS[userView];
+  const v = DEF[cur().s].cam;
+  if (v === "pod") return [[P.pod[0], P.pod[1], P.pod[2] + 60], 9.5, .2, 1.0];
+  if (v === "wpod") { const t = sim.t; return t < 5 ? [[90, -150, 60], 8.5, .25, 1.0] : [[P.wpod[0], P.wpod[1], P.wpod[2] + 60], 9.5, -.1, 1.0]; }
+  return VIEWS[v];
+}
 
-/* ---- step transitions with rework routing ---- */
-function nextStep() {
-  if (step === 4 && FLT.reclean) { FLT.reclean = false; return 2; }      // re-inspect after the extra rinse
-  if (step === STEPS.length - 1 && LOT.ok && !rec) return 1;            // next die of the same lot: no new LOT_QUAL
-  return step + 1;
-}
-function onEnterStep() {
-  if (step === 0) { LOT.ok = false; LOT.deg = null; }
-  if (step === 1) { FLT.rework = 0; if (!jumping) FLT.retry = {}; }
-  if (step === 3) qStart = null;                    // (re)activation restarts the Q-time clock
-  if (step === 6) FLT.rework = 0;                   // the reworked die has reached bonding
-  sigBuf.length = 0;
-  logEv("info", `→ ${SEQ[step]} · ${STEPS[step].n}`);
-  updateSeq();
-  narrateStep();
-}
-function updateSeq() {
-  [...$("seqRow").querySelectorAll(".sq[data-i]")].forEach((e, i) => { e.classList.toggle("on", i === step); e.classList.toggle("done", i < step); });
-  $("sqRW").classList.toggle("on", FLT.rework > 0);
-  $("sqFT").classList.toggle("on", !!FLT.cur);
-  const st = $("runSt");
-  st.textContent = FLT.cur ? (FT[FLT.cur].sev === "hold" ? "HOLD" : "FAULT") : FLT.rework ? "REWORK" : playing || rec ? "RUN" : "PAUSE";
-  st.className = "badge " + st.textContent.toLowerCase();
-}
-
-/* ---- simulated signals ---- */
-const sigBuf = [];
-let alignRes = 3.2, Fnow = 0, Tplate = 23, particles = 0;
-function signal(s, t) {
-  const d = DUR[s] * (rec ? 1.6 : 1), k = t / d;
+// ================================================================= signals (what the HMI chart shows)
+function signal() {
+  const it = cur(), s = it.s, t = sim.t;
   switch (s) {
-    case 0: {
-      if (t < 5.3) return { n: "위트니스 픽업 진공", u: "kPa", v: -80 * seg(t, 2.4, 2.9) * (1 - seg(t, 15.4, 15.9)), lo: -100, hi: 0, lim: -60 };
-      if (t < 9.0) return { n: "플라즈마 전력 (위트니스)", u: "W", v: 150 * seg(t, 5.3, 5.6) * (1 - seg(t, 8.3, 8.6)), lo: 0, hi: 200, lim: null };
-      if (t < 13.0) return { n: t < 11.6 ? "DI 유량 (습식 모듈)" : "N₂ 유량", u: "L/min", v: t > 10.5 && t < 11.5 ? 0.6 : t > 11.7 && t < 12.4 ? 1.0 : 0, lo: 0, hi: 1.2, lim: null };
-      const target = FLT.armed.has("E09") ? 14.2 : 4.1;
-      return { n: "로트 접촉각 (탁상 측정기 입력)", u: "°", v: t < 17.2 ? 62 : lerp(62, target, seg(t, 17.2, 18.2)), lo: 0, hi: 70, lim: 10 };
-    }
-    case 1: return { n: "픽업 진공", u: "kPa", v: -80 * seg(t, 2.6, 3.2), lo: -100, hi: 0, lim: -60 };
-    case 2: { particles = t > 2.0 ? (FLT.armed.has("E01") ? 3 : 0) : 0; return { n: "파티클 ≥1 µm", u: "개", v: particles, lo: 0, hi: 5, lim: 0.5 }; }
-    case 3: return { n: "플라즈마 전력 (후드·배기 ON)", u: "W", v: 150 * seg(t, 1.9, 2.2) * (1 - seg(t, 4.9, 5.2)), lo: 0, hi: 200, lim: null };
-    case 4: return { n: t < 3.5 ? "DI 유량 (습식 모듈)" : "N₂ 유량", u: "L/min", v: t > 2.2 && t < 3.4 ? 0.6 : t > 3.6 && t < 4.8 ? 1.0 : 0, lo: 0, hi: 1.2, lim: null };
-    case 5: {
-      const t0 = 3.8;
-      if (t < t0) alignRes = 3.2;
-      else { const stuck = FLT.armed.has("E03"); alignRes = stuck ? Math.max(1.4, 3.2 * Math.exp(-(t - t0) * 1.2)) : Math.max(0.18, 3.2 * Math.exp(-(t - t0) * 2.4)); }
-      return { n: "정렬 잔차 |Δ|", u: "µm", v: alignRes, lo: 0, hi: 3.5, lim: 0.5 };
-    }
-    case 6: {
-      const c0 = 2.2;
-      if (t < c0) Fnow = 0; else Fnow = 2 * Math.min(1, (t - c0) / 0.45) * (1 + 0.003 * Math.sin(t * 60));
-      if (FLT.armed.has("E04") && t > 3.1) Fnow = t < 3.16 ? 2 + 12 * (t - 3.1) / 0.06 : 14.2;
-      if (t > 4.2) Fnow = Math.max(0, Fnow * (1 - seg(t, 4.2, 4.5)));
-      return { n: "접촉 하중", u: "N", v: Fnow, lo: 0, hi: 16, lim: 6 };
-    }
-    case 7: return { n: "IR 오버레이", u: "µm", v: t > 1.4 ? 0.31 : 0, lo: 0, hi: 1, lim: 0.5 };
-    case 8: {
-      const r = seg(t, 7.8, 9.4);
-      Tplate = FLT.cur === "E06" ? Tplate : 23 + 277 * r;
-      if (FLT.armed.has("E06") && t > 8.6) Tplate = Math.min(321, 300 + (t - 8.6) * 40);
-      return { n: "핫플레이트 (×600 가속)", u: "°C", v: Tplate, lo: 0, hi: 340, lim: 320 };
-    }
+    case "PRECLEAN": case "HYDRATE": { const rpm = t < 3.2 ? 300 * seg(t, .5, 1.2) : 300 + 1700 * seg(t, 3.2, 4.0) * (1 - seg(t, 5.2, 5.8)); return { n: "SRD 회전수", u: "rpm", v: rpm, lo: 0, hi: 2200, lim: null }; }
+    case "PLASMA": { const f = t / DEF.PLASMA.anim; if (f < .6 || f > .8) { const p = f < .6 ? 101325 * Math.pow(20 / 101325, ease(f / .6)) : 20 + 101305 * ease((f - .8) / .2); return { n: "챔버 압력", u: "Pa", v: p, lo: 0, hi: 101325, lim: null, log: true }; }
+      return { n: "RF 전력 (N₂/O₂)", u: "W", v: 100 * seg(f, .6, .62), lo: 0, hi: 150, lim: null }; }
+    case "COUPON_CA": return { n: "모니터 쿠폰 접촉각", u: "°", v: t < 2.2 ? 0 : t < 3.2 ? 62 : lerp(62, sim.armed.has("E09") || sim.ca === 14.2 ? 14.2 : 4.1, seg(t, 3.2, 4.0)), lo: 0, hi: 70, lim: 10 };
+    case "TRANSFER": case "BACK": case "UNLOAD": return { n: "포드 안 O₂", u: "ppm", v: 60 + 15 * Math.sin(t * 3), lo: 0, hi: 1000, lim: 500 };
+    case "LOAD": return { n: "인덱서 진공", u: "kPa", v: -78 * seg(t, 2.6, 3.4), lo: -100, hi: 0, lim: -60 };
+    case "PICK": return t < 3 ? { n: "베르누이 공기 유량", u: "L/min", v: 12 * (seg(t, .4, .7) - seg(t, 3.2, 3.5)), lo: 0, hi: 15, lim: null } : { n: "헤드 뒷면 진공", u: "kPa", v: -80 * seg(t, 3.0, 3.4), lo: -100, hi: 0, lim: -60 };
+    case "DIE_INSPECT": return { n: "다이 면 파티클 ≥1 µm", u: "개", v: t > 2.2 && sim.dies[it.die] === "ng" ? 3 : 0, lo: 0, hi: 5, lim: .5 };
+    case "ALIGN": case "REALIGN": { const r = s === "REALIGN" ? .62 * Math.exp(-2.2 * t) + .08 : t < 3.8 ? 3 : (sim.armed.has("E03") ? .62 + .5 * Math.exp(-3 * (t - 3.8)) : 2.5 * Math.exp(-3.4 * (t - 3.8)) + .07); return { n: "정렬 잔차", u: "µm", v: r, lo: 0, hi: 3, lim: .5 }; }
+    case "BOND": { let F = 0; if (t > 2.2) F = 2 * seg(t, 2.2, 2.5); if (sim.trip && t > 3.2) F = t < 3.32 ? lerp(2, 14.2, (t - 3.2) / .12) : 14.2 * Math.exp(-(t - 3.32) * 9); if (!sim.trip && t > 4.4) F = 2 * (1 - seg(t, 4.4, 4.7)); return { n: "접합 하중", u: "N", v: F, lo: 0, hi: 16, lim: 6 }; }
+    case "IR_INSPECT": return { n: "IR 오버레이", u: "µm", v: t < 1.4 ? 0 : (sim.dies[it.die] === "ng" ? .45 : .08 + .02 * (it.die % 4)) * seg(t, 1.4, 2.2), lo: 0, hi: 1, lim: .5 };
+    case "REJECT": case "SCRAP": return { n: "불량함 다이 수", u: "개", v: sim.bin + (t > 2.6 ? 1 : 0), lo: 0, hi: 4, lim: null };
+    case "ANNEAL": { const m = Math.min(1, t / DEF.ANNEAL.anim) * 287.5 - 20; let T = 23; if (m > 0) T = m < 55.4 ? 23 + 5 * m : m < 175.4 ? 300 + .12 * Math.sin(m) : Math.max(23, 300 - 3 * (m - 175.4));
+      if (it.done && sim.halt) T = 320; sim.oven = Math.max(sim.oven, T); return { n: "오븐 온도 (설정 300 °C)", u: "°C", v: T, lo: 0, hi: 340, lim: 320 }; }
+    default: return { n: "—", u: "", v: 0, lo: 0, hi: 1, lim: null };
   }
 }
-function checkFaults(s, t) {
-  if (FLT.cur) return;
-  if (s === 0 && t > 18.3 && !LOT.ok && LOT.deg === null) {
-    if (FLT.armed.has("E09")) { LOT.deg = 14.2; raise("E09", "접촉각 14.2° > 10°"); }
-    else { LOT.deg = 4.1; LOT.ok = true; logEv("info", "로트 접촉각 4.1° 입력 → 로트 승인, 다이 투입 시작"); speak("로트 접촉각 4.1도. 기준 10도 이하로 로트를 승인합니다.", false); }
+
+// ================================================================= narration (Korean speech synthesis, off by default)
+let voiceOn = false;
+function speak(text, urgent) {
+  $("cap").hidden = !text; $("cap").textContent = text || ""; capT = 5;
+  if (!voiceOn || !("speechSynthesis" in window)) return;
+  try { if (urgent) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "ko-KR"; u.rate = 1.05; speechSynthesis.speak(u); } catch (e) {}
+}
+let capT = 0;
+function narrate() {
+  const it = cur(), d = DEF[it.s];
+  if (it.die !== undefined && it.die >= 1 && ffOn && it.s !== "REJECT") return;
+  speak(`${d.ko}. ${d.d}`, false);
+}
+
+// ================================================================= UI
+let speed = 2, paused = false, ffOn = true, dirtyLog = true, dirtyFlow = true, dirtyFaults = true;
+const fmtMS = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const fmtHMS = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 3600) + ":" + String(Math.floor(s / 60) % 60).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+$("dmap").innerHTML = SITES.map((_, i) => `<span>${i + 1}</span>`).join("");
+$("faults").innerHTML = Object.entries(FAULTS).map(([c, f]) => `<button type="button" data-f="${c}"><b>${c} · ${f.tool}</b><small>${f.t}</small></button>`).join("");
+$("faults").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const c = b.dataset.f, f = FAULTS[c];
+  if (sim.done) return;
+  if (!f.arm) { if (!sim.halt) raise(c, c === "E05" ? "본더 앞문 열림" : "비상정지 버튼 눌림"); return; }
+  if (sim.armed.has(c)) sim.armed.delete(c); else { sim.armed.add(c); logEv("info", `${c} 예약: ${f.at}에서 발생`); }
+  dirtyFaults = true; });
+$("rst").addEventListener("click", recover);
+$("play").addEventListener("click", () => { paused = !paused; $("play").textContent = paused ? "▶ 재생" : "❚❚ 일시정지"; });
+document.querySelectorAll("[data-sp]").forEach(b => b.addEventListener("click", () => { speed = +b.dataset.sp; document.querySelectorAll("[data-sp]").forEach(x => x.classList.toggle("on", x === b)); }));
+$("ff").addEventListener("click", () => { ffOn = !ffOn; $("ff").classList.toggle("on", ffOn); });
+$("restart").addEventListener("click", () => { reset(); dirtyFaults = true; });
+$("voice").addEventListener("click", () => { voiceOn = !voiceOn; $("voice").classList.toggle("on", voiceOn); if (!voiceOn) try { speechSynthesis.cancel(); } catch (e) {} else narrate(); });
+$("scn").addEventListener("click", () => { reset(); ["E09", "E01", "E08"].forEach(c => sim.armed.add(c)); logEv("info", "시연 시나리오: E09(쿠폰) → 재활성화, E01(다이 면 먼지), E08(IR 불합격) 예약"); dirtyFaults = true; });
+$("camAuto").addEventListener("click", () => { autoCam = true; userView = null; manual = { th: 0, ph: 0, z: 1 }; $("camAuto").classList.add("on"); });
+document.querySelectorAll("[data-cam]").forEach(b => b.addEventListener("click", () => { autoCam = false; userView = b.dataset.cam; manual = { th: 0, ph: 0, z: 1 }; $("camAuto").classList.remove("on"); }));
+// orbit
+let drag = null;
+cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; });
+cv.addEventListener("pointermove", e => { if (!drag) return; manual.th -= (e.clientX - drag.x) * .006; manual.ph = Math.max(-.7, Math.min(.45, manual.ph - (e.clientY - drag.y) * .005)); drag = { x: e.clientX, y: e.clientY }; });
+cv.addEventListener("pointerup", () => { drag = null; cv.style.cursor = "grab"; });
+cv.addEventListener("wheel", e => { e.preventDefault(); manual.z = Math.max(.35, Math.min(3, manual.z * Math.exp(e.deltaY * .001))); }, { passive: false });
+
+function updateUI(sig) {
+  const it = cur(), d = DEF[it.s];
+  $("nt").textContent = d.ko + (it.die !== undefined ? ` · 다이 ${it.die + 1}/9` : "");
+  $("nd").textContent = it.s;
+  $("ndesc").textContent = d.d;
+  $("clk").textContent = fmtHMS(sim.mt);
+  // lanes
+  const tool = d.tool, st = sim.halt;
+  const laneTxt = { A: "대기", B: "대기", C: "대기" }, laneCls = { A: "", B: "", C: "" };
+  const qi = sim.qi, passed = s => sim.q.slice(0, qi).some(x => x.s === s);
+  if (passed("COUPON_CA") || passed("TRANSFER")) { laneTxt.A = "캐리어 출하"; laneCls.A = "done"; }
+  if (passed("UNLOAD")) { laneTxt.B = `완료 · 접합 ${sim.dies.filter(x => x === "ok").length}/9`; laneCls.B = "done"; }
+  if (sim.done) { laneTxt.C = `완료 · 최고 ${sim.oven.toFixed(0)} °C`; laneCls.C = "done"; }
+  const L = tool.startsWith("A") ? "A" : tool.startsWith("B") ? "B" : tool === "C" ? "C" : null;
+  if (L) { laneTxt[L] = d.ko; laneCls[L] = st ? (st.sev === "hold" ? "hold" : "fault") : "on"; }
+  if (tool === "A→B" || tool === "B→A") { laneTxt.B = tool === "A→B" ? "캐리어 기다림" : laneTxt.B; }
+  if (tool === "B→C") { laneTxt.C = "웨이퍼 기다림"; }
+  ["A", "B", "C"].forEach(k => { $("s" + k).textContent = laneTxt[k]; $("l" + k).className = "lane " + laneCls[k]; });
+  // Q-time
+  if (sim.tAct === null) { $("qt").textContent = "—"; $("qb").style.width = "0"; }
+  else { const q = sim.qFinal ?? (sim.mt - sim.tAct), frac = q / Q_LIMIT; $("qt").textContent = (sim.qFinal !== null ? "확정 " : "") + fmtMS(q) + " / 60:00"; $("qb").style.width = Math.min(100, frac * 100) + "%"; $("qb").style.background = frac > 1 ? "var(--rd)" : frac > .75 ? "var(--am)" : "var(--vi)"; }
+  // die map
+  [...$("dmap").children].forEach((e, i) => { const x = sim.dies[i]; e.className = x === "fly" ? "fly" : x === "ok" ? "ok" : x === "ng" ? "ng" : ""; });
+  // signal
+  $("sn").textContent = sig.n + (sig.u ? ` (${sig.u})` : "");
+  $("sv").textContent = sig.n === "—" ? "—" : (sig.log ? sig.v.toExponential(1) : sig.v.toFixed(Math.abs(sig.hi) >= 500 ? 0 : Math.abs(sig.hi) >= 20 ? 1 : 2));
+  drawChart(sig);
+  // banner
+  const bn = $("ban"); bn.hidden = !sim.ban;
+  if (sim.ban) { bn.className = "ban" + (sim.ban.rw ? " rw" : ""); $("bk").textContent = sim.ban.k; $("bt").textContent = sim.ban.t; $("bd").textContent = sim.ban.d; }
+  // recover button + faults
+  if (dirtyFaults) {
+    const r = $("rst");
+    if (sim.halt) { r.className = sim.halt.sev; r.textContent = `${sim.halt.code} 조치 완료: ${FAULTS[sim.halt.code].rec}`; } else { r.className = ""; }
+    document.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("armed", sim.armed.has(b.dataset.f)));
+    dirtyFaults = false;
   }
-  if (s === 2 && t > 2.4 && FLT.armed.has("E01")) raise("E01", "파티클 3개");
-  if (s === 5 && t > 1.0 && FLT.armed.has("E02")) { FLT.qtExtra = 75; raise("E02", "Q-time " + qtime().toFixed(0) + " s (정렬 대기 75 s 가정)"); }
-  if (s === 5 && t > 5.6 && FLT.armed.has("E03")) raise("E03", "5회 반복 후 잔차 1.4 µm");
-  if (s === 6 && t > 3.2 && FLT.armed.has("E04")) { raise("E04", "피크 14.2 N > 6 N"); }
-  if (s === 8 && Tplate >= 320 && FLT.armed.has("E06")) raise("E06", "핫플레이트 320 °C");
-}
-function qtime() { return qStart === null ? 0 : mtime - qStart + FLT.qtExtra; }
-
-/* ---- dock chart + readouts (2D canvas) ---- */
-const chart = $("chart"), cctx = chart.getContext("2d");
-function drawDock(s, t, tip) {
-  const sg = signal(s, t);
-  if (!halted) sigBuf.push(sg.v); if (sigBuf.length > 240) sigBuf.shift();
-  $("roPos").textContent = tip.map(v => v.toFixed(0)).join(", ");
-  $("roF").textContent = (s === 6 ? Fnow : 0).toFixed(2);
-  $("roT").textContent = (s === 8 ? Tplate : 23).toFixed(0);
-  const q = qtime(); const qe = $("roQ"); qe.textContent = q.toFixed(0) + " / " + QT_LIMIT; qe.parentElement.classList.toggle("warn", q > 90);
-  $("roA").textContent = s >= 5 ? alignRes.toFixed(2) : "—";
-  $("roM").textContent = Math.floor(mtime / 60) + ":" + String(Math.floor(mtime % 60)).padStart(2, "0");
-  if (dock.offsetParent === null) return;
-  const r = chart.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-  if (chart.width !== Math.round(r.width * dpr)) { chart.width = Math.round(r.width * dpr); chart.height = Math.round(r.height * dpr); }
-  const g = cctx, W = chart.width, H = chart.height; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.scale(dpr, dpr);
-  const w = r.width, h = r.height, L = 34, B = 18, T = 20;
-  g.font = "500 11px 'IBM Plex Sans KR',sans-serif"; g.fillStyle = C.muted; g.textBaseline = "top";
-  g.fillText(sg.n + " (" + sg.u + ")", 4, 2);
-  g.textAlign = "right"; g.fillStyle = C.ink; g.font = "700 13px 'IBM Plex Sans KR',sans-serif";
-  g.fillText(sg.v.toFixed(sg.hi > 50 ? 0 : 2), w - 4, 1); g.textAlign = "left";
-  const y = v => T + (h - T - B) * (1 - (v - sg.lo) / (sg.hi - sg.lo));
-  g.strokeStyle = "rgba(127,140,160,.22)"; g.lineWidth = 1;
-  g.font = "500 10px 'IBM Plex Sans KR',sans-serif"; g.fillStyle = C.muted; g.textBaseline = "middle"; g.textAlign = "right";
-  [sg.lo, (sg.lo + sg.hi) / 2, sg.hi].forEach(v => { g.beginPath(); g.moveTo(L, y(v)); g.lineTo(w - 4, y(v)); g.stroke(); g.fillText(+v.toFixed(1), L - 4, y(v)); });
-  g.textAlign = "left";
-  if (sg.lim !== null) { g.strokeStyle = C.ir || "#c23a3a"; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(L, y(sg.lim)); g.lineTo(w - 4, y(sg.lim)); g.stroke(); g.setLineDash([]); }
-  g.strokeStyle = C.plasma; g.lineWidth = 2; g.beginPath();
-  sigBuf.forEach((v, i) => { const x = L + (w - 4 - L) * i / 239; i ? g.lineTo(x, y(v)) : g.moveTo(x, y(v)); }); g.stroke();
-}
-
-/* ---- per-frame hook (called from frame) ---- */
-function hmiTick(dt, s, t, tip) {
-  if (!halted) mtime += dt * PROC_S[s] / DUR[s];
-  if (s === 3 && t > 5.0 && qStart === null) qStart = mtime;
-  checkFaults(s, t);
-  // tower: red = fault, yellow = hold/rework/bonding, green = run
-  const blink = Math.sin(time * 10) > 0;
-  towerRMat.emissiveIntensity = FLT.cur && FT[FLT.cur].sev === "fault" ? (blink ? 1.6 : 0.2) : 0;
-  if (FLT.cur && FT[FLT.cur].sev === "hold") { towerYMat.emissiveIntensity = blink ? 1.4 : 0; towerGMat.emissiveIntensity = 0; }
-  else if (FLT.cur) towerGMat.emissiveIntensity = 0;
-  else if (FLT.rework) { towerYMat.emissiveIntensity = 1.0; }
-  // door (sliding open on E05)
-  door.position.x += ((FLT.cur === "E05" ? 4.6 : 0) - door.position.x) * Math.min(1, dt * 3);
-  // hot plate cooling after E06
-  if (FLT.cur === "E06") { Tplate = Math.max(23, Tplate - dt * (FLT.cool ? 60 : 4)); if (FLT.cool && Tplate < 300 && $("rstBtn").disabled) { $("rstBtn").disabled = false; $("rstBtn").textContent = "리셋 (≤300 °C 확인)"; logEv("info", "300 °C 이하 냉각 확인"); } hotMat.emissiveIntensity = 1.6 * Math.max(0, (Tplate - 23) / 300); }
-  drawDock(s, t, tip);
-}
-
-/* ---------- loop ---------- */
-const clock = new THREE.Clock(); let time = 0; const wp = V(0, 0, 0);
-function frame() {
-  const dt = Math.min(clock.getDelta(), .05); time += dt;
-  if (!halted) stepT += dt * speed;
-  if (rec && recPhase === "intro") { recTimer += dt; stepT = 0; if (recTimer > 3.4) recTitle.style.opacity = "0"; if (recTimer > 4.3) { recTitle.style.display = "none"; recPhase = ""; goStep(0); } }
-  const durNow = DUR[step] * (rec ? 1.6 : 1);
-  if (stepT > durNow) {
-    if (rec && step === STEPS.length - 1 && recPhase === "") { recPhase = "outro"; showCard("HB-EDU v3 디지털 트윈", "정상 공정, 재작업, 고장 복구까지 한 화면에서 검증하는 하이브리드 본딩 실습 장비"); speak("이상으로 HB-EDU 디지털 트윈 시연을 마칩니다.", true); }
-    if (halted || (voiceOn && speaking)) stepT = durNow;              // hold for a fault or until the narration ends
-    else if (playing && !rec) goStep(nextStep());
-    else if (rec && recPhase === "") goStep(nextStep());
-    else stepT = durNow;
+  if (dirtyFlow) {
+    const flowSteps = [["PRECLEAN", "A"], ["PLASMA", "A"], ["HYDRATE", "A"], ["COUPON_CA", "A"], ["TRANSFER", "→"], ["PICK", "B"], ["DIE_INSPECT", "B"], ["ALIGN", "B"], ["BOND", "B"], ["IR_INSPECT", "B"], ["UNLOAD", "→"], ["ANNEAL", "C"]];
+    const curS = it.s === "REALIGN" ? "ALIGN" : it.s === "REJECT" || it.s === "SCRAP" ? "DIE_INSPECT" : it.s === "LOAD" ? "TRANSFER" : it.s === "BACK" ? "TRANSFER" : it.s;
+    const ci = flowSteps.findIndex(f => f[0] === curS);
+    $("flow").innerHTML = flowSteps.map((f, i) => (i === 5 ? "<i>다이마다 ↻</i>" : "") + `<span class="${i === ci ? "on" : i < ci || sim.done ? "done" : ""}">${f[1]} ${DEF[f[0]].ko}</span>`).join("");
+    dirtyFlow = false;
   }
-  const s = step, t = stepT;
-
-  // gantry / carriage / head from the tip position
-  const tip = tipAt(s, t);
-  gantryG.position.z = -(tip[1] - K.HOME[1]) * S;
-  carriageG.position.x = (tip[0] - K.HOME[0]) * S;
-  headG.position.y = (tip[2] - K.HOME[2]) * S;
-
-  // probe, piezo, lid
-  const probeK = s === 5 ? seg(t, 3.0, 3.8) : s === 6 ? 1 - seg(t, 0, 0.8) : 0;
-  probeG.position.x = (lerp(K.PRX, -58, probeK) - K.PRX) * S;
-  M.lens.emissiveIntensity = probeK > .9 ? 1.4 + .4 * Math.sin(time * 8) : 0;
-  const jit = s === 5 && t > 3.8 ? Math.exp(-(t - 3.8) * 1.8) : 0;
-  fineG.rotation.y = .02 * Math.sin(t * 10) * jit; fineG.position.x = .004 * Math.sin(t * 13) * jit;
-  const lidK = s === 8 ? Math.min(seg(t, 4.2, 5.0), 1 - seg(t, 7.0, 7.8)) : 0;
-  lidG.position.z = -lidK * K.LID * S;
-  const gz = gripAt(s, t);
-  gripperG.position.y = -gz * S;
-  const wd = waferDelta(s, t, tip, gz);
-  waferG.position.set(wd[0] * S, wd[2] * S, -wd[1] * S);
-  if (wd[0] === 0 && wd[2] === 0) waferG.position.add(fineG.position);
-
-  // work pieces
-  const mode = dieMode(s, t);
-  const tipV = C3(tip[0], tip[1], tip[2]);
-  if (mode === 'tray') dieM.position.copy(C3(TR[0], TR[1], 14 + K.TD / 2));
-  else if (mode === 'head') dieM.position.copy(tipV).add(V(0, K.TD * S / 2, 0));
-  else dieM.position.copy(C3(0, 70, CT + K.TD / 2)).add(waferG.position);
-  // witness coupon: tray -> head (plasma, rinse) -> outbox -> bench goniometer
-  if (s === 0 && t < 2.9) witM.position.copy(C3(WI[0], WI[1], 14 + K.TD / 2));
-  else if (s === 0 && t < 15.9) witM.position.copy(tipV).add(V(0, K.TD * S / 2, 0));
-  else if (s === 0 && t < 16.9) witM.position.copy(C3(OB[0], OB[1], 14 + K.TD / 2));
-  else witM.position.copy(C3(K.GONIO[0], K.GONIO[1], -58 + K.TD / 2));
-
-  // process effects
-  const held = s === 2 && t > 2.4;
-  lasers.forEach(l => l.visible = held); sparkles.visible = s === 2 && t > 2.6; sparkles.material.opacity = .5 + .5 * Math.sin(time * 18);
-  dfLensMat.emissiveIntensity = held ? .8 : 0;
-  const pI = (s === 3 ? seg(t, 1.9, 2.2) * (1 - seg(t, 4.9, 5.2)) : s === 0 ? seg(t, 5.3, 5.6) * (1 - seg(t, 8.3, 8.6)) : 0) * (.75 + .25 * Math.sin(time * 16));
-  plume.material.opacity = .65 * pI; plasmaLight.intensity = 2.2 * pI;
-  stream.visible = (s === 4 && t > 2.2 && t < 3.4) || (s === 0 && t > 10.5 && t < 11.4); knife.visible = (s === 4 && t > 3.6 && t < 4.8) || (s === 0 && t > 11.5 && t < 12.3);
-  droplet.visible = s === 0 && t > 17.2;
-  { const k = seg(t, 17.4, 18.4); droplet.scale.set(lerp(1, 1.9, k), lerp(1, .2, k), lerp(1, 1.9, k)); }
-  irCone.material.opacity = s === 7 && t > 1.4 ? .16 + .08 * Math.sin(time * 7) : 0;
-  M.irLens.emissiveIntensity = s === 7 && t > 1.4 ? 1.6 : .15;
-  const oI = s === 8 ? seg(t, 7.8, 8.6) : 0; if (FLT.cur !== 'E06') hotMat.emissiveIntensity = 1.6 * oI; ovenLight.intensity = 2.0 * oI * (FLT.cur === 'E06' ? Math.max(0, (Tplate - 23) / 300) : 1);
-  const bonding = s === 6 && t > 1.0 && t < 4.4;
-  towerYMat.emissiveIntensity = bonding ? (Math.sin(time * 10) > 0 ? 1.4 : 0) : 0; towerGMat.emissiveIntensity = bonding ? 0 : .9;
-  hmiTick(dt, s, t, tip);
-
-  if (air.visible && !reduced) { for (let i = 0; i < AIR; i++) { let y = airPos[i * 3 + 1] - dt * 1.4; if (y < .12) { y = 4.5; airPos[i * 3] = (Math.random() - .5) * 8.6; airPos[i * 3 + 2] = (Math.random() - .5) * 5.2; } airPos[i * 3 + 1] = y; } airGeo.attributes.position.needsUpdate = true; }
-
-  if (rec && !recPhase) th += dt * .035;
-  if (goalActive) { target.lerp(goalT, 1 - Math.exp(-dt * 2.6)); rad = lerp(rad, goalR, 1 - Math.exp(-dt * 2.6)); if (target.distanceTo(goalT) < .01 && Math.abs(rad - goalR) < .01) goalActive = false; }
-  camera.position.set(target.x + rad * Math.sin(ph) * Math.sin(th), target.y + rad * Math.cos(ph), target.z + rad * Math.sin(ph) * Math.cos(th));
-  camera.lookAt(target); camera.updateMatrixWorld();
-  renderer.render(scene, camera);
-
-  if (labelsEl.style.display !== "none") {
-    const W = window.innerWidth, H = window.innerHeight;
-    LABELS.forEach(([id, obj], i) => {
-      if (obj.isObject3D) obj.getWorldPosition(wp); else wp.copy(obj);
-      wp.project(camera);
-      const el = labelEls[i];
-      if (wp.z > 1 || wp.x < -1.1 || wp.x > 1.1 || wp.y < -1.1 || wp.y > 1.1) { el.style.display = "none"; return; }
-      el.style.display = "flex";
-      el.style.transform = "translate(" + ((wp.x * .5 + .5) * W).toFixed(1) + "px," + ((-wp.y * .5 + .5) * H).toFixed(1) + "px) translate(-50%,-100%)";
-    });
+  if (dirtyLog) {
+    $("log").innerHTML = sim.log.slice(-40).map(l => `<div class="${l.kind === "warn" ? "w" : l.kind === "fault" ? "f" : ""}"><span class="mono">${fmtHMS(l.mt)}</span> ${l.msg.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]))}</div>`).join("");
+    $("log").scrollTop = 1e6; dirtyLog = false;
   }
-  drawInset(s, t, time);
-  requestAnimationFrame(frame);
+}
+function drawChart(sig) {
+  const c = $("chart"), w = c.clientWidth, h = c.clientHeight; if (!w) return;
+  if (c.width !== w * 2) { c.width = w * 2; c.height = h * 2; }
+  const key = cur().s + (cur().die ?? "") + sig.n; if (key !== sim.bufKey) { sim.buf = []; sim.bufKey = key; }
+  if (!paused && !sim.halt) sim.buf.push(sig.v); if (sim.buf.length > 160) sim.buf.shift();
+  const x = c.getContext("2d"); x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, w, h);
+  const cs = getComputedStyle(document.documentElement);
+  const tr = v => sig.log ? Math.log10(Math.max(1, v)) : v, lo = tr(sig.log ? 1 : sig.lo), hi = tr(sig.hi);
+  const Y = v => 5 + (h - 10) * (1 - (tr(v) - lo) / (hi - lo || 1));
+  x.strokeStyle = cs.getPropertyValue("--line"); x.lineWidth = 1; [sig.log ? 1 : sig.lo, sig.hi].forEach(v => { x.beginPath(); x.moveTo(0, Y(v)); x.lineTo(w, Y(v)); x.stroke(); });
+  if (sig.lim !== null) { x.strokeStyle = cs.getPropertyValue("--rd"); x.setLineDash([4, 3]); x.beginPath(); x.moveTo(0, Y(sig.lim)); x.lineTo(w, Y(sig.lim)); x.stroke(); x.setLineDash([]); }
+  x.strokeStyle = cs.getPropertyValue("--vi"); x.lineWidth = 2; x.beginPath(); sim.buf.forEach((v, i) => { const px = w * i / 159; i ? x.lineTo(px, Y(v)) : x.moveTo(px, Y(v)); }); x.stroke();
 }
 
-readColors();
-resize();
-goStep(0);
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { drawHMI(step); sizeInset(); resize(); });
-if (window.speechSynthesis) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
-logEv("info", "시퀀서 준비, 레시피 default_cu_sio2_d2w");
-requestAnimationFrame(frame);
-})();
-
+// ================================================================= frame
+function persp(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; }
+function lookAt(e, c, up) { const z = norm(V3.sub(e, c)), x = norm(cross(up, z)), y = cross(z, x);
+  return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -(x[0] * e[0] + x[1] * e[1] + x[2] * e[2]), -(y[0] * e[0] + y[1] * e[1] + y[2] * e[2]), -(z[0] * e[0] + z[1] * e[1] + z[2] * e[2]), 1]; }
+function mm4(a, b) { const o = new Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) o[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return o; }
+const TAGS = [["A 다이 준비", [K.AX, -230, B + 470], "A"], ["B 플립칩 본더", [0, -240, 600], "B"], ["C 일괄 오븐", [K.CX, -160, B + 360], "C"]];
+$("tags").innerHTML = TAGS.map((t, i) => `<div class="tag" id="tag${i}">${t[0]}</div>`).join("");
+let uiAcc = 0, clock = 0;
+function frame(dtReal, noDraw) {
+  clock += dtReal;
+  advance(dtReal);
+  const P = pose();
+  if (noDraw) return;
+  const it = cur(), s = it.s, t = sim.t;
+  // group transforms
+  const tip = P.tip, H = K.HOME;
+  const M = {
+    static: I4(), coupon: I4(), fx: I4(), fine: I4(),
+    gantry: trans([0, tip[1] - H[1], 0]), carriage: trans([tip[0] - H[0], tip[1] - H[1], 0]), head: trans(V3.sub(tip, H)),
+    probe: trans([(-58 - K.PRX) * P.probe, 0, 0]), flipper: rotAbout(rotY(P.flip), K.PIVOT), carrier: trans([P.idx[0], P.idx[1], 0]),
+    sxy: trans([P.stage[0], P.stage[1], 0]), sy: trans([0, P.stage[1], 0]), twaf: trans(P.waf),
+    door: trans([0, 0, 300 * sim.door]), ovendoor: trans([-290 * P.oven, 0, 0]), pod: trans(V3.sub(P.pod, POD_A)), wpod: trans(V3.sub(P.wpod, WPOD0)),
+    spin: rotAbout(rotZ(P.lotSpin), [SRD[0], SRD[1], 0]),
+    lot: P.lotSpin ? rotAbout(rotZ(P.lotSpin), [SRD[0], SRD[1], 0], P.lot) : trans(P.lot),
+    fly: P.fly ? (P.fly.R ? rotAbout(P.fly.R, [0, 0, 0], P.fly.pos) : trans(P.fly.pos)) : I4(),
+  };
+  // visibility
+  const atBonder = ["PICK", "DIE_INSPECT", "ALIGN", "BOND", "IR_INSPECT", "REJECT", "REALIGN", "SCRAP", "UNLOAD", "ANNEAL", "DONE", "LOAD"].includes(s) || (s === "BACK");
+  lot.dies.forEach((o, i) => { o.vis = sim.dies[i] === "wait"; });
+  wafDies.forEach((o, i) => { o.vis = sim.dies[i] === "ok" || (sim.dies[i] === "ng" && o.bonded) ; if (sim.dies[i] === "ok") o.bonded = true; o.col = sim.dies[i] === "ng" ? [.75, .18, .18] : hex("5a48c8"); });
+  fly.vis = !!P.fly && s !== "LOAD";
+  binDies.forEach((o, i) => o.vis = i < sim.bin + ((s === "REJECT" || s === "SCRAP") && t > 2.6 ? 1 : 0));
+  // effects
+  FX.srdWater.vis = (s === "PRECLEAN" || s === "HYDRATE") && t > .8 && t < 3.4;
+  FX.srdSpray.vis = (s === "PRECLEAN" || s === "HYDRATE") && t > 3.4 && t < 5.4;
+  const pf = s === "PLASMA" ? t / DEF.PLASMA.anim : 0;
+  FX.glow.vis = pf > .6 && pf < .8; FX.glow.em = [.55 * (1 + .2 * Math.sin(clock * 30)), .35, 1];
+  byName.Plasma_Chamber_Viewport.em = FX.glow.vis ? [.6, .35, 1] : [0, 0, 0];
+  byName.Plasma_RF_Controller.em = FX.glow.vis ? [.1, .3, .8] : [0, 0, 0];
+  FX.drop.vis = s === "COUPON_CA" && t > 2.2 && t < 5.5;
+  const held = s === "DIE_INSPECT" && t > 2.2;
+  FX.laserL.vis = FX.laserR.vis = held; SPK.forEach(o => o.vis = held && sim.dies[it.die] === "ng" && t > 2.4);
+  FX.ircone.vis = s === "IR_INSPECT" && t > 1.4 && t < 3.6;
+  FX.airfilm.vis = s === "PICK" && t > .4 && t < 3.4;
+  const an = s === "ANNEAL" ? signal().v : 23; const glowK = sat((an - 120) / 180);
+  FX.ovenGlow.vis = s === "ANNEAL" && glowK > 0; FX.ovenGlow.a = .55 * glowK;
+  byName.Oven_Door_Window.em = [glowK * .9, glowK * .35, glowK * .08];
+  byName.Oven_Control_Panel.em = s === "ANNEAL" ? [.05, .25, .12] : [0, 0, 0];
+  const blink = Math.sin(clock * 10) > 0, g = byName.Signal_Tower_Green, y = byName.Signal_Tower_Yellow, r = byName.Signal_Tower_Red;
+  const bonderBusy = DEF[s].tool === "B";
+  g.em = sim.halt ? [0, 0, 0] : bonderBusy ? [.1, .9, .4] : [.03, .25, .1];
+  y.em = (sim.ban && sim.ban.rw && blink) || (sim.halt && sim.halt.sev === "hold" && blink) ? [1, .75, .1] : [0, 0, 0];
+  r.em = sim.halt && sim.halt.sev === "fault" && blink ? [1.2, .1, .1] : [0, 0, 0];
+  byName.Probe_Lens_Up.em = byName.Probe_Lens_Down.em = P.probe > .9 ? [.2, .7, 1] : [0, 0, 0];
+  byName.DarkField_UpLens.em = held ? [.1, .6, .9] : [0, 0, 0];
+  byName.IR_Window_1300nm.em = FX.ircone.vis ? [1, .2, .1] : [.08, 0, 0];
+  byName.HMI_Touch_Panel_7in.em = [.05, .1, .25]; byName.Prep_HMI_Panel.em = [.05, .1, .25];
+  // camera
+  const vt = camTarget(P), tgt = T3([vt[0][0], vt[0][1], vt[0][2]]);
+  const rad = vt[1] * manual.z, th = vt[2] + manual.th, ph = vt[3] + manual.ph;
+  const k = camS ? 1 - Math.exp(-dtReal * 2.4) : 1;
+  camS = camS || { tg: tgt, rad, th, ph };
+  camS.tg = camS.tg.map((v, i) => lerp(v, tgt[i], k)); camS.rad = lerp(camS.rad, rad, k); camS.th = lerp(camS.th, th, k); camS.ph = lerp(camS.ph, ph, k);
+  const eye = [camS.tg[0] + camS.rad * Math.sin(camS.ph) * Math.sin(camS.th), camS.tg[1] + camS.rad * Math.cos(camS.ph), camS.tg[2] + camS.rad * Math.sin(camS.ph) * Math.cos(camS.th)];
+  const W = cv.clientWidth, Hh = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); }
+  const view = lookAt(eye, camS.tg, [0, 1, 0]), proj = persp(36 * Math.PI / 180, cv.width / Math.max(1, cv.height), .05, 400), VP = mm4(proj, view);
+  gl.useProgram(prog); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST); gl.uniformMatrix4fv(U.vp, false, VP); gl.uniform3fv(U.eye, eye);
+  const draw = o => { gl.uniformMatrix4fv(U.M, false, M[o.g] || I4()); gl.uniform3fv(U.col, o.col); gl.uniform3fv(U.em, o.em); gl.uniform1f(U.a, o.a); gl.uniform1f(U.spec, o.spec);
+    gl.bindBuffer(gl.ARRAY_BUFFER, o.geo.b1); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, o.geo.b2); gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, o.geo.n); };
+  gl.disable(gl.BLEND); gl.depthMask(true);
+  OBJ.forEach(o => { if (o.vis && o.a >= 1) draw(o); });
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  OBJ.forEach(o => { if (o.vis && o.a < 1) draw(o); });
+  gl.depthMask(true);
+  // tags
+  TAGS.forEach((tg, i) => { const p = T3(tg[1]); const v = [VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12], VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13], 0, VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15]];
+    const e = $("tag" + i); if (v[3] <= 0) { e.style.display = "none"; return; } e.style.display = ""; e.style.left = ((v[0] / v[3]) * .5 + .5) * W + "px"; e.style.top = ((-v[1] / v[3]) * .5 + .5) * Hh + "px";
+    const L = DEF[s].tool; e.classList.toggle("on", L.startsWith(tg[2]) || L.endsWith(tg[2])); });
+  // UI at ~12 Hz
+  capT -= dtReal; if (capT <= 0 && !$("cap").hidden && !REC) $("cap").hidden = true;
+  uiAcc += dtReal; if (uiAcc > .08 || REC) { uiAcc = 0; updateUI(signal()); }
+}
+let REC = false, lastT = performance.now();
+reset();
+function loop(now) { const dt = Math.min(.1, (now - lastT) / 1000); lastT = now; if (!REC) frame(dt); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+// hooks for scripted recording (demo video) and tests
+window.TWIN = { sim, reset, arm: c => sim.armed.add(c), raise, recover, frame, setSpeed: v => speed = v, setFF: v => ffOn = v, setRec: v => REC = v,
+  skip: (sec, dt) => { dt = dt || 1 / 30; for (let x = 0; x < sec; x += dt) frame(dt, true); camS = null; },
+  pause: v => { paused = v; }, card: c => { $("card").hidden = !c; if (c) { $("ctag").textContent = c[0]; $("ch").textContent = c[1]; $("cp").textContent = c[2]; } },
+  animTo: tg => {   // seconds of animation at speed 1 until the target step (optionally t into it) is reached
+    let sum = 0;
+    for (let j = sim.qi; j < sim.q.length; j++) {
+      const it = sim.q[j], d = DEF[it.s], fast = ffOn && it.die !== undefined && it.die >= 1 && it.die <= 8 ? 2.8 : 1, t0 = j === sim.qi ? sim.t : 0;
+      if (it.s === tg.s && (tg.die === undefined || it.die === tg.die) && (j > sim.qi || sim.t <= (tg.t || 0))) return sum + Math.max(0, (tg.t || 0) - t0) / fast;
+      if (it.s === "DONE") return sum;
+      sum += Math.max(0, d.anim - t0) / fast;
+    }
+    return sum; },
+  cam: (v, zoom) => { autoCam = !v; userView = v || null; manual = { th: 0, ph: 0, z: zoom || 1 }; }, caption: (t) => { $("cap").hidden = !t; $("cap").textContent = t || ""; }, cur, DEF };
 </script>
-</body>
-</html>
