@@ -244,6 +244,8 @@ class Sequencer:
         self.log("info", f"bond peak force {Fmax:.3f} N, Q-time {self.qtime():.1f} s", F=Fmax, qtime_s=self.qtime())
         if Fmax > min(LIMITS.force_max_N, LIMITS.force_trip_factor * self.r.bond_force_N):
             raise SequenceAbort("E04", {"F": Fmax})
+        if Fmax < 0.8 * self.r.bond_force_N:          # Issue #8: a bond that never reached its force is not a pass
+            raise SequenceAbort("E04", {"F": Fmax, "why": "contact force not reached"})
 
     def do_inspect(self):
         void, ov = self.m.ir_inspect()
