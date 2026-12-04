@@ -1,6 +1,6 @@
-"""Command line entry: run the digital twin for one die and write a log + plots.
+"""Command line entry: run the digital twin of the v4 cell for one lot (one carrier of 9 dies) and write a log + plots.
 
-    python -m hbedu run                         # normal cycle
+    python -m hbedu run                         # normal lot: tool A -> B -> C
     python -m hbedu run --fault particle         # inject one or more faults (comma separated)
     python -m hbedu run --recipe recipes/default.json --out out/
     python -m hbedu faults                        # print the fault table
@@ -40,8 +40,8 @@ def _plots(twin: DigitalTwin, seq: Sequencer, out: Path):
     if "anneal" in twin.traces:
         t, T, r = twin.traces["anneal"]
         ax[2].plot(t, r, color="#888", lw=1, ls="--", label="reference")
-        ax[2].plot(t, T, color="#b8672f", label="plate")
-        ax[2].set(title="Anneal temperature", xlabel="t (min)", ylabel="T (°C)")
+        ax[2].plot(t, T, color="#b8672f", label="oven")
+        ax[2].set(title="Batch oven temperature (tool C)", xlabel="t (min)", ylabel="T (°C)")
         ax[2].legend(fontsize=8)
     for a, key in zip(ax, ("align", "force", "anneal")):
         a.grid(alpha=.3)
@@ -65,12 +65,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "faults":
         for f in FAULT_TABLE.values():
-            print(f"{f.code}  {f.title:<12} [{f.severity}]  {f.reaction}  /  {f.recovery}")
+            print(f"{f.code}  [{f.tool}] {f.title:<14} [{f.severity}]  {f.reaction}  /  {f.recovery}")
         return 0
     recipe = Recipe.load(a.recipe) if a.recipe else Recipe()
     inject = {s.strip() for s in a.fault.split(",") if s.strip()}
     twin = DigitalTwin(recipe, inject, seed=a.seed)
-    seq = Sequencer(twin, recipe, on_event=lambda e: print(f"[{e.t:8.1f}s] {e.state:<14} {e.kind:<5} {e.msg}"))
+    seq = Sequencer(twin, recipe, on_event=lambda e: print(f"[{e.t:8.1f}s] {e.state:<12} {e.kind:<5} {e.msg}"))
     res = seq.run()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -78,7 +78,7 @@ def main(argv=None):
                                                  ensure_ascii=False, indent=1, default=float), encoding="utf-8")
     _plots(twin, seq, out)
     print("RESULT", json.dumps(res, ensure_ascii=False, default=float))
-    return 0 if res.get("status") in ("PASS", "REJECT") else 2
+    return 0 if res.get("status") in ("PASS", "PARTIAL") else 2
 
 
 if __name__ == "__main__":

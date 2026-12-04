@@ -72,7 +72,7 @@ def test_ewma_learning_reduces_systematic_offset():
     assert abs(np.mean(last)) < abs(np.mean(first))
 
 
-# ------------------------------------------------------------ sequencer + error handling
+# ------------------------------------------------------------ cell controller + error handling (v4)
 def run(*faults):
     tw = DigitalTwin(Recipe(), set(faults))
     s = Sequencer(tw, tw.recipe)
@@ -80,14 +80,33 @@ def run(*faults):
 
 
 def states(seq):
-    return [e.msg[2:] for e in seq.events if e.msg.startswith("→ ")]
+    return [e.msg[2:].split(" ")[0] for e in seq.events if e.msg.startswith("→ ")]
 
 
-def test_normal_cycle_passes():
+def test_normal_lot_bonds_every_die_and_anneals_once():
     res, s = run()
-    assert res["status"] == "PASS"
-    assert states(s)[-1] == "DONE"
-    assert "REWORK" not in states(s)
+    st = states(s)
+    assert res["status"] == "PASS" and res["bonded"] == 9
+    assert st[-1] == "DONE" and "REWORK" not in st
+    assert st.count("PLASMA") == 1 and st.count("ANNEAL") == 1          # batch steps run once per carrier
+    assert st.count("BOND") == 9 and st.count("PICK") == 9
+
+
+def test_tools_run_in_order_a_then_b_then_c():
+    res, s = run()
+    st = states(s)
+    assert st.index("COUPON_CA") < st.index("TRANSFER") < st.index("PICK") < st.index("UNLOAD") < st.index("ANNEAL")
+
+
+def test_no_wet_plasma_or_heat_step_inside_the_die_cycle():
+    from hbedu.sequencer import DIE_CYCLE
+    assert [x.value for x in DIE_CYCLE] == ["PICK", "DIE_INSPECT", "ALIGN", "BOND", "IR_INSPECT"]
+
+
+def test_carrier_qtime_covers_the_last_die():
+    res, s = run()
+    q = [d["qtime_s"] for d in res["dies"]]
+    assert q == sorted(q) and q[-1] < s.r.qtime_limit_s
 
 
 @pytest.mark.parametrize("fault,status,code", [
@@ -99,13 +118,31 @@ def test_machine_faults_stop_the_sequence(fault, status, code):
     assert states(s)[-1] == "FAULT"
 
 
-@pytest.mark.parametrize("fault,back", [("particle", "PARTICLE"), ("qtime", "PLASMA"), ("align", "ALIGN")])
-def test_process_deviations_are_reworked(fault, back):
-    res, s = run(fault)
+def test_bad_coupon_holds_the_carrier_at_the_prep_station():
+    res, s = run("coupon")
+    assert res["status"] == "HOLD" and res["code"] == "E09" and res["tool"] == "A"
+    assert "TRANSFER" not in states(s) and "PICK" not in states(s)
+
+
+def test_particle_on_a_die_face_rejects_only_that_die():
+    res, s = run("particle")
+    assert res["status"] == "PARTIAL" and res["bonded"] == 8
+    assert res["dies"][2]["status"] == "REJECT_E01"
+    assert states(s).count("PRECLEAN") == 1                  # the bonder does not wash: no trip back to tool A
+
+
+def test_qtime_overrun_sends_the_carrier_back_for_reactivation():
+    res, s = run("qtime")
     st = states(s)
-    assert res["status"] == "PASS"
-    i = st.index("REWORK")
-    assert back in st[i + 1:]
+    assert res["status"] == "PASS" and res["bonded"] == 9
+    assert st.count("PLASMA") == 2 and "REWORK" in st
+    assert st.index("REWORK") < len(st) - 1 - st[::-1].index("PLASMA")
+
+
+def test_alignment_retry_then_continue():
+    res, s = run("align")
+    st = states(s)
+    assert res["status"] == "PASS" and "REWORK" in st
 
 
 def test_bond_without_contact_is_a_fault(monkeypatch):
@@ -115,9 +152,9 @@ def test_bond_without_contact_is_a_fault(monkeypatch):
     assert res["status"] == "FAULT" and res["code"] == "E04"
 
 
-def test_ir_reject_still_anneals_wafer():
+def test_ir_reject_marks_one_die_and_still_anneals_the_wafer():
     res, s = run("void")
-    assert res["status"] == "REJECT"
+    assert res["status"] == "PARTIAL" and res["dies"][3]["status"] == "REJECT_E08"
     assert "ANNEAL" in states(s)
 
 
@@ -126,35 +163,21 @@ def test_recipe_validation():
         Recipe(bond_force_N=30).validate()
     with pytest.raises(ValueError):
         Recipe(anneal_T_C=350).validate()
+    with pytest.raises(ValueError):
+        Recipe(oven_batch=8).validate()
 
 
 def test_fault_table_complete():
     assert sorted(FAULT_TABLE) == [f"E0{i}" for i in range(1, 10)]
 
 
-# ------------------------------------------------------------ v3 lot qualification
-def test_lot_is_qualified_once_before_the_first_die():
-    res, s = run()
-    st = states(s)
-    assert st[:3] == ["INIT", "LOT_QUAL", "PICK"]
-    assert res["lot_contact_angle_deg"] <= 10.0
-    assert "CONTACT_ANGLE" not in st                      # no destructive measurement on product dies
-    s.retries.clear(); res2 = s.run()                        # second die of the same lot: no new QUAL
-    assert res2["status"] == "PASS" and states(s).count("LOT_QUAL") == 1
-
-
-def test_bad_witness_holds_the_lot_before_any_die_is_picked():
-    res, s = run("lotca")
-    assert res["status"] == "HOLD" and res["code"] == "E09" and res["resume_at"] == "LOT_QUAL"
-    assert "PICK" not in states(s)
-
-
 def test_stations_match_cad():
-    import importlib.util, pathlib
-    p = pathlib.Path(__file__).resolve().parents[2] / "hardware/cad/hbedu_v3_cad.py"
-    spec = importlib.util.spec_from_file_location("cad", p); cad = importlib.util.module_from_spec(spec)
+    import importlib.util, pathlib, sys
+    cad_dir = pathlib.Path(__file__).resolve().parents[2] / "hardware/cad"
+    sys.path.insert(0, str(cad_dir))
+    spec = importlib.util.spec_from_file_location("cad", cad_dir / "hbedu_v4_cad.py"); cad = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cad)
     from hbedu.config import STATIONS
     for k, v in cad.STATIONS.items():
         assert np.allclose(STATIONS[k], v), k
-    assert "gonio" not in STATIONS
+    assert np.allclose(STATIONS["home"], cad.HOME)
