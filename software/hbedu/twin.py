@@ -108,7 +108,7 @@ class DigitalTwin:
             fr = simulate_force(force_N, ramp_s, disturbance_N=8.0, disturbance_t=3.4,
                                 trip_N=LIMITS.force_trip_factor * force_N)
         else:
-            fr = simulate_force(force_N, ramp_s, t_end=2.5)
+            fr = simulate_force(force_N, ramp_s)
         self.traces["force"] = (fr.t.tolist(), fr.F.tolist())
         self._wait(8.0 + hold_s, "bond")
         return float(fr.F.max())

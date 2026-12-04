@@ -35,7 +35,7 @@ class ForceResult:
     tripped: bool = False
 
 
-def simulate_force(F_ref=2.0, ramp_s=0.3, t_end=4.5, gap_um=120.0, gains: ForceGains | None = None, seed=7,
+def simulate_force(F_ref=2.0, ramp_s=0.3, t_end=4.5, gap_um=30.0, gains: ForceGains | None = None, seed=7,
                    disturbance_N=0.0, disturbance_t=None, trip_N=20.0) -> ForceResult:
     """Approach the last gap_um at 20 um/s, detect contact, switch to force control.
 
