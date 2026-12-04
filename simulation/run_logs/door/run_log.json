@@ -2,7 +2,7 @@
  "result": {
   "status": "HOLD",
   "code": "E05",
-  "resume_at": "CONTACT_ANGLE"
+  "resume_at": "ALIGN"
  },
  "events": [
   {
@@ -44,20 +44,43 @@
   },
   {
    "t": 0.0,
+   "state": "LOT_QUAL",
+   "kind": "info",
+   "msg": "→ LOT_QUAL",
+   "data": {}
+  },
+  {
+   "t": 81.3,
+   "state": "LOT_QUAL",
+   "kind": "info",
+   "msg": "witness coupon in out-box, waiting for the bench goniometer entry",
+   "data": {}
+  },
+  {
+   "t": 126.3,
+   "state": "LOT_QUAL",
+   "kind": "info",
+   "msg": "lot contact angle 3.6 deg (witness coupon)",
+   "data": {
+    "deg": 3.5990342873732764
+   }
+  },
+  {
+   "t": 126.3,
    "state": "PICK",
    "kind": "info",
    "msg": "→ PICK",
    "data": {}
   },
   {
-   "t": 4.41,
+   "t": 130.47,
    "state": "PARTICLE",
    "kind": "info",
    "msg": "→ PARTICLE",
    "data": {}
   },
   {
-   "t": 8.81,
+   "t": 134.94,
    "state": "PARTICLE",
    "kind": "info",
    "msg": "particles >=1um: 0",
@@ -66,35 +89,35 @@
    }
   },
   {
-   "t": 8.81,
+   "t": 134.94,
    "state": "PLASMA",
    "kind": "info",
    "msg": "→ PLASMA",
    "data": {}
   },
   {
-   "t": 40.33,
+   "t": 166.67,
    "state": "PLASMA",
    "kind": "info",
    "msg": "Q-time start",
    "data": {}
   },
   {
-   "t": 40.33,
+   "t": 166.67,
    "state": "HYDRATE",
    "kind": "info",
    "msg": "→ HYDRATE",
    "data": {}
   },
   {
-   "t": 81.86,
+   "t": 208.52,
    "state": "HYDRATE",
    "kind": "warn",
    "msg": "E05 도어 열림(인터록): 갠트리 감속 정지, 플라즈마·히터 출력 차단",
    "data": {}
   },
   {
-   "t": 82.06,
+   "t": 208.72,
    "state": "FAULT",
    "kind": "info",
    "msg": "→ FAULT",

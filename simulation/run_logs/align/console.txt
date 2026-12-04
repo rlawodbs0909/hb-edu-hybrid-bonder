@@ -1,25 +1,26 @@
 [     0.0s] INIT           info  → INIT
 [     0.0s] INIT           info  recipe
-[     0.0s] PICK           info  → PICK
-[     4.4s] PARTICLE       info  → PARTICLE
-[     8.8s] PARTICLE       info  particles >=1um: 0
-[     8.8s] PLASMA         info  → PLASMA
-[    40.3s] PLASMA         info  Q-time start
-[    40.3s] HYDRATE        info  → HYDRATE
-[    81.9s] CONTACT_ANGLE  info  → CONTACT_ANGLE
-[    87.5s] CONTACT_ANGLE  info  contact angle 3.6 deg (monitor die)
-[    87.5s] ALIGN          info  → ALIGN
-[    97.5s] ALIGN          info  align iter=5 residual=2.759 um
-[    97.5s] ALIGN          warn  E03 정렬 미수렴: 피에조 원점 복귀, 마크 재탐색
-[    97.5s] REWORK         info  → REWORK
-[    97.5s] REWORK         warn  rework 1/2 → ALIGN
-[    97.5s] ALIGN          info  → ALIGN
-[   103.3s] ALIGN          info  align iter=3 residual=0.039 um
-[   103.3s] BOND           info  → BOND
-[   112.3s] BOND           info  bond peak force 2.006 N, Q-time 71.9 s
-[   112.3s] INSPECT        info  → INSPECT
-[   117.9s] INSPECT        info  IR void 0.36 %, overlay 0.376 um
-[   117.9s] ANNEAL         info  → ANNEAL
-[ 11692.9s] ANNEAL         info  anneal max 300.2 C
-[ 11692.9s] DONE           info  → DONE
-RESULT {"void_pct": 0.3609706399321808, "overlay_um": 0.3757647269007674, "status": "PASS"}
+[     0.0s] LOT_QUAL       info  → LOT_QUAL
+[    81.3s] LOT_QUAL       info  witness coupon in out-box, waiting for the bench goniometer entry
+[   126.3s] LOT_QUAL       info  lot contact angle 3.6 deg (witness coupon)
+[   126.3s] PICK           info  → PICK
+[   130.5s] PARTICLE       info  → PARTICLE
+[   134.9s] PARTICLE       info  particles >=1um: 0
+[   134.9s] PLASMA         info  → PLASMA
+[   166.7s] PLASMA         info  Q-time start
+[   166.7s] HYDRATE        info  → HYDRATE
+[   208.5s] ALIGN          info  → ALIGN
+[   218.4s] ALIGN          info  align iter=5 residual=2.759 um
+[   218.4s] ALIGN          warn  E03 정렬 미수렴: 피에조 원점 복귀, 마크 재탐색
+[   218.4s] REWORK         info  → REWORK
+[   218.4s] REWORK         warn  rework 1/2 → ALIGN
+[   218.4s] ALIGN          info  → ALIGN
+[   224.2s] ALIGN          info  align iter=3 residual=0.039 um
+[   224.2s] BOND           info  → BOND
+[   233.2s] BOND           info  bond peak force 2.006 N, Q-time 66.5 s
+[   233.2s] INSPECT        info  → INSPECT
+[   238.8s] INSPECT        info  IR void 0.36 %, overlay 0.376 um
+[   238.8s] ANNEAL         info  → ANNEAL
+[ 11813.8s] ANNEAL         info  anneal max 300.2 C
+[ 11813.8s] DONE           info  → DONE
+RESULT {"lot_contact_angle_deg": 3.5990342873732764, "void_pct": 0.3609706399321808, "overlay_um": 0.3757647269007674, "status": "PASS"}

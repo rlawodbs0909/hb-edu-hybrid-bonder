@@ -1,11 +1,14 @@
 [     0.0s] INIT           info  → INIT
 [     0.0s] INIT           info  recipe
-[     0.0s] PICK           info  → PICK
-[     4.4s] PARTICLE       info  → PARTICLE
-[     8.8s] PARTICLE       info  particles >=1um: 0
-[     8.8s] PLASMA         info  → PLASMA
-[    40.3s] PLASMA         info  Q-time start
-[    40.3s] HYDRATE        info  → HYDRATE
-[    81.9s] HYDRATE        warn  E05 도어 열림(인터록): 갠트리 감속 정지, 플라즈마·히터 출력 차단
-[    82.1s] FAULT          info  → FAULT
-RESULT {"status": "HOLD", "code": "E05", "resume_at": "CONTACT_ANGLE"}
+[     0.0s] LOT_QUAL       info  → LOT_QUAL
+[    81.3s] LOT_QUAL       info  witness coupon in out-box, waiting for the bench goniometer entry
+[   126.3s] LOT_QUAL       info  lot contact angle 3.6 deg (witness coupon)
+[   126.3s] PICK           info  → PICK
+[   130.5s] PARTICLE       info  → PARTICLE
+[   134.9s] PARTICLE       info  particles >=1um: 0
+[   134.9s] PLASMA         info  → PLASMA
+[   166.7s] PLASMA         info  Q-time start
+[   166.7s] HYDRATE        info  → HYDRATE
+[   208.5s] HYDRATE        warn  E05 도어 열림(인터록): 갠트리 감속 정지, 플라즈마·히터 출력 차단
+[   208.7s] FAULT          info  → FAULT
+RESULT {"status": "HOLD", "code": "E05", "resume_at": "ALIGN"}

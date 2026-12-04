@@ -1,0 +1,86 @@
+{
+ "result": {
+  "status": "HOLD",
+  "code": "E09",
+  "resume_at": "LOT_QUAL"
+ },
+ "events": [
+  {
+   "t": 0.0,
+   "state": "INIT",
+   "kind": "info",
+   "msg": "→ INIT",
+   "data": {}
+  },
+  {
+   "t": 0.0,
+   "state": "INIT",
+   "kind": "info",
+   "msg": "recipe",
+   "data": {
+    "name": "default_cu_sio2_d2w",
+    "particle_max": 0,
+    "plasma_power_W": 150.0,
+    "plasma_passes": 3,
+    "plasma_gap_mm": 4.0,
+    "rinse_s": 20.0,
+    "dry_s": 20.0,
+    "contact_angle_max_deg": 10.0,
+    "qtime_limit_s": 120.0,
+    "align_tol_um": 0.5,
+    "align_max_iter": 5,
+    "ewma_alpha": 0.3,
+    "bond_force_N": 2.0,
+    "force_ramp_s": 0.3,
+    "bond_hold_s": 1.0,
+    "bow_um": 15.0,
+    "void_max_pct": 1.0,
+    "overlay_max_um": 0.5,
+    "anneal_T_C": 300.0,
+    "anneal_ramp_C_per_min": 5.0,
+    "anneal_hold_min": 45.0,
+    "dies_per_wafer": 1
+   }
+  },
+  {
+   "t": 0.0,
+   "state": "LOT_QUAL",
+   "kind": "info",
+   "msg": "→ LOT_QUAL",
+   "data": {}
+  },
+  {
+   "t": 81.3,
+   "state": "LOT_QUAL",
+   "kind": "info",
+   "msg": "witness coupon in out-box, waiting for the bench goniometer entry",
+   "data": {}
+  },
+  {
+   "t": 126.3,
+   "state": "LOT_QUAL",
+   "kind": "warn",
+   "msg": "lot contact angle 14.2 deg (witness coupon)",
+   "data": {
+    "deg": 14.2
+   }
+  },
+  {
+   "t": 126.3,
+   "state": "LOT_QUAL",
+   "kind": "warn",
+   "msg": "E09 로트 표면 검증 불합격: 위트니스 쿠폰 접촉각이 기준 초과 → 다이 투입 차단, 로트 보류",
+   "data": {
+    "deg": 14.2,
+    "max": 10.0
+   }
+  },
+  {
+   "t": 126.5,
+   "state": "FAULT",
+   "kind": "info",
+   "msg": "→ FAULT",
+   "data": {}
+  }
+ ]
+}
